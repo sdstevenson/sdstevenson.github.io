@@ -79,3 +79,11 @@
 .updates-index .updates-feature { background: #fff; }
 .story-byline a { color: inherit; text-underline-offset: 3px; }
 .story-video-block > p a { color: inherit; text-underline-offset: 3px; }
+
+/* Articles without a partner logo, and photo cards */
+.updates-feature + .updates-feature { margin-top: 32px; }
+.updates-art--photo { padding: 0; min-height: 0; overflow: hidden; }
+.updates-art--photo img { width: 100%; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.story-heading-grid--solo { grid-template-columns: minmax(0, 1fr); }
+.story-prose p a { color: inherit; text-underline-offset: 3px; }
+.story-prose p + p:not(.story-capacity-note) { margin-top: 16px; }
