@@ -1,0 +1,12 @@
+/* Sourced statistics and short stories (collision-prevention). */
+.fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+.fact { margin: 0; background: #fff; border: 1px solid var(--card-border); border-radius: 14px; padding: 1.5rem 1.5rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.fact p { margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+.fact .fact-num { color: var(--navy); font-size: clamp(1.6rem, 2.4vw, 2.25rem); font-weight: 800; white-space: nowrap; line-height: 1; letter-spacing: -0.02em; }
+.fact figcaption { margin-top: auto; padding-top: 0.4rem; font-size: 0.8rem; color: var(--muted); }
+.fact figcaption a { color: var(--blue-dark); text-decoration: underline; text-underline-offset: 2px; }
+.fact-story { margin-top: 1.25rem; background: var(--navy); color: #fff; border-radius: 14px; padding: 1.75rem 2rem; }
+.fact-story h3 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 700; color: #fff; }
+.fact-story p { margin: 0; color: var(--blue-faint); line-height: 1.7; max-width: 60rem; }
+.hero-c-lead a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) { .fact-story { padding: 1.5rem; } }
