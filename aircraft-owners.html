@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/styles.css?v=20261018-1"/>
-  <link rel="stylesheet" href="assets/stages.css?v=20261106-1"/>
+  <link rel="stylesheet" href="assets/stages.css?v=20261119-3"/>
   <!-- Google tag (gtag.js) -->
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KVSJTCWL');</script>
@@ -47,7 +47,7 @@
       "name": "Owner View: See Your Aircraft in the Hangar | Starlight Hangars",
       "description": "Owners see where their aircraft is in the FBO hangar, get notified when it moves, and replay every move. Plus answers to owners’ questions about hangar rash.",
       "inLanguage": "en-US",
-      "dateModified": "2026-12-15",
+      "dateModified": "2026-12-17",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
@@ -122,6 +122,14 @@
     },
     {
       "@type": "Question",
+      "name": "Will I know if my plane came close to something?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Every tow is marked clear or close pass, and you can replay it with its video. Owner View also shows a count for the last 30 days."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Will my plane be ready when I arrive?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -184,7 +192,6 @@
 <link rel="stylesheet" href="assets/shared.css?v=20261116-2" />
 <!-- starlight-shared-css:end -->
   <link rel="stylesheet" href="assets/hero-c.css?v=20261106-8"/>
-  <link rel="stylesheet" href="assets/owners.css?v=20261116-2"/>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -279,66 +286,19 @@
   <section class="hero-c" id="overview">
     <p class="hero-c-eyebrow">Owner View <span class="hero-c-status">Available now</span></p>
     <h1>Give owners a view of their aircraft from anywhere</h1>
-    <p class="hero-c-lead">Owners can see where their aircraft is in your hangar, get notified when it moves, replay every past move, and see what&rsquo;s planned next. They get peace of mind, and one more reason to stay or sign with you.</p>
+    <p class="hero-c-lead">Owners can see where their aircraft is in your hangar, get notified when it moves, replay every past tow with its video, and see what&rsquo;s planned next. They get peace of mind, and one more reason to stay or sign with you.</p>
     <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="savings-calculator" class="hero-c-btn hero-c-btn--ghost">Savings Calculator</a></div>
     <div class="hero-c-peek" id="demo">
-      <div class="owner-demo" role="img" aria-label="Example owner view: N59JS shown parked in row 3 of the hangar, with a notification that it was moved, its recent move history with playbacks, and its next planned move">
-        <div class="owner-phone" aria-hidden="true">
-          <div class="owner-phone-screen">
-            <div class="owner-phone-status"><span>13:42</span><span>Fri</span></div>
-            <div class="owner-phone-head">
-              <p class="owner-phone-tail">N59JS</p>
-              <p class="owner-phone-type">Cirrus SR22</p>
-              <span class="owner-phone-state">In the hangar &middot; Row 3</span>
-            </div>
-            <svg class="owner-map" viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <symbol id="owner-ac" viewBox="0 0 40 40"><path d="M20 2C21.4 2 22.2 3.4 22.2 5.4V15L38 22V25.4L22.2 21.6V30L27 33.4V36.2L20 34.4L13 36.2V33.4L17.8 30V21.6L2 25.4V22L17.8 15V5.4C17.8 3.4 18.6 2 20 2Z"/></symbol>
-              </defs>
-              <path d="M14 158V12H226V158" fill="none" stroke="#5c6a7a" stroke-width="2"/>
-              <path d="M14 158H44M196 158H226" stroke="#5c6a7a" stroke-width="2"/>
-              <text x="120" y="166" fill="#8696a6" font-size="7" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif" letter-spacing="1.5">HANGAR DOOR</text>
-              <g fill="#5c6a7a">
-                <use href="#owner-ac" x="30" y="20" width="44" height="44" transform="rotate(180 52 42)"/>
-                <use href="#owner-ac" x="98" y="18" width="44" height="44" transform="rotate(180 120 40)"/>
-                <use href="#owner-ac" x="166" y="20" width="44" height="44" transform="rotate(180 188 42)"/>
-                <use href="#owner-ac" x="132" y="66" width="42" height="42" transform="rotate(180 153 87)"/>
-                <use href="#owner-ac" x="40" y="108" width="40" height="40" transform="rotate(180 60 128)"/>
-                <use href="#owner-ac" x="160" y="110" width="40" height="40" transform="rotate(180 180 130)"/>
-              </g>
-              <path d="M88 108C92 124 104 132 112 140" fill="none" stroke="#B7CAD6" stroke-width="1.6" stroke-dasharray="3 3"/>
-              <circle cx="66" cy="87" r="27" fill="#4F7186" fill-opacity="0.28"/>
-              <use href="#owner-ac" x="46" y="67" width="40" height="40" fill="#8fc0e0" transform="rotate(180 66 87)"/>
-              <rect x="44" y="59" width="44" height="13" rx="6.5" fill="#fff"/>
-              <text x="66" y="68.5" fill="#071424" font-size="8" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">N59JS</text>
-            </svg>
-            <div class="owner-phone-next">
-              <p class="owner-phone-label">Next planned move</p>
-              <p>Sat 08:20 &middot; Brought to the front for its 08:45 departure</p>
-            </div>
-          </div>
+      <figure class="stage-media" data-stage="owner-view">
+        <div class="stage-media-slot">
+          <img src="assets/screens/owner-view.webp" width="1560" height="1005" alt="Starlight Owner View at Mike Goulian Aviation: an owner&rsquo;s aircraft parked in Hangar 1, a playback of its last tow on the hangar plan beside the camera video, its next departure and upcoming moves, a 30-day count of clear tows and close passes, and its past tows, each with a video and marked clear or close pass"/>
         </div>
-        <div class="owner-side" aria-hidden="true">
-          <div class="owner-toast">
-            <span class="owner-toast-icon"><svg viewBox="75 25 250 250" xmlns="http://www.w3.org/2000/svg"><path d="M200 30C200 95 245 150 315 150C245 150 200 205 200 270C200 205 155 150 85 150C155 150 200 95 200 30Z" fill="#fff"/><path d="M200 115C200 138 215 150 235 150C215 150 200 162 200 185C200 162 185 150 165 150C185 150 200 138 200 115Z" fill="#071424"/></svg></span>
-            <p><strong>N59JS was moved <span>13:34</span></strong>Towed into the hangar and parked in Row 3.</p>
-          </div>
-          <div class="owner-history">
-            <p class="owner-phone-label">Move history</p>
-            <ol>
-              <li class="is-next"><time>Sat 08:20</time><span>To the front for departure</span><em class="owner-tag">Planned</em></li>
-              <li><time>13:34</time><span>Towed in to Row 3</span><b class="owner-play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>Playback</b></li>
-              <li><time>06:48</time><span>Brought out for 07:00 departure</span><b class="owner-play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>Playback</b></li>
-              <li><time>Thu 16:10</time><span>Moved to make room for an arrival</span><b class="owner-play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>Playback</b></li>
-            </ol>
-          </div>
-        </div>
-      </div>
+      </figure>
     </div>
   </section>
 
   <section class="section-light hero-c-after">
-    <div class="section-inner"><p class="hero-c-caption">Each owner sees only their own aircraft: where it is now, every move it has made, and every move planned for it.</p></div>
+    <div class="section-inner"><p class="hero-c-caption">Each owner sees only their own aircraft: where it is now, what&rsquo;s coming up, and every past tow with its video and whether anything came close.</p></div>
   </section>
 
   <!-- BENEFITS -->
@@ -394,7 +354,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
           </div>
           <h3>Replay every past move</h3>
-          <p>A dated history of every move, each with a playback showing exactly where and how the aircraft was moved.</p>
+          <p>A dated history of every move, each with its video and a playback, marked clear or close pass.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">
@@ -441,6 +401,10 @@
           <div class="faq-answer"><div class="faq-answer-inner">Yes. Every move has a playback showing exactly where and how their aircraft moved. See the <a href="audit-log">audit log</a> for how moves are recorded.</div></div>
         </div>
         <div class="faq-item">
+          <button class="faq-question">Will I know if my plane came close to something? <span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Yes. Every tow is marked clear or close pass, and you can replay it with its video. Owner View also shows a count for the last 30 days.</div></div>
+        </div>
+        <div class="faq-item">
           <button class="faq-question">Will my plane be ready when I arrive? <span class="faq-icon">+</span></button>
           <div class="faq-answer"><div class="faq-answer-inner">Aircraft leaving soon are parked near the door, and Owner View shows when yours will be brought out for your departure.</div></div>
         </div>
@@ -470,7 +434,7 @@
         </div>
       </div>
       <!-- starlight-updated:start -->
-<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-15">December 15, 2026</time></p>
+<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-17">December 17, 2026</time></p>
 <!-- starlight-updated:end -->
     </div>
   </section>
