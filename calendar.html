@@ -49,16 +49,99 @@
       "name": "Verify Schedule: Hangar Stacking Based on Your Flights | Starlight Hangars",
       "description": "Sync Flight Schedule Pro with your hangar plan, plan aircraft moves days ahead, and update the plan when ADS-B shows a flight running early or late.",
       "inLanguage": "en-US",
+      "dateModified": "2026-12-16",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
       "about": {
+        "@id": "https://starlighthangars.com/#organization"
+      },
+      "mainEntity": {
+        "@id": "https://starlighthangars.com/calendar#service"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://starlighthangars.com/calendar#service",
+      "url": "https://starlighthangars.com/calendar",
+      "name": "Verify Schedule",
+      "serviceType": "Hangar scheduling software",
+      "description": "Sync Flight Schedule Pro with your hangar plan, plan aircraft moves days ahead, and update the plan when ADS-B shows a flight running early or late.",
+      "provider": {
         "@id": "https://starlighthangars.com/#organization"
       }
     }
   ]
 }
   </script>
+<!-- starlight-faq-schema:start -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://starlighthangars.com/calendar#faq",
+  "url": "https://starlighthangars.com/calendar",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I import schedules from schedulers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Starlight Hangars synchronizes with schedulers such as Flight Schedule Pro, AerScheduler, FlightBridge, Leon, and FL3XX, and uses your existing schedule as the starting point for hangar planning."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens when an arrival or departure time changes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Synchronization brings changes from your management tool into the schedule so you can review the updated timing alongside your hangar plan. Arrival times also update automatically from live ADS-B data when a flight is running early or late."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does ADS-B keep the schedule current?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Starlight follows inbound aircraft using live ADS-B data. If a flight is going to arrive early or late, its arrival time updates on the calendar and the hangar plan adjusts around it. ADS-B covers aircraft in the air, so departure changes still come from your scheduling software."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I avoid last-minute reshuffles?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Starlight plans moves from your schedule days ahead, not just on the day, and updates the plan when the schedule changes or a flight runs early or late."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the schedule inform aircraft stacking?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Arrival and departure times give Auto-Stack the schedule context for planning aircraft placement. Use tow playback to plan the movements."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I add aircraft alongside my imported schedule?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Add aircraft in Starlight Hangars alongside the aircraft from your synchronized schedule."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I access this system?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "From anywhere. Your team can use Starlight Hangars on a phone, tablet, or computer, as well as on the tablet in your hangar."
+      }
+    }
+  ]
+}
+  </script>
+<!-- starlight-faq-schema:end -->
 <!-- starlight-shared-css:start -->
 <link rel="stylesheet" href="assets/shared.css?v=20261116-2" />
 <!-- starlight-shared-css:end -->
@@ -322,6 +405,9 @@
           <div class="faq-answer"><div class="faq-answer-inner">From anywhere. Your team can use Starlight Hangars on a phone, tablet, or computer, as well as on the tablet in your hangar.</div></div>
         </div>
       </div>
+      <!-- starlight-updated:start -->
+<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-16">December 16, 2026</time></p>
+<!-- starlight-updated:end -->
     </div>
   </section>
 

@@ -51,16 +51,155 @@
       "name": "Hangar Rash Prevention: Tracking & Alerts | Starlight Hangars",
       "description": "Overhead sensors track every tow and alert your crew before a wing, tail or door strike. Available now, installed at Mike Goulian Aviation.",
       "inLanguage": "en-US",
+      "dateModified": "2026-12-17",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
       "about": {
+        "@id": "https://starlighthangars.com/#organization"
+      },
+      "mainEntity": {
+        "@id": "https://starlighthangars.com/collision-prevention#service"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://starlighthangars.com/collision-prevention#service",
+      "url": "https://starlighthangars.com/collision-prevention",
+      "name": "Hangar Rash Prevention",
+      "serviceType": "Hangar rash prevention system",
+      "description": "Overhead sensors track every tow and alert your crew before a wing, tail or door strike. Available now, installed at Mike Goulian Aviation.",
+      "provider": {
         "@id": "https://starlighthangars.com/#organization"
       }
     }
   ]
 }
   </script>
+<!-- starlight-faq-schema:start -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://starlighthangars.com/collision-prevention#faq",
+  "url": "https://starlighthangars.com/collision-prevention",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is hangar rash prevention available now?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. It is installed and running at Mike Goulian Aviation. Automatic braking with a connected tug is still in development, planned for June 2027."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What mistakes does it catch?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anything that brings an aircraft closer than the clearance you set during a tow: a wingtip closing on another aircraft, a tail approaching a beam or wall, or an aircraft heading for a hangar door that hasn’t been opened far enough."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will the alarm be going off all the time?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Alerts only go off when they’re needed. You configure how close is too close, so the crew isn’t tuning out constant false alarms."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How are users alerted of potential collisions?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When an aircraft gets closer than the clearance you set, a speaker and/or warning lights in the hangar alert the crew, along with the tablet. With a connected tug, automatic braking (in development, June 2027) can also stop the tug before contact, during both autonomous and manual towing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does collision detection work in real-time?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Every tow is tracked continuously, and the crew is alerted as soon as an aircraft gets closer than the clearance you set."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the system detect the full aircraft surface or just wingtips?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Clearances are checked around the aircraft’s shape, including wings, tail, nose, and fuselage. Coverage depends on sensor placement, which we plan for your hangar."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you ensure accuracy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every installation is calibrated during setup, and sensor placement is planned for your hangar’s layout and aircraft. You set the clearances that trigger an alert."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are wing-walkers required with this system?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Starlight supports your crew; it does not replace wing walkers or your towing procedures. It is an extra set of eyes that catches the mistakes procedures can miss."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does anything get mounted on the aircraft?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Nothing touches or gets mounted to the aircraft. The entire system is installed once, in the hangar, so any supported aircraft is covered as soon as it’s towed in, including transient aircraft. Our database of supported aircraft is constantly growing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the upfront cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Costs will depend on your hangar layout, camera requirements, and installation needs. Contact us to discuss your site."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does installation take?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A site visit takes about a day and installation one to two days. See System & Installation for the full timeline."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the system require special infrastructure?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Installation planning will assess lighting, camera mounting locations, power, and network access for your hangar."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What sensors do you use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Overhead sensors installed in the ceiling of your hangar monitor aircraft positions across the floor. Placement and coverage are tailored to your hangar. Nothing is mounted on the aircraft."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is hangar rash?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Hangar rash is damage to an aircraft while it is towed, parked, or moved in and around a hangar: a wingtip into another aircraft, a tail into a door or beam, a tug into a fairing. It usually comes from a small mistake during a routine move."
+      }
+    }
+  ]
+}
+  </script>
+<!-- starlight-faq-schema:end -->
 <!-- starlight-shared-css:start -->
 <link rel="stylesheet" href="assets/shared.css?v=20261116-2" />
 <!-- starlight-shared-css:end -->
@@ -285,7 +424,7 @@
             </svg>
           </div>
           <h3>Predictive Analysis</h3>
-          <p><span class="status-tag">In development</span><br/>We are developing movement analysis to identify approaching aircraft conflicts and give crews more time to respond.</p>
+          <p>Movement analysis spots aircraft heading toward a conflict, giving crews more time to respond.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">
@@ -327,10 +466,10 @@
           <button class="faq-question">How are users alerted of potential collisions? <span class="faq-icon">+</span></button>
           <div class="faq-answer"><div class="faq-answer-inner">When an aircraft gets closer than the clearance you set, a speaker and/or warning lights in the hangar alert the crew, along with the tablet. With a connected tug, automatic braking (in development, June 2027) can also stop the tug before contact, during both autonomous and manual towing.</div></div>
         </div>
-        <!-- <div class="faq-item">
+        <div class="faq-item">
           <button class="faq-question">Does collision detection work in real-time? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Continuous tracking and proximity alerts are in development. Alert timing will depend on camera processing and system performance.</div></div>
-        </div> -->
+          <div class="faq-answer"><div class="faq-answer-inner">Yes. Every tow is tracked continuously, and the crew is alerted as soon as an aircraft gets closer than the clearance you set.</div></div>
+        </div>
         <div class="faq-item">
           <button class="faq-question">Does the system detect the full aircraft surface or just wingtips? <span class="faq-icon">+</span></button>
           <div class="faq-answer"><div class="faq-answer-inner">Clearances are checked around the aircraft&rsquo;s shape, including wings, tail, nose, and fuselage. Coverage depends on sensor placement, which we plan for your hangar.</div></div>
@@ -376,6 +515,9 @@
           <div class="faq-answer"><div class="faq-answer-inner">Hangar rash is damage to an aircraft while it is towed, parked, or moved in and around a hangar: a wingtip into another aircraft, a tail into a door or beam, a tug into a fairing. It usually comes from a small mistake during a routine move.</div></div>
         </div>
       </div>
+      <!-- starlight-updated:start -->
+<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-17">December 17, 2026</time></p>
+<!-- starlight-updated:end -->
     </div>
   </section>
 

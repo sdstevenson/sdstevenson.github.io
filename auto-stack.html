@@ -49,16 +49,139 @@
       "name": "Hangar Stacking Software: Auto-Stack & Tow Playback | Starlight Hangars",
       "description": "Plan how to stack your hangar in minutes from your schedule, then play back every tow before it happens, with a checklist for your crew.",
       "inLanguage": "en-US",
+      "dateModified": "2026-12-16",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
       "about": {
+        "@id": "https://starlighthangars.com/#organization"
+      },
+      "mainEntity": {
+        "@id": "https://starlighthangars.com/auto-stack#service"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://starlighthangars.com/auto-stack#service",
+      "url": "https://starlighthangars.com/auto-stack",
+      "name": "Auto-Stack & Tow Playback",
+      "serviceType": "Hangar stacking software",
+      "description": "Plan how to stack your hangar in minutes from your schedule, then play back every tow before it happens, with a checklist for your crew.",
+      "provider": {
         "@id": "https://starlighthangars.com/#organization"
       }
     }
   ]
 }
   </script>
+<!-- starlight-faq-schema:start -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://starlighthangars.com/auto-stack#faq",
+  "url": "https://starlighthangars.com/auto-stack",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Will it work with my aircraft and hangar?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Auto-Stack uses aircraft profiles and your hangar geometry to plan placement. We can add custom aircraft dimensions for your fleet and configure the system for your hangar."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does tow planning work with all aircraft types?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The system uses aircraft-specific dimensions to calculate clearances. We maintain a growing database of aircraft types and can add custom profiles for your fleet."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How quickly can I generate a stacking plan?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In minutes, not the hours a manual plan can take."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does Auto-Stack decide where aircraft go?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The algorithm weighs aircraft dimensions, hangar geometry, priority, and estimated arrival times to place each aircraft for the least amount of work."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I have to reshuffle the hangar for one departure?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Auto-Stack places aircraft leaving soon near the door and aircraft staying longer at the back, so getting one out takes fewer moves."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if other aircraft are blocking a tow?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Planning considers all aircraft positions, determines whether other aircraft need to be moved first, and notifies the user as needed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I review the layout before moving aircraft?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Proposed positions are shown overlaid on a live camera view of your hangar, so you can review and adjust with confidence."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I move aircraft into the proposed positions?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Auto-Stack plans the aircraft positions. Tow playback shows the route for moving each aircraft into position, including moves needed to clear the way, so your crew can review every move before towing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the tow path shown on a tablet during the tow?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Operators can view the planned tow on a tablet for visual guidance. Live hangar rash alerts and clearance warnings are part of the separate hangar rash prevention capability."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if an obstacle appears after a plan has been generated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A generated plan reflects the positions and obstacles used when it was made. If conditions change, review the route before proceeding. Live obstacle alerts are part of hangar rash prevention, a separate capability."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many aircraft can fit in my hangar?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It depends on your hangar floor, your door, and the aircraft you keep. Auto-Stack plans the layout from your hangar’s geometry and each aircraft’s dimensions, so you see what fits and how to tow each aircraft in."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is hangar stacking?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Arranging aircraft in a shared hangar so they all fit, and the ones leaving soon can get out without moving the rest. Auto-Stack plans it for you from your schedule."
+      }
+    }
+  ]
+}
+  </script>
+<!-- starlight-faq-schema:end -->
 <!-- starlight-shared-css:start -->
 <link rel="stylesheet" href="assets/shared.css?v=20261116-2" />
 <!-- starlight-shared-css:end -->
@@ -317,6 +440,9 @@
           <div class="faq-answer"><div class="faq-answer-inner">Arranging aircraft in a shared hangar so they all fit, and the ones leaving soon can get out without moving the rest. Auto-Stack plans it for you from <a href="calendar">your schedule</a>.</div></div>
         </div>
       </div>
+      <!-- starlight-updated:start -->
+<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-16">December 16, 2026</time></p>
+<!-- starlight-updated:end -->
     </div>
   </section>
 

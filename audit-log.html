@@ -47,16 +47,115 @@
       "name": "Hangar Audit Log: Tow Video & Move Playback | Starlight Hangars",
       "description": "Every aircraft move is recorded with a playback and video. Replay what happened and share it with the aircraft owner or your insurer.",
       "inLanguage": "en-US",
+      "dateModified": "2026-12-16",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
       "about": {
+        "@id": "https://starlighthangars.com/#organization"
+      },
+      "mainEntity": {
+        "@id": "https://starlighthangars.com/audit-log#service"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://starlighthangars.com/audit-log#service",
+      "url": "https://starlighthangars.com/audit-log",
+      "name": "Audit Log & Move Playback",
+      "serviceType": "Hangar audit log",
+      "description": "Every aircraft move is recorded with a playback and video. Replay what happened and share it with the aircraft owner or your insurer.",
+      "provider": {
         "@id": "https://starlighthangars.com/#organization"
       }
     }
   ]
 }
   </script>
+<!-- starlight-faq-schema:start -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://starlighthangars.com/audit-log#faq",
+  "url": "https://starlighthangars.com/audit-log",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What triggers a recording?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Video is recorded automatically when motion is detected or an aircraft is moved, and a user can also record an event manually. Every aircraft move is also stored as a playback."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does a move playback show?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Exactly where each aircraft moved and how it moved, from start to finish. If an incident happens, you can play it back alongside the camera footage and see exactly what happened."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I show an owner what happened to their aircraft?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Find the move in the audit log, replay it with its video, and export the event to share with the owner or your insurer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I share recordings with my insurer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. You can export events to share with your insurer as supporting information for a review."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What counts as a close call?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Any time aircraft get closer than the clearance you configure. Each close call is logged with its playback, so you can see exactly what happened."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Who can I share my hangar safety score with?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anyone you choose. Share it with your insurer to support a review, or with current and prospective customers to show them how safely your hangar operates."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I export recorded events?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Recorded video events are easy to export for sharing and review."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long are recordings retained?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You choose how long recorded events are retained."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I review events from anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Events and playbacks can be reviewed from anywhere, on a phone, tablet, or computer. Aircraft owners can also replay the moves of their own aircraft with Owner View."
+      }
+    }
+  ]
+}
+  </script>
+<!-- starlight-faq-schema:end -->
 <!-- starlight-shared-css:start -->
 <link rel="stylesheet" href="assets/shared.css?v=20261116-2" />
 <!-- starlight-shared-css:end -->
@@ -306,6 +405,9 @@
           <div class="faq-answer"><div class="faq-answer-inner">Yes. Events and playbacks can be reviewed from anywhere, on a phone, tablet, or computer. Aircraft owners can also replay the moves of their own aircraft with <a href="aircraft-owners">Owner View</a>.</div></div>
         </div>
       </div>
+      <!-- starlight-updated:start -->
+<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-16">December 16, 2026</time></p>
+<!-- starlight-updated:end -->
     </div>
   </section>
 

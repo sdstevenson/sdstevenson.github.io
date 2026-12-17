@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Check or generate the shared navigation and footer in root HTML pages."""
+"""Check or generate the shared navigation, footer, FAQ schema, updated dates and sitemap."""
 
 from __future__ import annotations
 
 import argparse
+from datetime import date
 from html.parser import HTMLParser
-from html import escape
+from html import escape, unescape
+import json
 import re
 import sys
 from pathlib import Path
@@ -19,6 +21,17 @@ FOOTER_START = "<!-- starlight-shared-footer:start -->"
 FOOTER_END = "<!-- starlight-shared-footer:end -->"
 CSS_START = "<!-- starlight-shared-css:start -->"
 CSS_END = "<!-- starlight-shared-css:end -->"
+FAQ_SCHEMA_START = "<!-- starlight-faq-schema:start -->"
+FAQ_SCHEMA_END = "<!-- starlight-faq-schema:end -->"
+UPDATED_START = "<!-- starlight-updated:start -->"
+UPDATED_END = "<!-- starlight-updated:end -->"
+FAQ_ITEM = re.compile(
+    r'<button class="faq-question"[^>]*>(.*?)<span class="faq-icon">.*?</button>\s*'
+    r'<div class="faq-answer"><div class="faq-answer-inner">(.*?)</div></div>',
+    re.S,
+)
+DATE_MODIFIED = re.compile(r'"dateModified":\s*"(\d{4}-\d{2}-\d{2})"')
+DATE_PUBLISHED = re.compile(r'"datePublished":\s*"(\d{4}-\d{2}-\d{2})')
 
 
 class CanonicalParser(HTMLParser):
@@ -42,6 +55,53 @@ def replace_block(source: str, start: str, end: str, value: str) -> str:
     if pattern.search(source):
         return pattern.sub(lambda _: replacement, source, count=1)
     return ""
+
+
+def plain_text(fragment: str) -> str:
+    return " ".join(unescape(re.sub(r"<[^>]+>", "", fragment)).split())
+
+
+def canonical_url(source: str) -> str | None:
+    parser = CanonicalParser()
+    parser.feed(source)
+    return parser.urls[0] if parser.urls else None
+
+
+def faq_schema(source: str) -> str:
+    """FAQPage JSON-LD built from the page's visible FAQ items (commented-out items are skipped)."""
+    visible = re.sub(r"<!--.*?-->", "", source, flags=re.S)
+    items = FAQ_ITEM.findall(visible)
+    url = canonical_url(source)
+    if not items or not url:
+        return ""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": f"{url}#faq",
+        "url": url,
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": plain_text(question),
+                "acceptedAnswer": {"@type": "Answer", "text": plain_text(answer)},
+            }
+            for question, answer in items
+        ],
+    }
+    body = "  " + json.dumps(data, indent=2, ensure_ascii=False)
+    return f'  <script type="application/ld+json">\n{body}\n  </script>'
+
+
+def updated_line(source: str) -> str:
+    """Visible "Updated" date from the page's JSON-LD dateModified, styled for the dark FAQ section."""
+    match = DATE_MODIFIED.search(source)
+    if not match:
+        return ""
+    day = date.fromisoformat(match.group(1))
+    return (
+        '<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">'
+        f'Updated <time datetime="{day.isoformat()}">{day:%B} {day.day}, {day.year}</time></p>'
+    )
 
 
 def generate(source: str, nav: str, footer: str) -> str:
@@ -74,6 +134,20 @@ def generate(source: str, nav: str, footer: str) -> str:
         if head_close:
             text = text[: head_close.start()] + f"{CSS_START}\n{css_link}\n{CSS_END}\n" + text[head_close.start() :]
 
+    schema = faq_schema(text)
+    block = re.compile(re.escape(FAQ_SCHEMA_START) + r".*?" + re.escape(FAQ_SCHEMA_END) + r"\n?", re.S)
+    if schema:
+        schema_block = f"{FAQ_SCHEMA_START}\n{schema}\n{FAQ_SCHEMA_END}\n"
+        if block.search(text):
+            text = block.sub(lambda _: schema_block, text, count=1)
+        elif CSS_START in text:
+            text = text.replace(CSS_START, schema_block + CSS_START, 1)
+    else:
+        text = block.sub("", text, count=1)
+
+    if UPDATED_START in text:
+        text = replace_block(text, UPDATED_START, UPDATED_END, updated_line(text))
+
     return text
 
 
@@ -82,13 +156,19 @@ def crlf_bytes(text: str) -> bytes:
 
 
 def generate_sitemap() -> str:
-    urls: set[str] = set()
+    urls: dict[str, str | None] = {}
     for path in sorted(ROOT.glob("*.html")):
+        source = path.read_text(encoding="utf-8")
         parser = CanonicalParser()
-        parser.feed(path.read_text(encoding="utf-8"))
-        urls.update(parser.urls)
+        parser.feed(source)
+        modified = DATE_MODIFIED.search(source) or DATE_PUBLISHED.search(source)
+        for url in parser.urls:
+            urls[url] = modified.group(1) if modified else None
     entries = "\n".join(
-        f"  <url><loc>{escape(url)}</loc></url>" for url in sorted(urls)
+        f"  <url><loc>{escape(url)}</loc>"
+        + (f"<lastmod>{lastmod}</lastmod>" if lastmod else "")
+        + "</url>"
+        for url, lastmod in sorted(urls.items())
     )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
