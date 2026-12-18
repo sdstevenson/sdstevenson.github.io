@@ -166,32 +166,6 @@ body{-moz-osx-font-smoothing:grayscale}section,header,footer{position:relative}.
   .showcase_cue { transition: none; }
 }
 
-/* "Syncs with" strip: a slow marquee of scheduling-software logos (calendar slide) */
-.sources { margin-top: 1rem; }
-.showcase_panel .sources { max-width: none; margin-top: 1.25rem; padding: 0.9rem 1.25rem 0.8rem; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px rgba(7,20,36,0.08), 0 8px 24px rgba(7,20,36,0.06); }
-.sources_label { margin: 0 0 0.6rem; color: #5c6a7a; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.sources_viewport {
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
-}
-.sources_track { display: flex; gap: 0.75rem; width: max-content; margin: 0; padding: 0.25rem 0; list-style: none; animation: sources_scroll 50s linear infinite; }
-.sources_viewport:hover .sources_track { animation-play-state: paused; }
-.sources_logo {
-  flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: center;
-  min-width: 9.5rem; height: 2.9rem; padding: 0 1.4rem;
-  border: 1px solid rgba(7,20,36,0.12); border-radius: 10px; background: #fff;
-  color: #3d5163; font-size: 0.92rem; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
-  box-shadow: 0 1px 2px rgba(7,20,36,0.04);
-}
-/* 6 items per half = 3 repeats of the set; moving by half the track loops seamlessly. */
-@keyframes sources_scroll { to { transform: translateX(calc(-50% - 0.375rem)); } }
-@media (prefers-reduced-motion: reduce) {
-  .sources_track { animation: none; flex-wrap: wrap; width: auto; }
-  .sources_track > li:nth-child(n+6) { display: none; }
-  .sources_viewport { mask-image: none; -webkit-mask-image: none; }
-}
 
 /* Phones: stack the map above the moves list, and give slide 1 more height */
 @media (max-width: 700px) {

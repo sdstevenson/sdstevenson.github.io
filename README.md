@@ -12,7 +12,7 @@ Starlight Hangars website
 6. **Add an update to a published post.** Leave the original text as it was and add a dated note at the top of the article, inside `<div class="updates-shell story-intro">` and before `<article>`:
    ```html
    <aside class="story-update" aria-label="Update">
-     <p class="story-update-date">Update &middot; <time datetime="YYYY-MM-DD">Month D, YYYY</time></p>
+     <p class="story-update-date"><strong>Update</strong> &middot; <time datetime="YYYY-MM-DD">Month D, YYYY</time></p>
      <p>One or two sentences on what changed.</p>
    </aside>
    ```
