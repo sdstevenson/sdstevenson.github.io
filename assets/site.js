@@ -261,6 +261,208 @@ function initSharedNavBehavior(navHeader) {
 
 
 /* ============================================================
+   VISITOR TRACKING
+   -----------------------------------------------------------
+   Events go to window.dataLayer, where Google Tag Manager turns
+   them into GA4 events (setup: plans/tracking-setup.md). Event
+   names follow GA4's recommended events where one exists. Events
+   never carry what a visitor typed (name, email, phone, message).
+
+   GTM loads only on starlighthangars.com (the snippet in each
+   page's <head> checks the hostname), so local previews send
+   nothing. Off production, each event is logged to the console.
+
+   Lead source: the first page of each visit records its landing
+   page, referrer and utm_* parameters (sessionStorage); the first
+   visit ever is kept too (localStorage). Both go out with leads.
+============================================================ */
+const STARLIGHT_IS_PRODUCTION = /(^|\.)starlighthangars\.com$/.test(window.location.hostname);
+const STARLIGHT_UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+// Only these query parameters are kept in a stored landing page.
+const STARLIGHT_SOURCE_PARAMS = [...STARLIGHT_UTM_KEYS, 'plan', 'ref', 'gclid', 'msclkid', 'li_fat_id'];
+const STARLIGHT_VISIT_KEY = 'starlight_visit';
+const STARLIGHT_FIRST_TOUCH_KEY = 'starlight_first_touch';
+
+window.dataLayer = window.dataLayer || [];
+
+// Every event lists all of its parameters (blank when unknown): GTM keeps old
+// dataLayer values, so a missing parameter would repeat the previous event's value.
+function trackStarlight(event, params = {}) {
+  const data = { event, ...params };
+  window.dataLayer.push(data);
+  if (!STARLIGHT_IS_PRODUCTION) console.info('[dataLayer]', JSON.stringify(data));
+}
+
+function starlightCurrentTouch() {
+  const url = new URL(window.location.href);
+  const kept = new URLSearchParams();
+  url.searchParams.forEach((value, key) => {
+    if (STARLIGHT_SOURCE_PARAMS.includes(key.toLowerCase())) kept.append(key, value.slice(0, 100));
+  });
+  const query = kept.toString();
+  let referrer = '';
+  try {
+    // Origin and path only: a referrer's query string can hold search terms or IDs.
+    const ref = new URL(document.referrer);
+    if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + ref.pathname;
+  } catch (err) { /* no referrer */ }
+  const touch = {
+    landing_page: url.pathname + (query ? `?${query}` : ''),
+    referrer,
+    date: new Date().toISOString().slice(0, 10),
+  };
+  STARLIGHT_UTM_KEYS.forEach(key => { touch[key] = (url.searchParams.get(key) || '').slice(0, 100); });
+  return touch;
+}
+
+function readStarlightTouch(storage, key) {
+  try {
+    return JSON.parse(storage.getItem(key)) || null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function recordStarlightVisit() {
+  const touch = starlightCurrentTouch();
+  let external = false;
+  try { external = !!touch.referrer && new URL(touch.referrer).hostname !== window.location.hostname; } catch (err) { /* ignore */ }
+  // A new campaign link or an arrival from another site starts a new visit, even in the same tab.
+  const newVisit = external || STARLIGHT_UTM_KEYS.some(key => touch[key]);
+  try {
+    if (newVisit || !sessionStorage.getItem(STARLIGHT_VISIT_KEY)) {
+      sessionStorage.setItem(STARLIGHT_VISIT_KEY, JSON.stringify(touch));
+    }
+  } catch (err) { /* storage blocked */ }
+  try {
+    if (!localStorage.getItem(STARLIGHT_FIRST_TOUCH_KEY)) {
+      localStorage.setItem(STARLIGHT_FIRST_TOUCH_KEY, JSON.stringify(touch));
+    }
+  } catch (err) { /* storage blocked */ }
+}
+
+// The fields sent with a lead. leads.gs stores them in the columns after "Page".
+function starlightLeadSource() {
+  const visit = readStarlightTouch(sessionStorage, STARLIGHT_VISIT_KEY) || starlightCurrentTouch();
+  const first = readStarlightTouch(localStorage, STARLIGHT_FIRST_TOUCH_KEY) || visit;
+  const firstUtm = !first.utm_source ? '' : [
+    first.utm_source,
+    first.utm_medium || '(none)',
+    first.utm_campaign || (first.utm_content ? '(none)' : ''),
+    first.utm_content,
+  ].filter(Boolean).join(' / ');
+  const fields = { landing_page: visit.landing_page || '', referrer: visit.referrer || '' };
+  STARLIGHT_UTM_KEYS.forEach(key => { fields[key] = visit[key] || ''; });
+  return {
+    ...fields,
+    first_landing_page: first.landing_page || '',
+    first_referrer: first.referrer || '',
+    first_utm: firstUtm,
+    first_seen: first.date || '',
+  };
+}
+
+function starlightLinkLocation(el) {
+  return el.closest('#starlight-nav-header, #starlight-nav-mobile') ? 'nav' :
+    el.closest('footer') ? 'footer' :
+    el.closest('#starlight-shared-modal') ? 'demo_form' : 'page';
+}
+
+function initStarlightTracking() {
+  // mailto: and outbound links. Capture phase, so other click handlers can't hide the click.
+  document.addEventListener('click', e => {
+    const link = e.target instanceof Element && e.target.closest('a[href]');
+    if (!link) return;
+    const location = starlightLinkLocation(link);
+    if (/^mailto:/i.test(link.getAttribute('href'))) {
+      trackStarlight('email_click', { link_location: location });
+      return;
+    }
+    let url;
+    try { url = new URL(link.href); } catch (err) { return; }
+    if (!/^https?:$/.test(url.protocol) || url.hostname === window.location.hostname) return;
+    trackStarlight('outbound_click', {
+      link_url: url.origin + url.pathname,
+      link_domain: url.hostname,
+      link_text: (link.textContent.trim() || link.getAttribute('aria-label') ||
+        (link.querySelector('img[alt]') || {}).alt || '').replace(/\s+/g, ' ').trim().slice(0, 100),
+      link_location: location,
+    });
+  }, true);
+
+  // First use of the Savings Calculator inputs, once per page view.
+  let calculatorUsed = false;
+  document.addEventListener('input', e => {
+    if (calculatorUsed || !(e.target instanceof Element) || !e.target.closest('.roi-inputs')) return;
+    calculatorUsed = true;
+    trackStarlight('calculator_use', { calculator_name: 'savings_calculator' });
+  }, true);
+
+  // First interaction with each interactive demo, once per page view. Dragging,
+  // clicking or zooming a 3D canvas counts as the 3D view; the viewers' buttons and sliders
+  // count as the demo itself. The homepage's non-interactive tow preview is ignored.
+  const demosUsed = new Set();
+  const onDemo = e => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    const host = target.closest('[data-tow-viewer], [data-tracking-viewer]');
+    if (!host) return;
+    const hostName = host.matches('[data-tow-viewer]') ? 'tow_playback' : 'tracking_replay';
+    const onCanvas = target.tagName === 'CANVAS';
+    if (e.type === 'pointermove' && !(onCanvas && e.buttons)) return;
+    if (e.type === 'wheel' && !onCanvas) return;
+    const demoName = onCanvas ? '3d_view' : hostName;
+    if (demosUsed.has(demoName)) return;
+    demosUsed.add(demoName);
+    trackStarlight('demo_interact', { demo_name: demoName, demo_host: hostName });
+  };
+  ['click', 'input', 'keydown', 'pointermove', 'wheel'].forEach(type =>
+    document.addEventListener(type, onDemo, { capture: true, passive: true }));
+
+  // Videos a visitor chose to watch: ones with player controls (Updates articles)
+  // and product videos opened in the lightbox. Autoplaying background loops are ignored.
+  const isWatched = video => video.hasAttribute('controls') || video.id === 'starlight-stage-lightbox-video';
+  const videoParams = (video, percent) => {
+    const src = (video.currentSrc || video.getAttribute('src') || '').split(/[?#]/)[0];
+    let path = src;
+    try { path = new URL(src, document.baseURI).pathname; } catch (err) { /* keep src */ }
+    const duration = Number.isFinite(video.duration) ? Math.round(video.duration) : 0;
+    return {
+      video_title: decodeURIComponent(path.split('/').pop().replace(/\.[a-z0-9]+$/i, '')),
+      video_url: path,
+      video_provider: 'self-hosted',
+      video_duration: duration,
+      video_current_time: Math.round(video.currentTime || 0),
+      video_percent: percent,
+    };
+  };
+  const videosStarted = new Set();
+  const videosCompleted = new Set();
+  document.addEventListener('play', e => {
+    const video = e.target;
+    if (!(video instanceof HTMLVideoElement) || !isWatched(video)) return;
+    const params = videoParams(video, 0);
+    if (!params.video_url || videosStarted.has(params.video_url)) return;
+    videosStarted.add(params.video_url);
+    trackStarlight('video_start', params);
+  }, true);
+  // Lightbox videos loop and never fire "ended", so 95% watched counts as complete.
+  const onVideoProgress = e => {
+    const video = e.target;
+    if (!(video instanceof HTMLVideoElement) || !isWatched(video)) return;
+    const done = e.type === 'ended' || (video.duration > 0 && video.currentTime / video.duration >= 0.95);
+    if (!done) return;
+    const params = videoParams(video, 100);
+    if (!params.video_url || !videosStarted.has(params.video_url) || videosCompleted.has(params.video_url)) return;
+    videosCompleted.add(params.video_url);
+    trackStarlight('video_complete', params);
+  };
+  document.addEventListener('timeupdate', onVideoProgress, true);
+  document.addEventListener('ended', onVideoProgress, true);
+}
+
+
+/* ============================================================
    LEAD SUBMISSION
    -----------------------------------------------------------
    The "Schedule a Demo" modal and the ROI report form both send
@@ -303,7 +505,8 @@ function submitStarlightLead(lead) {
     // A URL-encoded body keeps this a "simple" CORS request (no preflight),
     // which Apps Script web apps can answer.
     const body = new URLSearchParams();
-    Object.entries(lead).forEach(([key, value]) => body.append(key, value == null ? '' : String(value)));
+    Object.entries({ ...lead, ...starlightLeadSource() })
+      .forEach(([key, value]) => body.append(key, value == null ? '' : String(value)));
     request = fetch(config.endpoint, { method: 'POST', body, signal: controller.signal })
       .then(res => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -311,6 +514,11 @@ function submitStarlightLead(lead) {
       })
       .then(data => {
         if (!data || data.ok !== true) throw new Error((data && data.error) || 'rejected');
+        // Counted only once the endpoint confirms the lead was saved.
+        trackStarlight('generate_lead', {
+          lead_type: String(lead.type || 'website_lead').toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+          plan: lead.plan || '',
+        });
         return data;
       });
   } else {
@@ -509,7 +717,7 @@ function initSharedContactModal() {
       trigger.closest('footer') ? 'footer' :
       trigger.closest('#starlight-nav-header') ? 'nav' : 'page';
     const path = window.location.pathname.replace(/^.*\//, '') || 'index.html';
-    return { plan: plan.slice(0, 100), page: where ? `${path} (${where})` : path };
+    return { plan: plan.slice(0, 100), page: where ? `${path} (${where})` : path, where, path };
   }
 
   function focusables() {
@@ -533,6 +741,11 @@ function initSharedContactModal() {
     document.getElementById('starlight-plan').value = context.plan;
     document.getElementById('starlight-page').value = context.page;
     if (!startedAt) startedAt = Date.now();
+    trackStarlight('demo_open', {
+      plan: context.plan,
+      cta_location: context.where || 'page',
+      page_path: context.path.replace(/\.html$/, ''),
+    });
 
     overlay.classList.add('active');
     modal.classList.add('active');
@@ -852,6 +1065,9 @@ function initStageVideoManager() {
    MAIN ENTRY POINT
 ============================================================ */
 (function main() {
+  recordStarlightVisit();
+  initStarlightTracking();
+
   // Global handler to prevent default for all data-open-contact clicks (capture phase)
   document.addEventListener("click", (e) => {
     const target = e.target.closest("[data-open-contact]");
