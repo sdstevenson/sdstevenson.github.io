@@ -83,8 +83,7 @@ video { display: block; width: 100%; }
   color: var(--blue-faint);
 }
 .detail-hero-tag {
-  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em;
-  text-transform: uppercase; color: var(--blue-faint);
+  font-size: 0.85rem; font-weight: 700; color: var(--blue-faint);
   margin-bottom: 1rem;
 }
 .detail-hero h1 {
@@ -140,8 +139,7 @@ video { display: block; width: 100%; }
 
 
 .section-label {
-  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em;
-  text-transform: uppercase; color: var(--blue-faint);
+  font-size: 0.85rem; font-weight: 700; color: var(--blue-faint);
   margin-bottom: 0.75rem;
 }
 .section-label.dark-mode { color: var(--blue); }
@@ -183,8 +181,7 @@ video { display: block; width: 100%; }
 .coming-soon-badge {
   position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
   background: var(--accent-background); border: 1px solid rgba(184,194,203,0.4);
-  color: var(--accent); font-size: 0.75rem; font-weight: 700;
-  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent); font-size: 0.85rem; font-weight: 700;
   padding: 0.35rem 0.9rem; border-radius: 20px;
 }
 
@@ -349,10 +346,8 @@ video { display: block; width: 100%; }
   background: var(--accent-background);
   border: 1px solid rgba(184,194,203,0.45);
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   padding: 0.4rem 0.9rem;
   border-radius: 20px;
 }

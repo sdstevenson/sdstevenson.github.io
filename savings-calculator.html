@@ -11,7 +11,7 @@
   <link rel="manifest" href="./favicon/site.webmanifest?v=20261027"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/styles.css?v=20261018-1"/>
+  <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
   <style>
     /* ── ROI CALCULATOR CARD ── */
     .roi-section { background: var(--light-bg); padding: 5rem 2rem; }
@@ -35,7 +35,7 @@
     }
     .roi-result-top { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: start; }
     .roi-result-item { display: flex; flex-direction: column; gap: 0.2rem; }
-    .roi-result-label { font-size: 0.875rem; font-weight: 600; color: rgba(255,255,255,0.7); letter-spacing: 0.04em; text-transform: uppercase; }
+    .roi-result-label { font-size: 0.875rem; font-weight: 600; color: rgba(255,255,255,0.7); }
     .roi-result-value { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; color: #fff; line-height: 1; }
     .roi-result-item--minor .roi-result-label { color: rgba(255,255,255,0.55); }
     .roi-result-item--minor .roi-result-value {
@@ -55,7 +55,7 @@
     }
     .roi-breakdown-item { display: flex; flex-direction: column; gap: 0.2rem; }
     .roi-breakdown-line { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: baseline; }
-    .roi-breakdown-label { font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.04em; }
+    .roi-breakdown-label { font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.55); }
     .roi-breakdown-val { font-size: 1.125rem; font-weight: 700; color: #B7CAD6; }
     .roi-breakdown-formula { font-size: 0.75rem; color: rgba(255,255,255,0.45); font-weight: 500; }
     @media (max-width: 720px) { .roi-result-top { grid-template-columns: 1fr; } }
@@ -63,8 +63,7 @@
     /* Section divider inside card */
     .roi-divider { border: none; border-top: 1px solid var(--card-border); margin: 1.75rem 0; }
     .roi-group-label {
-      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.07em; color: var(--muted); margin: 0 0 1.25rem;
+      font-size: 0.85rem; font-weight: 700; color: var(--muted); margin: 0 0 1.25rem;
     }
 
     /* Slider rows */
@@ -155,7 +154,7 @@
     .roi-breakdown-label { display: inline-flex; align-items: center; gap: 0.5rem; }
     .roi-development-label {
       display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.28rem 0.55rem 0.2rem; border: 0; border-radius: 999px;
-      font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; vertical-align: middle;
+      font-size: 0.78rem; font-weight: 700; line-height: 1; vertical-align: middle;
     }
     .roi-development-label::before { content: ""; width: 0.36rem; height: 0.36rem; border-radius: 50%; background: currentColor; }
     .roi-development-label--testing { background: rgba(227,163,61,0.16); color: #f0c27a; }
@@ -215,7 +214,7 @@
 }
   </script>
 <!-- starlight-shared-css:start -->
-<link rel="stylesheet" href="assets/shared.css?v=20261116-2" />
+<link rel="stylesheet" href="assets/shared.css?v=20261218-3" />
 <!-- starlight-shared-css:end -->
 </head>
 <body>

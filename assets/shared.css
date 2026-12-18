@@ -331,8 +331,7 @@
       .snav-dropdown-item.snav-active { background: rgba(79,113,134,0.2); color: #B7CAD6; font-weight: 600; }
       .snav-dropdown-section-label {
         display: block; padding: 0.6rem 0.9rem 0.4rem;
-        font-size: 0.75rem; font-weight: 700;
-        letter-spacing: 0.08em; text-transform: uppercase;
+        font-size: 0.85rem; font-weight: 700;
         color: rgba(255,255,255,0.45);
         margin-top: 0.5rem;
       }
@@ -400,8 +399,7 @@
       .snav-mobile-sub a.snav-active { color: #B7CAD6; font-weight: 600; background: rgba(79,113,134,0.15); }
       .snav-mobile-section-label {
         display: block; padding: 0.6rem 0.75rem 0.3rem;
-        font-size: 0.7rem; font-weight: 700;
-        letter-spacing: 0.08em; text-transform: uppercase;
+        font-size: 0.85rem; font-weight: 700;
         color: rgba(255,255,255,0.35);
         margin-top: 0.4rem;
       }
@@ -432,8 +430,7 @@
       .snav-mobile-close:hover { background: rgba(255,255,255,0.14); color: #fff; }
       .snav-mobile-platform-label {
         padding: 0.85rem 1rem 0.4rem;
-        font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.1em;
-        text-transform: uppercase; color: rgba(255,255,255,0.35);
+        font-size: 0.85rem; font-weight: 700; color: rgba(255,255,255,0.35);
       }
       @media (max-width: 1280px) {
         .snav-links { display: none; }
@@ -457,6 +454,6 @@
 .status-tag {
   display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 0.15rem; padding: 0.2rem 0.55rem 0.14rem;
   border-radius: 999px; background: #fff; color: #4F7186; box-shadow: inset 0 0 0 1px rgba(7,20,36,0.12);
-  font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; line-height: 1.3; text-transform: uppercase; vertical-align: 0.12em; white-space: nowrap;
+  font-size: 0.78rem; font-weight: 700; line-height: 1.3; vertical-align: 0.12em; white-space: nowrap;
 }
 .status-tag::before { content: ""; width: 0.36rem; height: 0.36rem; border-radius: 50%; background: currentColor; }

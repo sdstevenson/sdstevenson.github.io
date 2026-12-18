@@ -22,7 +22,7 @@
 .owner-phone-state::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; }
 .owner-map { display: block; width: 100%; height: auto; background: #1f2530; }
 .owner-phone-next { margin: 0.8rem; padding: 0.7rem 0.8rem; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px rgba(7,20,36,0.07); }
-.owner-phone-label { margin: 0 0 0.2rem; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.owner-phone-label { margin: 0 0 0.2rem; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
 .owner-phone-next p:last-child { margin: 0; font-size: 0.82rem; font-weight: 700; line-height: 1.4; }
 
 /* Notification and history beside the phone */

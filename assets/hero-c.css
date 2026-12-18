@@ -7,7 +7,7 @@
 .hero-c { background: var(--navy); text-align: center; padding: calc(var(--site-nav-h) + 4.5rem) 2rem 0; position: relative; z-index: 2; }
 .hero-c-eyebrow {
   display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.6rem;
-  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-faint);
+  font-size: 0.85rem; font-weight: 700; color: var(--blue-faint);
   margin: 0 0 1.1rem;
 }
 .hero-c-status {
