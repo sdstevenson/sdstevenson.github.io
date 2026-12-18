@@ -9,7 +9,15 @@ Starlight Hangars website
 3. **Add photos or recordings.** Store article media in `assets/updates/<article-name>/`. Use a small selection of compressed photos with meaningful alt text and captions. For a 3D example, start with a still and a short MP4 screen recording with playback controls, a poster image, and no autoplay. Preserve original logo proportions/colors. Describe what each layout or tow-path view demonstrates.
 4. **Update the sharing information.** Change the page title, description, canonical URL, Open Graph fields, Twitter fields, and `BlogPosting` JSON-LD together. The canonical URL is `https://starlighthangars.com/<filename>`. Keep the headline, author, dates, and image consistent with the visible article. Add a 1200 × 630 share image in `assets/social/` and reference its public URL.
 5. **List the article.** Add its title, image, link, short description, and publication date to `updates.html`, newest first. Put the date in a `<time class="updates-date" datetime="YYYY-MM-DD">` element at the top of the text side, followed by the title and description. Add the same URL/title to that page’s `ItemList` JSON-LD and keep list positions in order. A new post does not require changing the homepage.
-6. **Refresh shared output.** Run `python scripts/sync_site.py --write`, then `python scripts/sync_site.py --check`. This updates the shared navigation/footer and sitemap, including the new article's canonical URL. The checked-in HTML is served directly; no build is needed to preview it. Edit shared navigation/footer in `scripts/partials/`, not inside generated comment blocks. Shared navigation, footer, and modal styles live in `assets/shared.css`.
+6. **Add an update to a published post.** Leave the original text as it was and add a dated note at the top of the article, inside `<div class="updates-shell story-intro">` and before `<article>`:
+   ```html
+   <aside class="story-update" aria-label="Update">
+     <p class="story-update-date">Update &middot; <time datetime="YYYY-MM-DD">Month D, YYYY</time></p>
+     <p>One or two sentences on what changed.</p>
+   </aside>
+   ```
+   Put the newest update first; several notes stack. Set `dateModified` to the update date in both the `WebPage` and `BlogPosting` JSON-LD (`datePublished` stays). Styling is `.story-update` in `assets/updates.css`. See `mike-goulian-aviation-pilot-installation.html`.
+7. **Refresh shared output.** Run `python scripts/sync_site.py --write`, then `python scripts/sync_site.py --check`. This updates the shared navigation/footer and sitemap, including the new article's canonical URL. The checked-in HTML is served directly; no build is needed to preview it. Edit shared navigation/footer in `scripts/partials/`, not inside generated comment blocks. Shared navigation, footer, and modal styles live in `assets/shared.css`.
 7. **Review, then publish.** Check the article and listing on desktop and phone widths: navigation, images/video controls, captions, links, and demo button. Check that structured data parses and every media file exists. After publication, share the article’s public URL on LinkedIn; local URLs cannot produce a public preview. After a deployment, submit `https://starlighthangars.com/sitemap.xml` in Search Console/Bing Webmaster Tools and inspect the article URL there.
 
 ## Demo requests
