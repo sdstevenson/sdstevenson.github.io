@@ -263,19 +263,18 @@ function initSharedNavBehavior(navHeader) {
 /* ============================================================
    VISITOR TRACKING
    -----------------------------------------------------------
-   Events go to window.dataLayer, where Google Tag Manager turns
-   them into GA4 events (setup: plans/tracking-setup.md). Event
-   names follow GA4's recommended events where one exists. Events
-   never carry what a visitor typed (name, email, phone, message).
-
-   GTM loads only on starlighthangars.com (the snippet in each
-   page's <head> checks the hostname), so local previews send
-   nothing. Off production, each event is logged to the console.
+   Google Analytics 4 loads from here, only on starlighthangars.com,
+   so local previews and test runs send nothing. Off production,
+   each event is logged to the console as [analytics] instead.
+   Event names follow GA4's recommended events where one exists.
+   Events never carry what a visitor typed (name, email, phone,
+   message). Setup in GA4: plans/tracking-setup.md.
 
    Lead source: the first page of each visit records its landing
    page, referrer and utm_* parameters (sessionStorage); the first
    visit ever is kept too (localStorage). Both go out with leads.
 ============================================================ */
+const STARLIGHT_GA4_ID = 'G-HQP74X0PGK';   // GA4 → Admin → Data streams → web stream → Measurement ID (G-…)
 const STARLIGHT_IS_PRODUCTION = /(^|\.)starlighthangars\.com$/.test(window.location.hostname);
 const STARLIGHT_UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 // Only these query parameters are kept in a stored landing page.
@@ -283,14 +282,21 @@ const STARLIGHT_SOURCE_PARAMS = [...STARLIGHT_UTM_KEYS, 'plan', 'ref', 'gclid', 
 const STARLIGHT_VISIT_KEY = 'starlight_visit';
 const STARLIGHT_FIRST_TOUCH_KEY = 'starlight_first_touch';
 
-window.dataLayer = window.dataLayer || [];
+function loadStarlightAnalytics() {
+  if (!STARLIGHT_IS_PRODUCTION || !STARLIGHT_GA4_ID || window.gtag) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', STARLIGHT_GA4_ID);
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(STARLIGHT_GA4_ID)}`;
+  document.head.appendChild(script);
+}
 
-// Every event lists all of its parameters (blank when unknown): GTM keeps old
-// dataLayer values, so a missing parameter would repeat the previous event's value.
 function trackStarlight(event, params = {}) {
-  const data = { event, ...params };
-  window.dataLayer.push(data);
-  if (!STARLIGHT_IS_PRODUCTION) console.info('[dataLayer]', JSON.stringify(data));
+  if (typeof window.gtag === 'function') window.gtag('event', event, params);
+  if (!STARLIGHT_IS_PRODUCTION) console.info('[analytics]', event, JSON.stringify(params));
 }
 
 function starlightCurrentTouch() {
@@ -717,7 +723,7 @@ function initSharedContactModal() {
       trigger.closest('footer') ? 'footer' :
       trigger.closest('#starlight-nav-header') ? 'nav' : 'page';
     const path = window.location.pathname.replace(/^.*\//, '') || 'index.html';
-    return { plan: plan.slice(0, 100), page: where ? `${path} (${where})` : path, where, path };
+    return { plan: plan.slice(0, 100), page: where ? `${path} (${where})` : path, where };
   }
 
   function focusables() {
@@ -744,7 +750,6 @@ function initSharedContactModal() {
     trackStarlight('demo_open', {
       plan: context.plan,
       cta_location: context.where || 'page',
-      page_path: context.path.replace(/\.html$/, ''),
     });
 
     overlay.classList.add('active');
@@ -1065,6 +1070,7 @@ function initStageVideoManager() {
    MAIN ENTRY POINT
 ============================================================ */
 (function main() {
+  loadStarlightAnalytics();
   recordStarlightVisit();
   initStarlightTracking();
 
