@@ -34,29 +34,23 @@ body { overflow-x: clip; }
 .tugstory .hero-c-eyebrow { justify-content: flex-start; }
 .tugstory .hero-c-actions { justify-content: flex-start; margin-top: 1.8rem; }
 
-.tugstory_label.is-number::before, .tugstory_label.is-measure::before { display: none; }
-.tugstory_label.is-number b { left: 0; top: 1.6rem; min-width: 1.9rem; padding: .4rem; border-radius: 999px; background: #5aa9ff; color: #071424; font-weight: 800; text-align: center; text-shadow: none; transform: translateX(-50%); }
 .tugstory_label.is-measure b { left: .8rem; top: 2.1rem; font-variant-numeric: tabular-nums; }
 .tugstory_label.is-measure.is-left b { right: .8rem; }
 .tugstory_label.is-hit::before { background: #ff5a5a; }
 .tugstory_label.is-hit b { background: rgba(150,20,30,.9); }
 
 .tugstory_controls h2 { margin-bottom: .5rem; }
-.tugstory_status { position: relative; min-height: 6.4rem; padding-left: 1.2rem; }
-.tugstory_status::before { content: ""; position: absolute; left: 0; top: .5rem; width: .6rem; height: .6rem; border-radius: 50%; background: #9fbdd0; }
-[data-tone="go"] .tugstory_status::before { background: #6ee7c8; }
-[data-tone="stop"] .tugstory_status::before { background: #ff5a5a; }
-.tugstory_status strong { display: block; margin-bottom: .3rem; font-size: 1.3rem; }
-.tugstory_status span { line-height: 1.5; color: #b7cad6; }
-.tugstory_read { display: flex; gap: 2rem; margin: 0 0 1.4rem; }
-.tugstory_read dt { font-size: .85rem; color: #9fbdd0; }
-.tugstory_read dd { margin: 0; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tugstory .tugstory_status { margin: 1.2rem 0 .8rem; font-weight: 700; color: #fff; }
+/* The one control of a moving picture: pause, play or play again. */
+.tugstory_play { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-top: 1rem; padding: 0; border: 0; border-radius: 50%; background: rgba(159,189,208,.16); color: #fff; cursor: pointer; }
+.tugstory_play:hover { background: rgba(159,189,208,.3); }
+.tugstory_play:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
+.tugstory_play svg { width: 1.4rem; height: 1.4rem; }
 .tugstory_buttons { display: flex; flex-wrap: wrap; gap: .7rem; }
 .tugstory_buttons button { flex: 1 1 11rem; min-height: 3.1rem; padding: .7rem 1.2rem; border: 0; border-radius: 999px; background: #fff; color: #071424; font: inherit; font-weight: 700; cursor: pointer; }
 .tugstory_buttons button + button { background: rgba(7,20,36,.7); color: #fff; box-shadow: inset 0 0 0 1.5px #5d7d93; }
 [data-phase="driving"] .tugstory_buttons button:first-child { background: #c81e1e; color: #fff; }
 .tugstory_buttons [data-f="main"] { flex-basis: 100%; }
-.tugstory_buttons:has([data-f="play"]) button { flex: 0 1 16rem; }
 .tugstory_buttons button:disabled { opacity: .4; cursor: not-allowed; }
 .tugstory_buttons button:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
 @media (max-width: 1099px) {
@@ -70,18 +64,12 @@ body { overflow-x: clip; }
   .tugstory_step { align-items: flex-end; padding-bottom: 2rem; }
   .tugstory p { font-size: 1rem; }
   .tugstory h2 { margin-bottom: .5rem; font-size: 1.65rem; }
-  .tugstory :is(h2, p), .tugstory_status span { text-wrap: balance; }
+  .tugstory :is(h2, p) { text-wrap: balance; }
   .tugstory_controls h2 { font-size: 1.45rem; }
-  .tugstory_status { min-height: 5.2rem; }
-  .tugstory_status strong { font-size: 1.1rem; }
-  .tugstory .tugstory_sim { font-size: .95rem; line-height: 1.4; text-wrap: wrap; }
-  [data-view-step="plan"] p { font-size: .95rem; line-height: 1.4; text-wrap: wrap; }
-  .tugstory_status span { font-size: .95rem; }
-  .tugstory_read { display: none; }     /* the closest gap is written in the picture */
   .tugstory_buttons button { flex: 1 1 0; min-height: 2.75rem; padding: .5rem; font-size: .95rem; }
 }
 /* Without WebGL the page keeps the story text and the picture, and drops the controls that would do nothing. */
-.tugstory:not(.is-live) :is(.tugstory_controls, [data-calendar], .tugstory_buttons) { visibility: hidden; }
+.tugstory:not(.is-live) :is(.tugstory_controls, .tugstory_play) { visibility: hidden; }
 
 .tugstory a:not([class]) { color: #6ee7c8; white-space: nowrap; }
 
@@ -90,103 +78,22 @@ body { overflow-x: clip; }
 .tugstory .tugstory_tag.is-now { background: #1a3f48; color: #6ee7c8; }
 .tugstory_tag.is-now::before { background: currentColor; }
 
-.tugstory .tugstory_sim { font-size: 1rem; }
-
-/* The calendar: one row per aircraft, today on the left half and tomorrow on the right half. */
-.storycal { --name: 9.5rem; position: relative; margin: 1.3rem 0; font-variant-numeric: tabular-nums; }
-.storycal ol { margin: 0; padding: 0; list-style: none; }
-.storycal_head { display: flex; justify-content: space-between; margin-bottom: .6rem; font-size: 1rem; }
-.storycal_head span { font-weight: 700; color: #6ee7c8; }
-.storycal_days { display: grid; grid-template-columns: 1fr 1fr; margin-left: var(--name); font-size: .85rem; color: #9fbdd0; }
-.storycal_days span + span { padding-left: .5rem; }
-.storycal_row { display: flex; align-items: center; width: 100%; min-height: 2.75rem; padding: 0; border: 0; border-top: 1px solid rgba(159,189,208,.25); background: none; color: #fff; font: inherit; font-size: .95rem; text-align: left; }
-button.storycal_row { cursor: pointer; }
-button.storycal_row:hover b { text-decoration: underline; }
-button.storycal_row:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 2px; }
-.storycal_row i { flex: none; width: 1.5rem; height: 1.5rem; margin-right: .6rem; border-radius: 50%; background: #5aa9ff; color: #071424; font-size: .85rem; font-style: normal; font-weight: 800; line-height: 1.5rem; text-align: center; }
-.storycal_row b { flex: none; width: calc(var(--name) - 2.1rem); font-weight: 600; }
-.storycal_row { background: linear-gradient(#6ee7c8, #6ee7c8) no-repeat left bottom / var(--done, 0) 3px; }
-.storycal_row.is-active b { font-weight: 800; }
-.storycal_row.is-parked i { background: #6ee7c8; }
-.storycal_track { position: relative; flex: 1; align-self: stretch; overflow: hidden; background: linear-gradient(90deg, transparent calc(50% - 1px), rgba(159,189,208,.35) 0, rgba(159,189,208,.35) 50%, transparent 0); }
-.storycal_stay, .storycal_tow { position: absolute; top: 50%; height: 1.6rem; margin-top: -.8rem; border-radius: 5px; }
-.storycal_stay { background: #1d3f5e; }
-.storycal_stay.is-open { border-radius: 5px 0 0 5px; }
-.storycal_row.is-parked .storycal_stay { background: #1f5f5c; }
-.storycal_stay em { position: absolute; right: .5rem; top: 0; font-size: .8rem; font-style: normal; line-height: 1.6rem; white-space: nowrap; }
-.storycal_stay.is-short em { left: 100%; right: auto; padding-left: .5rem; }
-.storycal_tow { overflow: hidden; background: #41729b; }
-.storycal_tow s { display: block; height: 100%; background: #6ee7c8; }
-.storycal_now { position: absolute; left: var(--name); right: 0; top: 3.4rem; bottom: 0; pointer-events: none; }
-.storycal_now u { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
-
-@media (min-width: 1100px) and (max-height: 860px) {
-  .story_key { gap: .35rem; margin-top: .7rem; font-size: .92rem; }
-  .tugstory h2 { font-size: 2.1rem; }
-  .storycal { margin: .8rem 0; }
-  .storycal_row { min-height: 2.3rem; }
-  .tugstory_controls h2 { margin-bottom: .3rem; }
-  .tugstory_status { min-height: 5.6rem; }
-  .tugstory_status strong { font-size: 1.15rem; }
-  .tugstory_read { margin-bottom: .8rem; }
-  .tugstory_read dd { font-size: 1.25rem; }
-  .tugstory_buttons button { min-height: 2.75rem; padding: .5rem 1rem; }
-}
-
 /* The real hangar, faded in over the drawing at the "cameras" step. */
 .realhangar_view { position: absolute; inset: 0; opacity: 0; background: #071424; pointer-events: none; }
-.realhangar_view.is-shown { pointer-events: auto; }
-.realhangar_view canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.realhangar_view canvas { display: block; width: 100%; height: 100%; }
 /* Shown only when the 3D view cannot be. */
 .realhangar_still { position: absolute; right: 0; top: 50%; width: 62%; transform: translateY(-50%); }
-.realhangar_view:not(.is-still) .realhangar_still, .realhangar_view.is-still > :not(.realhangar_still), .realhangar_panel.is-still :is(.realhangar_buttons, .realhangar_turn) { display: none; }
+.realhangar_view:not(.is-still) .realhangar_still, .realhangar_view.is-still > :not(.realhangar_still), .is-still [data-play] { display: none; }
 /* In the page, because some phones stop a video that is not. */
 .realhangar_video { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
-.realhangar_view canvas:active { cursor: grabbing; }
 .realhangar_view .tugstory_label { pointer-events: none; }
 .realhangar_view:not(.is-shown) .tugstory_label { opacity: 0; }
 .realhangar_view .tugstory_label.is-hit::before { display: none; }
 .realhangar_view .tugstory_label.is-hit b { left: 0; top: 3.7rem; transform: translateX(-50%); }
-.realhangar_zoom { position: absolute; z-index: 2; right: clamp(1rem, 4vw, 3rem); bottom: 1.5rem; display: grid; gap: .5rem; }
-.realhangar_zoom button, .realhangar_panel button { min-height: 2.75rem; padding: .5rem 1rem; border: 0; border-radius: 999px; background: rgba(12,32,52,.85); box-shadow: inset 0 0 0 1.5px #5d7d93; color: #fff; font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; }
-.realhangar_zoom button { width: 2.75rem; padding: 0; font-size: 1.4rem; line-height: 1; }
-.realhangar_panel button[aria-pressed="true"] { background: #fff; color: #071424; }
-:is(.realhangar_zoom, .realhangar_panel) :is(button, input):focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
-.realhangar_panel { visibility: hidden; }
-.realhangar_panel.is-live { visibility: visible; }
-.realhangar_buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem; }
-/* What the colors in the picture mean. */
-.story_key { display: grid; gap: .55rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: 1rem; line-height: 1.45; color: #b7cad6; }
-.story_key li { position: relative; padding-left: 1.5rem; }
-.story_key b { color: #fff; }
-.story_key li::before { content: ""; position: absolute; left: 0; top: .3rem; width: .85rem; height: .85rem; border-radius: 3px; background: linear-gradient(135deg, #c4511d 50%, #3d5f80 50%); }
-.story_key .is-drawn::before { background: #dfe6ea; }
-.story_key .is-red::before { background: #ff5a5a; }
-.story_key .is-spot::before { background: rgba(90,169,255,.3); box-shadow: inset 0 0 0 2px #5aa9ff; }
-.story_key .is-moving::before { background: #6ee7c8; }
-.story_key.is-row { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; color: #fff; }
 @media (max-width: 1099px) {
   .tugstory .tugstory_tag { margin-bottom: .5rem; padding: .3rem .8rem .3rem .6rem; font-size: 1rem; }
-  .storycal { --name: 8.7rem; margin: .7rem 0; }
-  .storycal_head { margin-bottom: .2rem; font-size: .9rem; }
-  .storycal_days { font-size: .78rem; }
-  .storycal_now { top: 2.7rem; }
-  /* While running a move the calendar shrinks to one button per aircraft, so the hangar stays in view. */
-  [data-calendar="pick"] ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
-  [data-calendar="pick"] .storycal_head { margin-bottom: .6rem; }
-  [data-calendar="pick"] .storycal_row { justify-content: center; min-height: 2.75rem; border: 0; border-bottom: 3px solid rgba(159,189,208,.25); background-origin: border-box; background-clip: border-box; }
-  [data-calendar="pick"] .storycal_row i { margin: 0; }
-  [data-calendar="pick"] .storycal_row.is-active i { box-shadow: 0 0 0 3px #071424, 0 0 0 5px #fff; }
-  [data-calendar="pick"] :is(b, .storycal_track), [data-calendar="pick"] :is(.storycal_days, .storycal_now) { display: none; }
-  .storycal_row { min-height: 2.05rem; font-size: .85rem; white-space: nowrap; }
-  .storycal_row i { margin-right: .45rem; }
-  .realhangar_zoom { top: 1rem; bottom: auto; }
   .realhangar_view .tugstory_label { font-size: .75rem; }
-  .realhangar_view .tugstory_label:is([data-label="camera"], [data-label="computer"], [data-label="gap"]) { display: none; }
-  .realhangar_buttons { margin-top: .7rem; flex-wrap: nowrap; gap: .35rem; }
-  .realhangar_panel button { flex: auto; padding: .4rem; font-size: .82rem; }
-  .story_key { gap: .3rem; margin-top: .6rem; font-size: .88rem; line-height: 1.35; }
-  .story_key li::before { top: .15rem; }
+  .realhangar_view .tugstory_label[data-label="gap"] { display: none; }
 }
 
 /* Short phones: tighter text, so the picture keeps its share of the screen. */
@@ -195,11 +102,6 @@ button.storycal_row:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 
   .tugstory_step:not(:first-child) h2 { margin-bottom: .3rem; font-size: 1.3rem; }
   .tugstory_step:not(:first-child) p:not(.tugstory_tag) { font-size: .88rem; line-height: 1.35; text-wrap: pretty; }
   .tugstory_step { padding-bottom: 1rem; }
-  .story_key { gap: .2rem; margin-top: .4rem; font-size: .8rem; line-height: 1.3; }
-  .storycal { margin: .4rem 0; }
-  .storycal_row { min-height: 1.75rem; }
-  .storycal_now { top: 2.4rem; }
-  .tugstory_status { min-height: 4rem; }
 }
 
 .tug-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }

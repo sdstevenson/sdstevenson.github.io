@@ -4,6 +4,25 @@ import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 export const INK = { ground: 0x071424, line: 0x9fbdd0, faint: 0x35546b, bright: 0xffffff, link: 0x6ee7c8, view: 0x5aa9ff, stop: 0xff5a5a, near: 0xffc04d, person: 0xffc27a };
 export const MODULE = 0.98;                    // the tug's sensor module, meters from the nose wheel
 export const LASER_HEIGHT = 0.42;              // low enough to pass under wings and find wheels and legs
+/** The one way a tow is watched, in the recording and in the simulation: from in front of the tug, moving along with it. */
+const FOLLOW_FROM = [0.75, 0.55, 1], FOLLOW_DISTANCE = 13;
+/** How far the picture is moved aside for the text, as a share of the screen: beside it on a wide one, above it on a phone. */
+export const ASIDE = { wide: 0.12, narrow: 0.14 };
+export function followView(x, z, aspect) {
+    const target = new THREE.Vector3(x, 1, z), fit = aspect < 1.25 ? 1.25 / aspect : 1;
+    return { target, from: new THREE.Vector3(...FOLLOW_FROM).setLength(FOLLOW_DISTANCE * fit).add(target) };
+}
+
+const ICONS = { pause: 'M7 5h3v14H7zM14 5h3v14h-3z', play: 'M8 5l11 7-11 7z', again: 'M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z' };
+const ACTIONS = { pause: 'Pause', play: 'Play', again: 'Play again' };
+/** Shows on a round button what a press will do: pause, play or again. */
+export function showAction(button, action) {
+    if (button.dataset.action === action) return;
+    button.dataset.action = action;
+    button.setAttribute('aria-label', ACTIONS[action]);
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICONS[action]}"/></svg>`;
+}
+
 export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 export const lineMaterial = (color, opacity = 1) => new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
 export const glow = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });

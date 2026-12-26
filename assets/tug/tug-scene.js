@@ -1,35 +1,37 @@
 /* The line-drawn hangar: aircraft, tug, data link and sensor views, drawn from the simulation's state.
    createTugScene(container, data, sim) -> { ready, draw(q), resize(), lighten(), anchor(name) }
-   q is the story position: 0 the tug, 1 its own sensors, 2 the data link, 3 the ceiling cameras, 4 the whole plan, 5 one move. */
+   q is the story position: 0 the tug, 1 its own sensors, 2 the data link, 3 the recorded tow, 4 the whole plan, 5 one move.
+   The hangar, the parked aircraft and the last tow are the recorded ones (see real-hangar.js), so the drawing and the recording line up.
+   The jet and its tug at 0 to 2 stand outside. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-36';
-import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-36';
+import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, followView, glow, lineMaterial, v3 } from './tug-parts.js?v=20261227-37';
+import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261227-37';
 
-const EAVES = 7.5, RIDGE = 10, FRAMES = 6, DOOR_HEIGHT = 6;
-const SENSOR_HEIGHT = 7.6, SENSOR_COLUMNS = 2, SENSOR_ROWS = 3, SENSOR_OVERLAP = 1.12;
+const EAVES = 7.6, RIDGE = 9.25, FRAMES = 5, DOOR_HEIGHT = 7;
+const SENSOR_REACH = [6.5, 5.5];      // meters of floor a camera's drawn view covers to each side
 const LASER_RANGE = 8, LASER_RAYS = 240;
 const LEG_APART = 0.11, LEG = 0.07;    // a person's legs, as the laser finds them
 const GAP_SHOWN = 4;                  // meters; other aircraft farther away than this are not measured on screen
 const LINK_POINTS = 48;
 // Camera at each story position. The first two are relative to the tug, the rest are scene meters (x, up, y).
+const RECORDED = 3, SWAP = 3.25;      // up to SWAP the hangar is shown as it was when the recorded tow began
 const VIEWS = [
     { near: true, eye: [4.6, 2.1, 7.2], at: [0.2, 1.15, -2.4] },
     { near: true, eye: [-4.4, 4.4, 7], at: [0, 0.4, -1.2] },
-    { eye: [114, 9, 82], at: [139, 2, 44], phone: { eye: [118, 12, 92], at: [142, 2, 58] } },
-    { eye: [106, 34, 78], at: [140, 0.5, 25] },
-    { eye: [138, 96, 42], at: [140, 0, 27] },
-    { eye: [107.5, 53, 92], at: [138.5, 0, 32] }
+    { eye: [-13, 13, 76], at: [13, 2, 30], phone: { eye: [-6, 12, 74], at: [12, 2, 36] } },
+    { follow: true },
+    { eye: [9.6, 62, 27], at: [10.6, 0, 8.5] },
+    { follow: true }
 ];
-
-const SHORT = 700;                    // pixels; on a phone this short the hangar is drawn smaller still
+const PHONE_AWAY = [1.6, 1.6, 1.6, 1, 1.5];      // how much farther away a phone's camera stands
 const NARROW = 1100;                  // pixels; below this the text sits under the picture
 
 const ease = (value, from, to) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
 
 export function createTugScene(container, data, sim) {
-    const { site } = data, { hangar } = data, office = hangar.obs[0];
+    const { site, hangar, opening } = data;
     const x0 = hangar.x, x1 = hangar.x + hangar.w, z0 = hangar.y, z1 = hangar.y + hangar.h;
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -66,26 +68,22 @@ export function createTugScene(container, data, sim) {
     for (let x = Math.ceil(site.x0) - out; x <= site.x1 + out; x += 2) grid.push(v3(x, 0, site.y0), v3(x, 0, site.y1 + out));
     for (let z = Math.ceil(site.y0); z <= site.y1 + out; z += 2) grid.push(v3(site.x0 - out, 0, z), v3(site.x1 + out, 0, z));
     segments(grid, INK.faint, 0.28);
-    const [ox, oy, ow, oh, oTop] = office;
-    const officeBox = drawn(new THREE.BoxGeometry(ow, oTop, oh), bodyMaterial(INK.line, 0.05), lineMaterial(INK.line, 0.5));
-    officeBox.position.set(ox + ow / 2, oTop / 2, oy + oh / 2);
     const computer = drawn(new THREE.BoxGeometry(0.5, 1.5, 1.1), bodyMaterial(INK.link, 0.4), lineMaterial(INK.link));
-    const computerAt = v3(ox - 0.25, 1.4, z0 + hangar.h * 0.62);
+    const computerAt = v3(x1 - 0.25, 1.4, z0 + hangar.h * 0.62);
     computer.position.copy(computerAt);
-    scene.add(officeBox, computer);
+    scene.add(computer);
 
     // ---- ceiling cameras and what each one sees ----
-    const usable = ox - x0, spanX = usable / SENSOR_COLUMNS, spanZ = hangar.h / SENSOR_ROWS, cameras = [];
-    for (let i = 0; i < SENSOR_COLUMNS; i++) for (let j = 0; j < SENSOR_ROWS; j++) cameras.push(v3(x0 + spanX * (i + 0.5), SENSOR_HEIGHT, z0 + spanZ * (j + 0.5)));
+    const cameras = data.cameras.map(at => v3(...at));
     const sensorBody = bodyMaterial(INK.view, 0.8), sensorLine = lineMaterial(INK.bright);
-    const views = cameras.map((at, i) => {
+    const views = cameras.map(at => {
         const box = drawn(new THREE.BoxGeometry(0.45, 0.3, 0.45), sensorBody, sensorLine);
         box.position.copy(at);
-        const w = spanX * SENSOR_OVERLAP / 2, d = spanZ * SENSOR_OVERLAP / 2;
-        const foot = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([dx, dz]) => v3(at.x + dx, 0.04, at.z + dz)), faces = [];
+        const [w, d] = SENSOR_REACH, inside = THREE.MathUtils.clamp;
+        const foot = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([dx, dz]) => v3(inside(at.x + dx, x0, x1), 0.04, inside(at.z + dz, z0, z1))), faces = [];
         foot.forEach((p, k) => faces.push(at, p, foot[(k + 1) % 4]));
         const material = new THREE.ShaderMaterial({
-            uniforms: { color: { value: new THREE.Color(INK.view) }, strength: { value: 0 }, top: { value: SENSOR_HEIGHT } },
+            uniforms: { color: { value: new THREE.Color(INK.view) }, strength: { value: 0 }, top: { value: at.y } },
             vertexShader: 'varying float h; uniform float top; void main() { h = position.y / top; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
             // Haze that is thickest at the lens.
             fragmentShader: `varying float h; uniform vec3 color; uniform float strength;
@@ -119,8 +117,8 @@ export function createTugScene(container, data, sim) {
     const tugLink = createLink(v3(0, 0, 0), 5), sensorLinks = cameras.map(at => createLink(at, 0.6));
 
     // ---- tug ----
-    const { tug, lamp, lampBody } = createTug();
-    scene.add(tug);
+    const { tug, lamp, lampBody } = createTug(), { tug: openingTug } = createTug();
+    scene.add(tug, openingTug);
 
     // The laser's rays, cut short by the aircraft, walls and people they reach.
     const rayLines = segments(Array.from({ length: LASER_RAYS * 2 }, () => v3(0, 0, 0)), INK.link, 0);
@@ -129,7 +127,7 @@ export function createTugScene(container, data, sim) {
     rayLines.frustumCulled = hits.frustumCulled = false;
     scene.add(hits);
     const corners = [[doorA, z1], [x0, z1], [x0, z0], [x1, z0], [x1, z1], [doorB, z1]].map(([x, y]) => ({ x, y }));
-    const walls = corners.slice(1).map((c, i) => [corners[i], c]).concat([[{ x: ox, y: oy }, { x: ox, y: oy + oh }]]);
+    const walls = corners.slice(1).map((c, i) => [corners[i], c]);
     function castLaser(from, obstacles) {
         const line = rayLines.geometry.attributes.position, dot = hits.geometry.attributes.position;
         for (let i = 0; i < LASER_RAYS; i++) {
@@ -243,7 +241,22 @@ export function createTugScene(container, data, sim) {
         scene.add(root);
         return root;
     };
-    const ready = Promise.all([...sim.parked, ...sim.moves].map(async ({ tail, type }) => {
+    // ---- the opening: a jet on its tug, outside the hangar ----
+    const [jetX, jetY, theta] = opening.p, jetPose = { x: jetX, y: jetY, theta }, nose = ahead(jetPose, theta, data.types[opening.type].g), jet = new THREE.Group();
+    let jetSlice = [];
+    scene.add(jet);
+    openingTug.position.set(nose.x, 0, nose.y);
+    openingTug.rotation.y = Math.PI + theta;
+    openingTug.updateMatrixWorld();
+    const jetReady = loadModel(opening.type).then(parts => {
+        for (const { geometry, edges } of parts) jet.add(new THREE.Mesh(geometry, activeLook.body), new THREE.LineSegments(edges, activeLook.line));
+        applyAircraftPose(jet, jetPose);
+        jetSlice = parts.flatMap(part => part.slice);
+    });
+    const lastMove = sim.moves[sim.moves.length - 1], fromRecorded = c => Math.hypot(c.x - data.recorded[0], c.y - data.recorded[1]);
+    const recordedAt = lastMove.center.reduce((best, c, i, all) => fromRecorded(c) < fromRecorded(all[best]) ? i : best, 0);
+
+    const ready = Promise.all([jetReady, ...[...sim.parked, ...sim.moves].map(async ({ tail, type }) => {
         const id = data.planes[tail];
         if (!models.has(id)) models.set(id, loadModel(id));
         const parts = await models.get(id), root = new THREE.Group();
@@ -266,7 +279,7 @@ export function createTugScene(container, data, sim) {
         zones[k] = createZone(type.z, INK.link, 0.8);
         zones[k].visible = false;
         scene.add(zones[k]);
-    }));
+    })]);
     function placeAircraft(tail, pose, active) {
         const root = aircraft.get(tail);
         if (!root) return;
@@ -277,23 +290,23 @@ export function createTugScene(container, data, sim) {
         for (const part of root.children) part.material = part.isMesh ? look.body : look.line;
     }
     /** What the laser can meet of an aircraft, if it is close enough to matter. */
-    const reachable = (tail, pose, from) => Math.hypot(pose.x - from.x, pose.y - from.y) > LASER_RANGE + 10 ? []
-        : slices.get(tail).map(([a, b]) => [onPlan(pose, a), onPlan(pose, b)]);
+    const reachable = (slice, pose, from) => Math.hypot(pose.x - from.x, pose.y - from.y) > LASER_RANGE + 10 ? []
+        : slice.map(([a, b]) => [onPlan(pose, a), onPlan(pose, b)]);
 
     // ---- camera ----
     let narrow = false, position = 0, closeBy = false;
     const viewAt = i => {
-        const view = VIEWS[i], { near, eye, at } = narrow && view.phone ? { ...view, ...view.phone } : view, start = sim.moves[0].tug[0];
-        const toScene = p => near ? v3(...p).applyAxisAngle(v3(0, 1, 0), Math.PI + start.theta).add(v3(start.x, 0, start.y)) : v3(...p);
+        const view = VIEWS[i], { near, eye, at } = narrow && view.phone ? { ...view, ...view.phone } : view;
+        if (view.follow) { const p = i === RECORDED ? lastMove.tug[recordedAt] : sim.move().tug[sim.sample()]; return followView(p.x, p.y, camera.aspect); }
+        const toScene = p => near ? openingTug.localToWorld(v3(...p)) : v3(...p);
         const target = toScene(at), from = toScene(eye);
-        // On a phone the calendar and buttons take more room than the other texts, so the hangar is drawn smaller.
-        if (narrow) from.sub(target).multiplyScalar([1.6, 1.6, 1.6, 1.6, 2.2, 1.9][i] * (i > 3 && container.clientHeight < SHORT ? 1.2 : 1)).add(target);
+        if (narrow) from.sub(target).multiplyScalar(PHONE_AWAY[i]).add(target);
         return { from, target };
     };
     function placeCamera(q) {
         // The text sits on the left (below on a phone, where the opening text is tallest), so the scene is moved the other way.
         const w = container.clientWidth, h = container.clientHeight;
-        camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - 0.04 * ease(q, 0, 1)), narrow ? h * (0.32 - 0.14 * ease(q, 0, 1) + 0.1 * ease(q, 3, 4)) : 0, w, h);
+        camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - (0.21 - ASIDE.wide) * ease(q, 0, 2.5)), narrow ? h * (0.32 - (0.32 - ASIDE.narrow) * ease(q, 0, 1)) : 0, w, h);
         const i = Math.min(VIEWS.length - 2, Math.floor(q)), f = q - i, a = viewAt(i), b = viewAt(i + 1);
         const target = a.target.clone().lerp(b.target, f);
         // Swing around the target and grow the distance by ratio, so the pull-back feels steady from 4 to 50 meters.
@@ -315,12 +328,12 @@ export function createTugScene(container, data, sim) {
         placeCamera(position);
     }
 
-    const tugPoint = (z, y) => tug.localToWorld(v3(0, y, z));
+    const tugPoint = (z, y, of = tug) => of.localToWorld(v3(0, y, z)), shownTug = () => position < RECORDED - 0.5 ? openingTug : tug;
     const anchors = {
-        module: () => tugPoint(MODULE, 0.46), computer: () => computerAt.clone().setY(2.4),
-        camera: () => cameras[1].clone().setY(SENSOR_HEIGHT + 0.4), tug: () => tugPoint(MODULE, 0.5), gap: () => gapLine.middle.clone(),
+        module: () => tugPoint(MODULE, 0.46, openingTug), computer: () => computerAt.clone().setY(2.4),
+        camera: () => cameras[1].clone().setY(cameras[1].y + 0.4), tug: () => tugPoint(MODULE, 0.5, shownTug()), gap: () => gapLine.middle.clone(),
         contact: () => { const h = sim.state.hazard; return v3(h?.x ?? 0, 2.2, h?.y ?? 0); },
-        ...Object.fromEntries(sim.moves.map((m, k) => { const end = m.center[m.center.length - 1]; return [`move${k}`, () => v3(end.x, 2, end.y)]; }))
+        ...Object.fromEntries(sim.moves.map((m, k) => { const end = m.center[m.center.length - 1]; return [`spot${k}`, () => v3(end.x, 0, end.y)]; }))
     };
 
     return {
@@ -332,23 +345,27 @@ export function createTugScene(container, data, sim) {
             return { x: (p.x + 1) / 2 * container.clientWidth, y: (1 - p.y) / 2 * container.clientHeight, visible: p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1 };
         },
         draw(q) {
-            const { state } = sim, move = sim.move(), i = sim.sample(), done = state.phase === 'done', blocked = sim.blocked();
+            const { state } = sim, asRecorded = q < SWAP, now = asRecorded ? sim.moves.length - 1 : state.k, move = sim.moves[now], i = asRecorded ? recordedAt : sim.sample();
+            const done = !asRecorded && state.phase === 'done', blocked = !asRecorded && sim.blocked(), outside = q < RECORDED - 0.1;
             const pose = done ? null : move.center[i], tugPose = move.tug[i];
             tug.visible = !done;
             tug.position.set(tugPose.x, 0, tugPose.y);
             tug.rotation.y = Math.PI + tugPose.theta;
             tug.updateMatrixWorld();
-            const module = tugPoint(MODULE, 0), eye = { x: module.x, y: module.z }, obstacles = [...walls];
+            position = q;
+            jet.visible = openingTug.visible = outside;
+            const module = tugPoint(MODULE, 0, shownTug()), eye = { x: module.x, y: module.z }, obstacles = [...walls];
             const laser = done ? 0 : ease(q, 0.35, 0.9) * (1 - 0.45 * ease(q, 1.4, 2.2)) * (1 - ease(q, 3.2, 3.7) + ease(q, 4.3, 4.9));
-            const meets = (tail, at) => { if (laser > 0.01) obstacles.push(...reachable(tail, at, eye)); };
+            const meets = (tail, at) => { if (laser > 0.01) obstacles.push(...reachable(slices.get(tail), at, eye)); };
+            if (outside && laser > 0.01) obstacles.push(...reachable(jetSlice, jetPose, eye));
             for (const p of sim.parked) { placeAircraft(p.tail, p, false); meets(p.tail, p); }
             const wholePlan = ease(q, 3.25, 3.9), oneMove = ease(q, 4.25, 4.9);
             sim.moves.forEach((m, k) => {
-                const parkedHere = k < state.k || done, at = parkedHere ? m.center[m.center.length - 1] : k === state.k ? pose : null;
+                const parkedHere = k < now || done, at = parkedHere ? m.center[m.center.length - 1] : k === now ? pose : null;
                 placeAircraft(m.tail, at, !parkedHere);
                 if (at) meets(m.tail, at);
                 // Only the spot being filled is drawn during a tow, so the aircraft never seems to run over another one.
-                spots[k].visible = !parkedHere && wholePlan > 0.01 && (k === state.k || (state.phase === 'ready' && oneMove < 0.01));
+                spots[k].visible = !parkedHere && !asRecorded && wholePlan > 0.01 && (k === state.k || (state.phase === 'ready' && oneMove < 0.01));
                 zones[k].visible = !done && k === state.k && oneMove > 0.01;
                 if (zones[k].visible) { applyAircraftPose(zones[k], pose); zones[k].material.opacity = oneMove * 0.8; }
                 contacts[k].visible = false;
@@ -384,7 +401,7 @@ export function createTugScene(container, data, sim) {
             for (const m of [rayLines.material, hits.material]) m.color.setHex(blocked ? INK.stop : INK.link);
 
             const link = done ? 0 : ease(q, 1.4, 1.95) * (1 - wholePlan), sensors = ease(q, 2.35, 2.95);
-            tugLink.place(tugPoint(MODULE, 0.46));
+            tugLink.place(tugPoint(MODULE, 0.46, shownTug()));
             tugLink.show(link);
             for (const s of sensorLinks) s.show(sensors * 0.7 * (1 - wholePlan));
             const view = sensors * (1 - wholePlan);
@@ -397,12 +414,11 @@ export function createTugScene(container, data, sim) {
             // In the plan the aircraft being towed is the only green one.
             activeLook.line.color.setHex(INK.bright).lerp(towed, wholePlan);
             computer.visible = wholePlan < 0.5;
-            corridor.visible = !done && wholePlan > 0.01;
+            corridor.visible = !asRecorded && !done && wholePlan > 0.01;
             if (corridor.visible) paintPaths(state.k, i, q > 4.25 || state.phase !== 'ready');
             corridor.material.opacity = wholePlan * (moving ? 0.42 : 0.55);
             corridor.material.color.setHex(blocked ? INK.stop : INK.view);
 
-            position = q;
             placeCamera(q);
             renderer.render(scene, camera);
         }

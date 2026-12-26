@@ -1,15 +1,14 @@
 /* A real hangar in 3D: the recorded pictures of its six ceiling cameras wrapped over the floor and the aircraft, with the
-   planned tug, the cameras' views and the collision check drawn on top. Visitors turn and zoom it.
-   createRealHangar(host, panel, onLost) -> { load(), show(amount, pull) }
-   host is the element it draws in. panel holds the controls: [data-view] buttons and [data-play].
+   self-driving tug, the cameras' views and the collision check drawn on top. The view follows the tug by itself.
+   createRealHangar(host, panel, onLost) -> { load(), show(amount, atRest) }
+   host is the element it draws in. panel holds the [data-play] button.
    onLost(true) says that the browser took the graphics memory away, onLost(false) that it is back. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
-import { OrbitControls } from '../hangar3d/lib/three/examples/jsm/controls/OrbitControls.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, MODULE, bodyMaterial, createGapLine, createPace, createTug, createZone, drawn, feet, lighten, lineMaterial, v3 } from './tug-parts.js?v=20261226-36';
-import { ahead } from './tug-sim.js?v=20261226-36';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261226-36';
+import { ASIDE, INK, MODULE, bodyMaterial, createGapLine, createPace, createTug, createZone, drawn, feet, followView, lighten, lineMaterial, showAction, v3 } from './tug-parts.js?v=20261227-37';
+import { ahead } from './tug-sim.js?v=20261227-37';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261227-37';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -20,16 +19,13 @@ const APRON = 0.5, LIFT = 0.02;
 const WING_HEIGHT = 1;                           // meters
 const GAP_SHOWN = 3;                             // meters; aircraft farther away than this are not measured on screen
 const WIDE = 1100;                               // pixels; from here on the text sits beside the picture
-const ZOOM_IN = 0.8;                             // how much closer the view is when it first appears
-const ZOOM_STEP = 0.72, MOVE_SECONDS = 1.1;
 
-const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true"><b>Self-driving tug, drawn in</b></span>
-    <span class="tugstory_label is-hit" data-label="hit" aria-hidden="true"><b>Wing would hit here if the tow went straight</b></span>
-    <span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>
-    <div class="realhangar_zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button></div>`;
+const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true"><b>Drawn-in tug, June 2027</b></span>
+    <span class="tugstory_label is-hit" data-label="hit" aria-hidden="true"><b>Wing would hit if the tow went straight</b></span>
+    <span class="tugstory_label is-measure" data-label="gap" aria-hidden="true"><b></b></span>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261226-36'));
+    const response = await fetch(file('real/hangar.json?v=20261227-37'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -159,7 +155,7 @@ export async function createRealHangar(host, panel, onLost) {
     }
 
     // ---- where the moving aircraft is in the picture that is shown ----
-    let shown = -1, mediaTime = 0, follow = false;     // follow: the view moves along with the tug
+    let shown = -1, mediaTime = 0;
     const track = video.requestVideoFrameCallback ? (_now, { mediaTime: t }) => { mediaTime = t; video.requestVideoFrameCallback(track); } : null;
     if (track) video.requestVideoFrameCallback(track);
     function placeMover() {
@@ -168,9 +164,10 @@ export async function createRealHangar(host, panel, onLost) {
         shown = at;
         const [x, y, theta] = data.moving[at], nose = ahead({ x, y }, theta, NOSE_GEAR);
         applyAircraftPose(mover, { x, y, theta });
-        const step = v3(nose.x, 0, nose.y).sub(tug.position);
-        tug.position.add(step);
-        if (follow) for (const point of [controls.target, camera.position, ...(flight ? [flight.target, flight.fromTarget] : [])]) point.add(step);
+        tug.position.set(nose.x, 0, nose.y);
+        const { target, from } = followView(nose.x, nose.y, camera.aspect);
+        camera.position.copy(from);
+        camera.lookAt(target);
         tug.rotation.y = Math.PI + data.tug[at];     // the way the real tug points in the pictures
         scene.updateMatrixWorld();
         const front = tug.localToWorld(v3(0, 0, 1)).sub(tug.position);
@@ -178,50 +175,19 @@ export async function createRealHangar(host, panel, onLost) {
         wrap.updateDepth();
     }
 
-    // ---- turning and zooming. The page keeps scrolling: a plain wheel and a finger moved up or down are left to it. ----
-    const canvas = renderer.domElement;
-    canvas.addEventListener('wheel', event => { if (!event.ctrlKey) event.stopImmediatePropagation(); }, { capture: true });
-    const controls = new OrbitControls(camera, canvas);
-    Object.assign(controls, { enableDamping: true, enablePan: false, minDistance: 4, maxDistance: 120, maxPolarAngle: 1.5 });
-    canvas.style.touchAction = 'pan-y';
-    const presets = {
-        hangar: () => ({ target: v3(mid + 0.5, 1.6, center + 1.5), from: v3(-0.75, 0.86, 1), radius: 43 }),
-        above: () => ({ target: v3(mid, 0, center), from: v3(0, 1, 0.001), radius: 47 }),
-        tug: () => ({ target: tug.position.clone().setY(1), from: v3(0.75, 0.55, 1), radius: 11 })
-    };
-    let flight = null;
-    const flyTo = (target, offset, seconds = MOVE_SECONDS) => {
-        flight = { t: still ? 1 : 0, seconds, fromTarget: controls.target.clone(), target, a: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), b: new THREE.Spherical().setFromVector3(offset) };
-    };
-    const preset = name => {
-        const { target, from, radius } = presets[name](), fit = camera.aspect < 1.25 ? 1.25 / camera.aspect : 1.12;     // room beside the text
-        return [target, from.normalize().multiplyScalar(Math.min(75, radius * fit))];
-    };
-    const pressed = name => panel.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
-    controls.addEventListener('start', () => { flight = null; pressed(''); });
-    panel.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => { follow = button.dataset.view === 'tug'; flyTo(...preset(button.dataset.view)); pressed(button.dataset.view); }));
-    host.querySelectorAll('[data-zoom]').forEach(button => button.addEventListener('click', () => {
-        const offset = camera.position.clone().sub(controls.target), length = offset.length() * (button.dataset.zoom === 'in' ? ZOOM_STEP : 1 / ZOOM_STEP);
-        flyTo(controls.target.clone(), offset.setLength(THREE.MathUtils.clamp(length, controls.minDistance, controls.maxDistance)), 0.35);
-        pressed('');
-    }));
-
     // ---- what is shown ----
     const play = panel.querySelector('[data-play]');
     let wanted = !still, settled = false;
-    const showPlay = () => { play.textContent = wanted ? 'Pause' : 'Play'; play.setAttribute('aria-label', `${play.textContent} the recording`); };
+    const showPlay = () => showAction(play, wanted ? 'pause' : video.ended ? 'again' : 'play');
     play.addEventListener('click', () => { wanted = !wanted; if (wanted) video.play().catch(() => { wanted = false; showPlay(); }); else video.pause(); showPlay(); });
     // It plays once by itself, then rests until Play is pressed.
     video.addEventListener('ended', () => { wanted = false; showPlay(); });
     showPlay();
 
-    const labels = [...host.querySelectorAll('[data-label]')].map(node => ({ node, at: { tug: () => tug.localToWorld(v3(0, 0.6, MODULE)), hit: () => mark.position.clone(), camera: () => eyes[0].clone().setY(eyes[0].y + 0.3) }[node.dataset.label] }));
-    const gapLabel = Object.assign(document.createElement('span'), { className: 'tugstory_label is-measure', innerHTML: '<b></b>' });
-    gapLabel.dataset.label = 'gap';
-    gapLabel.setAttribute('aria-hidden', 'true');
-    host.append(gapLabel);
-    labels.push({ node: gapLabel, at: () => gapLine.middle.clone() });
-    labels.sort((a, b) => (b.node.dataset.label === 'hit') - (a.node.dataset.label === 'hit'));
+    // The warning about the wing comes first: another label that would cover it is left out.
+    const places = { hit: () => mark.position.clone(), tug: () => tug.localToWorld(v3(0, 0.6, MODULE)), gap: () => gapLine.middle.clone() };
+    const labels = Object.entries(places).map(([name, at]) => ({ name, at, node: host.querySelector(`[data-label="${name}"]`) }));
+    const gapLabel = labels[2].node;
     let last = 0, visible = false, raf = 0;
     const pace = createPace();
     function draw(now) {
@@ -230,28 +196,18 @@ export async function createRealHangar(host, panel, onLost) {
         if (pace.isSlow(dt)) { lighten(renderer); resize(); }
         placeMover();
         placeCheck(dt);
-        if (flight) {
-            flight.t = Math.min(1, flight.t + dt / flight.seconds);
-            const f = flight.t * flight.t * (3 - 2 * flight.t), { a, b } = flight, turn = Math.atan2(Math.sin(b.theta - a.theta), Math.cos(b.theta - a.theta));
-            controls.target.lerpVectors(flight.fromTarget, flight.target, f);
-            camera.position.setFromSpherical(new THREE.Spherical(a.radius * Math.pow(b.radius / a.radius, f), a.phi + (b.phi - a.phi) * f, a.theta + turn * f)).add(controls.target);
-            if (flight.t === 1) flight = null;
-        }
-        controls.update(dt);
-        const allowed = { tug: () => follow || host.clientWidth >= WIDE, hit: () => !follow, gap: () => !!closest, camera: () => !follow };
         if (closest) gapLabel.firstElementChild.textContent = `${feet(closest[0])} gap`;
         // On a wide screen no label runs under the text on the left.
         const left = host.clientWidth < WIDE ? -0.98 : -0.2;
         let hit = null;
-        for (const { node, at } of labels) {
+        for (const { name, node, at } of labels) {
             const p = at().project(camera);
-            let on = p.z < 1 && p.x > left && p.x < 0.98 && Math.abs(p.y) < 0.95 && allowed[node.dataset.label]();
-            const wide = node.firstElementChild.offsetWidth, middle = node.dataset.label === 'hit' ? wide / 2 + 8 : 0;     // this one is centered on its point
+            let on = p.z < 1 && p.x > left && p.x < 0.98 && Math.abs(p.y) < 0.95 && (name !== 'gap' || !!closest);
+            const wide = node.firstElementChild.offsetWidth, middle = name === 'hit' ? wide / 2 + 8 : 0;     // this one is centered on its point
             const x = Math.min(host.clientWidth - middle, Math.max(middle, (p.x + 1) / 2 * host.clientWidth));
             node.classList.toggle('is-left', !middle && x + wide + 16 > host.clientWidth);
             const y = (1 - p.y) / 2 * host.clientHeight;
-            // The warning about the wing comes first: another label that would cover it is left out.
-            if (node.dataset.label === 'hit') hit = on ? { x, y, reach: wide / 2 } : null;
+            if (name === 'hit') hit = on ? { x, y, reach: wide / 2 } : null;
             else if (hit && on) on = Math.abs(y - hit.y) > 60 || x > hit.x + hit.reach || x + wide < hit.x - hit.reach;
             node.classList.toggle('is-shown', on);
             if (on) node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
@@ -266,34 +222,30 @@ export async function createRealHangar(host, panel, onLost) {
         camera.aspect = w / h;
         // The text sits on the left, or below on a phone, so the picture is moved the other way.
         const narrow = w < WIDE;
-        camera.setViewOffset(w, h, narrow ? 0 : -w * 0.17, narrow ? h * 0.3 : 0, w, h);
+        camera.setViewOffset(w, h, narrow ? 0 : -w * ASIDE.wide, narrow ? h * ASIDE.narrow : 0, w, h);
         camera.updateProjectionMatrix();
+        shown = -1;      // the view depends on the shape of the screen
     }
     resize();
-    const [target, offset] = preset('hangar');
-    controls.target.copy(target);
-    camera.position.copy(target).add(offset);
     // Everything is made ready while it is still hidden, so the first pictures of the fade do not stutter.
     placeMover();
     placeCheck(1);
     await renderer.compileAsync(scene, camera);
     renderer.render(scene, camera);
     host.append(video);
-    new ResizeObserver(() => { resize(); if (visible) renderer.render(scene, camera); }).observe(host);
+    new ResizeObserver(() => { resize(); placeMover(); if (visible) renderer.render(scene, camera); }).observe(host);
+    const canvas = renderer.domElement;
     canvas.addEventListener('webglcontextlost', () => onLost(true));
     canvas.addEventListener('webglcontextrestored', () => { renderer.setClearColor(INK.ground); shown = -1; onLost(false); });
     return {
         /** Starts to fetch the recording. */
         load() { if (!video.src) video.src = file('real/cameras.mp4'); },
-        /** amount: 0 hidden, 1 fully shown. pull: 0 to 1, how far the opening zoom-out has come. */
-        show(amount, pull) {
+        /** amount: 0 hidden, 1 fully shown. The recording waits until the page is atRest. */
+        show(amount, atRest) {
             const on = amount > 0.01;
             host.style.opacity = amount.toFixed(3);
             host.classList.toggle('is-shown', amount > 0.9);
-            camera.zoom = 1 + ZOOM_IN * (1 - pull);
-            camera.updateProjectionMatrix();
-            // The recording waits until the view has come to rest.
-            const rest = amount === 1 && pull > 0.98;
+            const rest = amount === 1 && atRest;
             if (rest !== settled) {
                 settled = rest;
                 if (rest && wanted) video.play().catch(() => { wanted = false; showPlay(); }); else video.pause();

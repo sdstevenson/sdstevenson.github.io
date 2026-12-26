@@ -4,7 +4,8 @@
 const NUDGE = 60;             // pixels of wheel travel before the page moves on; less than one notch of a mouse wheel
 const TRAVEL = 750;           // milliseconds to get from one step to the next
 const HOLD = 250;             // milliseconds the page holds after it arrives
-const LONGEST_COAST = 900;    // a trackpad keeps sending wheel events after a flick; they are ignored for at most this long
+const LONGEST_COAST = 900;    // a trackpad keeps sending wheel events after a flick; they are ignored for at most this long,
+const SLOWING_COAST = 2500;   // or this long while they keep slowing down, which a turning wheel does not
 const PAUSE = 140;            // milliseconds without wheel events that end a flick
 const FORGET = 600;           // milliseconds after which a small nudge no longer counts
 const SETTLE = 120;           // milliseconds without scrolling before a page left between two steps goes to one of them
@@ -23,7 +24,7 @@ export function holdAtSteps(root, stage, steps, still) {
         return { away, at: i < 0 ? -1 : i === away.length - 1 ? i + (away[i] < -1 ? 0.5 : 0) : i - (Math.abs(away[i]) <= 1 ? 0 : away[i] / (away[i + 1] - away[i])) };
     }
 
-    let trip = 0, tripEnds = 0, lastWheel = 0, lastSpeed = 0, pushed = 0, coasting = false, touching = false, idle = 0, lastY = scrollY, heading = 1, swipeFrom = 0, swipeAt = 0, left = null;
+    let trip = 0, tripEnds = 0, lastWheel = 0, lastSpeed = 0, usualSpeed = 0, pushed = 0, coasting = false, touching = false, idle = 0, lastY = scrollY, heading = 1, swipeFrom = 0, swipeAt = 0, left = null;
     const jump = y => scrollTo({ top: y, behavior: 'instant' });
     function stop() { cancelAnimationFrame(trip); trip = 0; page.style.scrollSnapType = ''; }
     function go(i) {
@@ -56,11 +57,13 @@ export function holdAtSteps(root, stage, steps, still) {
         const now = performance.now(), delta = event.deltaY * (event.deltaMode === 1 ? LINE : event.deltaMode === 2 ? innerHeight : 1), size = Math.abs(delta), quiet = event.timeStamp - lastWheel;      // when it happened, not when a busy page got to it
         // Speed, not size: a busy browser joins several small events into one large one.
         const speed = size / Math.max(quiet, 8), to = next(Math.sign(delta), size), stronger = speed > lastSpeed * 1.8 + 1;
+        usualSpeed += (speed - usualSpeed) * 0.1;
+        const longest = speed < usualSpeed * 0.92 ? SLOWING_COAST : LONGEST_COAST;
         lastWheel = event.timeStamp;
         lastSpeed = speed;
         if (trip || (coasting && now < tripEnds + HOLD)) { event.preventDefault(); return; }
         // What is left of the same flick does not count as a new scroll.
-        if (coasting && quiet < PAUSE && !stronger && now < tripEnds + LONGEST_COAST) { event.preventDefault(); return; }
+        if (coasting && quiet < PAUSE && !stronger && now < tripEnds + longest) { event.preventDefault(); return; }
         coasting = false;
         if (to === null) return;
         event.preventDefault();

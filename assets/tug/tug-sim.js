@@ -72,12 +72,12 @@ export function createSim(data) {
 
     // phase: ready (waiting for approval) | driving | held (stopped until a person resumes it) | done
     // hazard: the person or ladder in the way; contactAt: where on the path the aircraft would touch it, stopAt: where it stops instead
-    const S = { k: 0, s: 0, v: 0, phase: 'ready', heldBy: '', preview: false, skipped: false, hazard: null, stopAt: Infinity, contactAt: Infinity };
+    const S = { k: 0, s: 0, v: 0, phase: 'ready', heldBy: '', preview: false, hazard: null, stopAt: Infinity, contactAt: Infinity };
     const move = () => moves[S.k];
     const perMeter = () => (move().center.length - 1) / move().length;
     const sample = () => Math.round(S.s * perMeter());
     const clear = { hazard: null, stopAt: Infinity, contactAt: Infinity };
-    const select = k => Object.assign(S, { k, s: 0, v: 0, phase: 'ready', heldBy: '', skipped: false }, clear);
+    const select = k => Object.assign(S, { k, s: 0, v: 0, phase: 'ready', heldBy: '' }, clear);
 
     function gapAt(i, p, radius) {
         const m = move(), tug = m.tug[i];
@@ -151,19 +151,19 @@ export function createSim(data) {
         },
         /** The pose in which the aircraft would touch what is in its way, had it not stopped. */
         contact: () => sim.blocked() && S.contactAt < Infinity ? move().center[Math.min(move().center.length - 1, Math.round(S.contactAt * perMeter()))] : null,
-        choose(k) { const skipped = k > S.k; S.preview = false; select(k); S.skipped = skipped; },
-        /** Plays every move of the plan quickly, pauses it or goes on. The finished plan stays until endPreview. */
+        /** Goes to the start of move k, with the moves before it done. */
+        begin(k) { S.preview = false; select(k); },
+        /** Plays every move of the plan quickly, pauses it or goes on. The finished plan stays until begin. */
         preview() {
             if (S.preview && S.phase !== 'done') { S.phase = S.phase === 'driving' ? 'held' : 'driving'; return; }
             select(0);
             Object.assign(S, { preview: true, phase: 'driving' });
         },
-        endPreview() { if (S.preview) { S.preview = false; select(0); } },
         /** Approve, stop, resume or start over, whichever the current phase allows. */
         main() {
             if (S.phase === 'ready') S.phase = 'driving';
             else if (S.phase === 'driving') Object.assign(S, { phase: 'held', heldBy: 'you' });
-            else if (S.phase === 'done') select(0);
+            else if (S.phase === 'done') { select(S.k); S.phase = 'driving'; }
             else if (!sim.blocked()) S.phase = 'driving';
         },
         /** Puts a person or a ladder in the way, or takes away the one that is there. */
