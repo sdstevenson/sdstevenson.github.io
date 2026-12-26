@@ -41,20 +41,17 @@ section, header, footer { position: relative; }
 .home_two p + p { margin-top: 1rem; }
 .home_pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
 .home_shot { display: grid; align-content: center; aspect-ratio: 1428 / 651; margin-bottom: 1.6rem; overflow: hidden; border-radius: 14px; background: var(--navy-mid); box-shadow: 0 14px 40px rgba(7,20,36,.12); }
-.home_shot img { width: 100%; height: auto; }
-.home_owner { padding: 1.25rem 1.75rem; }
-.home_owner :is(p, ul, li) { margin: 0; padding: 0; list-style: none; color: #fff; font-size: .95rem; line-height: 1.5; }
-.home_owner p { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .7rem; }
-.home_owner b { font-size: 1.15rem; }
-.home_owner li { display: flex; gap: 1rem; padding: .5rem 0; border-top: 1px solid rgba(183,202,214,.2); }
-.home_owner span { color: var(--blue-faint); }
-.home_owner li span { flex: 0 0 5rem; font-variant-numeric: tabular-nums; }
+.home_shot img { width: 100%; height: 100%; object-fit: cover; }
 .home_band :is(.home_now, .home_next) { display: flex; align-items: center; gap: .5rem; width: fit-content; margin-bottom: .9rem; padding: .3rem .85rem .3rem .65rem; border-radius: 999px; font-weight: 700; line-height: 1.4; }
 :is(.home_now, .home_next)::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; box-shadow: inset 0 0 0 3px currentColor; }
 .home_band .home_now { background: #6ee7c8; color: #06281f; }
 .home_now::before { background: currentColor; }
 .home_band .home_next { background: #fbeed6; color: #6b4300; }
-.home_dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 2.5rem; }
+.home_dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
+.home_dates a { display: flex; flex-direction: column; padding: 1.75rem; border: 1px solid #d9e1e8; border-radius: 14px; }
+.home_dates a:is(:hover, :focus-visible) { border-color: var(--blue); }
+.home_dates a:hover .text_link { text-decoration: underline; }
+.home_dates .text_link { margin-top: auto; padding-top: 1.25rem; }
 
 /* ── Savings and questions ── */
 .roi_wrap { padding: 6rem 0; background: #f5f7f9; }
@@ -101,7 +98,6 @@ section, header, footer { position: relative; }
   .home_installed { font-size: .8rem; }
   .home_installed img { width: 72px; }
   .home_installed strong { font-size: .9rem; }
-  .home_owner { aspect-ratio: auto; }
   .roi_breakdown { grid-template-columns: 1fr; }
   .roi_example { padding: 1.5rem; }
   .closing_cta { align-items: stretch; flex-direction: column; }
