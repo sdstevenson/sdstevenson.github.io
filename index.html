@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261226-36"/>
-  <link rel="stylesheet" href="assets/index.css?v=20261226-7"/>
+  <link rel="stylesheet" href="assets/index.css?v=20261227-1"/>
   <link rel="stylesheet" href="assets/sources.css?v=20261218-1"/>
 
   <!-- Search and sharing metadata -->
@@ -47,7 +47,7 @@
       "name": "Hangar Safety & Planning Software for FBOs | Starlight Hangars",
       "description": "Track every aircraft in 3D, warn your crew before a collision, plan the hangar around your schedule, and let owners see their plane.",
       "inLanguage": "en-US",
-      "dateModified": "2026-12-26",
+      "dateModified": "2026-12-27",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
@@ -240,49 +240,36 @@
 
     <p class="tugstory_credit">3D models, adapted: <a href="https://sketchfab.com/3d-models/bae-125-raytheon-hawker-800-73f446e055bf47a0920312a6c8e0156d" target="_blank" rel="noopener">Bae 125</a>, <a href="https://sketchfab.com/3d-models/diamond-da40-dfda5fad07c24c12be13a23562fe83e3" target="_blank" rel="noopener">Diamond Da40</a> and <a href="https://sketchfab.com/3d-models/piper-pa-28-cadet-ba310f1e1ba349c7a54ab9db92e48970" target="_blank" rel="noopener">Piper Pa 28</a> by helijah, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
 
-    <section class="home_band" id="cost">
-      <div class="home_container home_two">
+    <section class="home_band home_cost" id="cost">
+      <div class="home_container">
         <h2 class="section_heading">One hit on a business jet cost $150,000.</h2>
-        <div><p>When a wing gets too close during a tow, speakers and lights go off in the hangar and a warning comes up on the tablet, so your crew can stop.</p><p>Contacts have suggested that this system could result in a 10% reduction in insurance premiums. The result depends on your insurer and your policy.</p><a class="text_link" href="collision-prevention">Hangar rash prevention &rarr;</a></div>
+        <p>Contacts have suggested that this system could result in a 10% reduction in insurance premiums. The result depends on your insurer and your policy.</p>
       </div>
     </section>
 
     <section class="home_band home_band-tint" id="replay">
       <div class="home_container home_pair">
-        <article>
-          <div class="home_shot"><img src="assets/screens/tow-replay.webp" width="1428" height="651" loading="lazy" alt="Tow replay in Starlight: ceiling camera video of a Cirrus SR22 on a tow, rated low risk because it never came close to anything"/></div>
-          <p class="home_now">Works today</p>
-          <h3>Go back and watch a tow</h3>
-          <p>If someone finds a scratch, pull up the camera video and see what happened.</p>
-          <a class="text_link" href="audit-log">Audit log &rarr;</a>
-        </article>
-        <article>
-          <div class="home_shot"><img src="assets/screens/owner-view-home.webp" width="1130" height="515" loading="lazy" alt="Owner View in Starlight at Mike Goulian Aviation: the last tow on the hangar plan beside the camera video, where the aircraft is parked now, and its next departure. The tail number is blurred."/></div>
-          <p class="home_now">Works today</p>
-          <h3>Owners can look up their own aircraft</h3>
-          <p>They can see where it&rsquo;s parked, when it&rsquo;s moving next, and video of past tows.</p>
-          <a class="text_link" href="aircraft-owners">Owner View &rarr;</a>
-        </article>
+        <a href="audit-log">
+          <span class="home_shot"><img src="assets/screens/tow-replay.webp" width="1428" height="651" loading="lazy" alt="Tow replay in Starlight: ceiling camera video of a Cirrus SR22 on a tow, rated low risk because it never came close to anything"/></span>
+          <h2>Watch any past tow&nbsp;&rarr;</h2>
+        </a>
+        <a href="aircraft-owners">
+          <span class="home_shot"><img src="assets/screens/owner-view-home.webp" width="1130" height="515" loading="lazy" alt="Owner View in Starlight at Mike Goulian Aviation: the last tow on the hangar plan beside the camera video, where the aircraft is parked now, and its next departure. The tail number is blurred."/></span>
+          <h2>Owners see their own aircraft&nbsp;&rarr;</h2>
+        </a>
       </div>
     </section>
 
-    <section class="home_band" id="dates">
-      <div class="home_container">
-        <h2 class="section_heading">What you can use now, and what we&rsquo;re working on</h2>
-        <div class="home_dates">
-          <a href="auto-stack"><span class="home_now">Works today</span><h3>Plan and track</h3><p>Get a parking plan for your hangar, follow each tow on camera, and get an alert when something is too close.</p><span class="text_link">Planning and tow playback &rarr;</span></a>
-          <a href="collision-prevention"><span class="home_next">Coming end of February 2027</span><h3>Automatic braking</h3><p>In development. Your crew still drives. If a wing is about to hit something, the tug stops.</p><span class="text_link">Hangar rash prevention &rarr;</span></a>
-          <a href="tug-integration"><span class="home_next">Coming June 2027</span><h3>Self-driving tug</h3><p>In development. You approve the path, and the tug you already own drives it.</p><span class="text_link">Autonomous tugs &rarr;</span></a>
-        </div>
+    <section class="home_band" id="dates" aria-label="What works today and what is coming">
+      <div class="home_container home_dates">
+        <a href="auto-stack"><span class="home_now">Works today</span><h2>Planning and tracking&nbsp;&rarr;</h2></a>
+        <a href="collision-prevention"><span class="home_next">Coming end of February 2027</span><h2>Automatic braking&nbsp;&rarr;</h2></a>
+        <a href="tug-integration"><span class="home_next">Coming June 2027</span><h2>Self-driving tug&nbsp;&rarr;</h2></a>
       </div>
-    </section>
-
-    <section class="roi_wrap" data-bg-type="light">
-      <div class="home_container roi_grid"><div class="roi_copy"><h2 class="section_heading">See what you could save</h2><p>Put in your hangar size, crew and hours. You&rsquo;ll get an estimate. It doesn&rsquo;t include what the system costs.</p><a href="savings-calculator" class="text_link">Open the savings calculator →</a></div><a href="savings-calculator" class="roi_example" aria-label="View or change savings calculator assumptions"><span>Potential annual benefit before costs</span><strong data-roi-profit="planning">$91,665</strong><div class="roi_breakdown"><p><b data-roi-revenue>$84,000</b>Annual revenue potential</p><p><b data-roi-planning-labor>$7,665</b>Potential planning labor savings</p></div><small data-roi-assumptions>Estimated savings using a 40,000 sq. ft. hangar, 5% utilization boost, $3.50/sq. ft. monthly tenant rate, 4 hours spent stacking per day, $35 per labor hour, and 3 crew members.</small><span class="roi_action">Change these numbers →</span></a></div>
     </section>
 
     <section class="buyer_wrap" data-bg-type="dark">
-      <div class="home_container closing_cta"><div><h2 class="section_heading">Want to see it for your hangar?</h2><p>Tell us how big it is and how many aircraft you keep in it, and we&rsquo;ll put together a parking plan to show you.</p></div><a href="#" data-open-contact class="hero_button hero_button-primary">Schedule a Demo</a></div>
+      <div class="home_container closing_cta"><h2 class="section_heading">Want to see it for your hangar?</h2><div class="closing_links"><a href="#" data-open-contact class="hero_button hero_button-primary">Schedule a Demo</a><a href="savings-calculator">Estimate your savings &rarr;</a></div></div>
     </section>
     <!-- starlight-shared-footer:start -->
 <footer data-bg-type="dark" class="starlight-footer">

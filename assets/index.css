@@ -4,8 +4,6 @@ section, header, footer { position: relative; }
 .page_wrap, .page_main { width: 100%; }
 .home_container { width: min(1180px, calc(100% - 4rem)); margin: 0 auto; }
 .section_heading { margin: 0; color: var(--navy); font-size: clamp(2rem, 3.6vw, 3.1rem); font-weight: 800; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
-.text_link { display: inline-block; margin-top: 1.25rem; padding: .4rem 0; color: var(--blue-dark); font-size: .95rem; font-weight: 700; }
-.text_link:hover { text-decoration: underline; }
 .hero_button { display: inline-flex; align-items: center; justify-content: center; padding: .9rem 1.6rem; border-radius: 999px; font-size: .95rem; font-weight: 700; }
 .hero_button-primary { background: var(--blue); color: #fff; }
 .hero_button-primary:hover { background: var(--blue-dark); }
@@ -30,45 +28,31 @@ section, header, footer { position: relative; }
 /* Kept calm on this page: the tug page shows these extra read-outs and controls. The story script still fills them. */
 .tugstory_read, .realhangar_zoom { display: none; }
 
-/* ── Sections under the story ── */
-.home_band { padding: 6rem 0; background: #fff; }
+/* ── Sections under the story: pictures first, few words ── */
+.home_band { padding: 5rem 0; background: #fff; }
 .home_band-tint { background: #f5f7f9; }
-.home_band p { color: #4c5d6e; line-height: 1.7; }
-.home_band h3 { margin: 0 0 .5rem; color: var(--navy); font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
-.home_two { display: grid; grid-template-columns: 1fr 1.1fr; gap: 4rem; align-items: center; }
-.home_two p { font-size: 1.1rem; }
-.home_two p + p { margin-top: 1rem; }
-.home_pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
-.home_shot { display: grid; align-content: center; aspect-ratio: 1428 / 651; margin-bottom: 1.6rem; overflow: hidden; border-radius: 14px; background: var(--navy-mid); box-shadow: 0 14px 40px rgba(7,20,36,.12); }
+.home_band h2:not(.section_heading) { margin: 0; color: var(--navy); font-size: 1.5rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+.home_band a:hover h2 { text-decoration: underline; }
+.home_cost .home_container { text-align: center; }
+.home_cost p { max-width: 46rem; margin: 1.1rem auto 0; color: #4c5d6e; font-size: 1.05rem; line-height: 1.6; }
+.home_pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; width: min(1480px, calc(100% - 4rem)); }
+.home_shot { display: grid; align-content: center; aspect-ratio: 1428 / 651; margin-bottom: 1.25rem; overflow: hidden; border-radius: 14px; background: var(--navy-mid); box-shadow: 0 14px 40px rgba(7,20,36,.12); }
 .home_shot img { width: 100%; height: 100%; object-fit: cover; }
 .home_band :is(.home_now, .home_next) { display: flex; align-items: center; gap: .5rem; width: fit-content; margin-bottom: .9rem; padding: .3rem .85rem .3rem .65rem; border-radius: 999px; font-weight: 700; line-height: 1.4; }
 :is(.home_now, .home_next)::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; box-shadow: inset 0 0 0 3px currentColor; }
 .home_band .home_now { background: #6ee7c8; color: #06281f; }
 .home_now::before { background: currentColor; }
 .home_band .home_next { background: #fbeed6; color: #6b4300; }
-.home_dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
-.home_dates a { display: flex; flex-direction: column; padding: 1.75rem; border: 1px solid #d9e1e8; border-radius: 14px; }
+.home_dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.home_dates a { padding: 1.75rem; border: 1px solid #d9e1e8; border-radius: 14px; }
 .home_dates a:is(:hover, :focus-visible) { border-color: var(--blue); }
-.home_dates a:hover .text_link { text-decoration: underline; }
-.home_dates .text_link { margin-top: auto; padding-top: 1.25rem; }
 
-/* ── Savings and questions ── */
-.roi_wrap { padding: 6rem 0; background: #f5f7f9; }
-.roi_grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 5rem; align-items: center; }
-.roi_copy > p { margin-top: 1.25rem; color: #4c5d6e; font-size: 1.05rem; line-height: 1.75; }
-.roi_example { display: block; padding: 2.5rem; border-radius: 16px; background: var(--navy); color: #fff; }
-.roi_example:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
-.roi_example > span { display: block; color: var(--blue-faint); font-size: .9rem; font-weight: 700; }
-.roi_example strong { display: block; margin: 1rem 0; font-size: 2.4rem; }
-.roi_breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.roi_breakdown p { color: rgba(255,255,255,.72); font-size: .85rem; line-height: 1.6; }
-.roi_breakdown b { display: block; color: #fff; font-size: 1.15rem; }
-.roi_example small { display: block; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.15); color: #a3b5c2; line-height: 1.5; }
-.roi_example .roi_action { margin-top: 1.25rem; color: #fff; }
-.buyer_wrap { padding: 6rem 0; background: var(--navy); color: #fff; }
+.buyer_wrap { padding: 5rem 0; background: var(--navy); color: #fff; }
 .buyer_wrap .section_heading { color: #fff; }
 .closing_cta { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-.closing_cta p { max-width: 650px; margin-top: 1rem; color: rgba(255,255,255,.72); line-height: 1.7; }
+.closing_links { display: flex; align-items: center; gap: 1.75rem; }
+.closing_links a:last-child { padding: .8rem 0; color: #fff; font-weight: 700; white-space: nowrap; }
+.closing_links a:last-child:hover { text-decoration: underline; }
 
 @media (max-width: 1099px) {
   .tugstory h1 { margin: 0 0 .6rem; }
@@ -80,9 +64,12 @@ section, header, footer { position: relative; }
 }
 @media (max-width: 900px) {
   .home_container { width: min(100% - 2.5rem, 720px); }
-  .home_two, .home_pair, .home_dates, .roi_grid { grid-template-columns: 1fr; gap: 2rem; }
-  .home_pair { gap: 3.5rem; }
-  .home_band, .roi_wrap, .buyer_wrap { padding: 4.5rem 0; }
+  .home_pair, .home_dates { grid-template-columns: 1fr; }
+  .home_pair { gap: 3rem; }
+  .home_dates { gap: 1rem; }
+  .home_dates a { padding: 1.25rem; }
+  .home_band, .buyer_wrap { padding: 3.5rem 0; }
+  .closing_cta { align-items: stretch; flex-direction: column; }
 }
 @media (max-width: 600px) {
   .tugstory h1 { font-size: 2.05rem; }
@@ -95,9 +82,8 @@ section, header, footer { position: relative; }
   .home_installed { font-size: .8rem; }
   .home_installed img { width: 72px; }
   .home_installed strong { font-size: .9rem; }
-  .roi_breakdown { grid-template-columns: 1fr; }
-  .roi_example { padding: 1.5rem; }
-  .closing_cta { align-items: stretch; flex-direction: column; }
+  .home_band h2:not(.section_heading) { font-size: 1.3rem; }
+  .closing_links { align-items: stretch; flex-direction: column; gap: .75rem; text-align: center; }
 }
 /* Short phones: fewer words, so the picture stays visible. */
 @media (max-width: 600px) and (max-height: 740px) {
