@@ -4,26 +4,26 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-33';
-import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-33';
+import { INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-35';
+import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-35';
 
 const EAVES = 7.5, RIDGE = 10, FRAMES = 6, DOOR_HEIGHT = 6;
 const SENSOR_HEIGHT = 7.6, SENSOR_COLUMNS = 2, SENSOR_ROWS = 3, SENSOR_OVERLAP = 1.12;
 const LASER_RANGE = 8, LASER_RAYS = 240;
-const LEG_APART = 0.11, LEG = 0.07;    // a standing person's legs, as the laser finds them
+const LEG_APART = 0.11, LEG = 0.07;    // a person's legs, as the laser finds them
 const GAP_SHOWN = 4;                  // meters; other aircraft farther away than this are not measured on screen
 const LINK_POINTS = 48;
 // Camera at each story position. The first two are relative to the tug, the rest are scene meters (x, up, y).
 const VIEWS = [
     { near: true, eye: [4.6, 2.1, 7.2], at: [0.2, 1.15, -2.4] },
     { near: true, eye: [-4.4, 4.4, 7], at: [0, 0.4, -1.2] },
-    { eye: [109, 9, 68], at: [132, 2, 36] },
-    { eye: [103, 29, 66], at: [132, 0.5, 21] },
-    { eye: [124, 66, 72], at: [131.5, 0, 29] },
-    { eye: [103, 38, 77], at: [131.5, 0, 30.5] }
+    { eye: [114, 9, 82], at: [139, 2, 44], phone: { eye: [118, 12, 92], at: [142, 2, 58] } },
+    { eye: [106, 34, 78], at: [140, 0.5, 25] },
+    { eye: [135, 86, 64], at: [140, 0, 28] },
+    { eye: [107.5, 53, 92], at: [138.5, 0, 32] }
 ];
 
-const PLAN_VIEW = 4;
+const SHORT = 700;                    // pixels; on a phone this short the hangar is drawn smaller still
 const NARROW = 1100;                  // pixels; below this the text sits under the picture
 
 const ease = (value, from, to) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
@@ -61,7 +61,7 @@ export function createTugScene(container, data, sim) {
     const [doorA, doorB] = hangar.doors[0];
     frame.push(v3(doorA, 0, z1), v3(doorA, DOOR_HEIGHT, z1), v3(doorA, DOOR_HEIGHT, z1), v3(doorB, DOOR_HEIGHT, z1), v3(doorB, DOOR_HEIGHT, z1), v3(doorB, 0, z1));
     segments(frame, INK.line, 0.6);
-    segments(wall, INK.faint, 0.55);
+    const roof = segments(wall, INK.faint, 0.55);
     const grid = [], out = 8;
     for (let x = Math.ceil(site.x0) - out; x <= site.x1 + out; x += 2) grid.push(v3(x, 0, site.y0), v3(x, 0, site.y1 + out));
     for (let z = Math.ceil(site.y0); z <= site.y1 + out; z += 2) grid.push(v3(site.x0 - out, 0, z), v3(site.x1 + out, 0, z));
@@ -96,7 +96,7 @@ export function createTugScene(container, data, sim) {
         const pairs = [];
         foot.forEach((p, k) => pairs.push(at, p, p, foot[(k + 1) % 4]));
         scene.add(box, haze);
-        return { material, lines: segments(pairs, INK.view, 0) };
+        return { box, material, lines: segments(pairs, INK.view, 0) };
     });
 
     // ---- data link ----
@@ -156,8 +156,7 @@ export function createTugScene(container, data, sim) {
         const x = at.x + side * LEG_APART;
         return [[{ x: x - LEG, y: at.y }, { x: x + LEG, y: at.y }], [{ x, y: at.y - LEG }, { x, y: at.y + LEG }]];
     });
-    const crew = createPerson(INK.line), hazards = { person: createPerson(INK.person).root, ladder: createLadder(INK.person) };
-    scene.add(crew.root);
+    const hazards = { person: createPerson(INK.person).root, ladder: createLadder(INK.person) };
     for (const [kind, root] of Object.entries(hazards)) {
         // The room that is kept around it.
         const { gap } = HAZARDS[kind], zone = new THREE.Group(), disc = new THREE.Mesh(new THREE.CircleGeometry(gap, 48), glow(INK.stop, 0.2));
@@ -182,7 +181,7 @@ export function createTugScene(container, data, sim) {
     corridor.position.set(site.x0 + width / 2, 0.03, site.y0 + depth / 2);
     scene.add(corridor);
     let painted = '';
-    /** Paints the paths of all moves from k on; the floor that move k's wings will sweep is filled in when swept is set. */
+    /** Paints the path of move k, with the floor its wings will sweep, or without that floor and with every later path. */
     function paintPaths(k, from, swept) {
         const { moves } = sim, coarse = sim.state.preview ? 16 : 3, start = Math.min(from - from % coarse, moves[k].center.length - 2), key = `${k}:${start}:${swept}`;
         if (key === painted) return;
@@ -203,14 +202,14 @@ export function createTugScene(container, data, sim) {
             stroke(left, moves[k].type.w, 1);
             stroke(left, moves[k].type.w - 0.3, 0.75, true);
         }
-        for (let i = moves.length - 1; i >= k; i--) stroke(i === k ? left : moves[i].center, 0.22, i === k || !swept ? 1 : 0.3);
+        for (let i = swept ? k : moves.length - 1; i >= k; i--) stroke(i === k ? left : moves[i].center, 0.22, 1);
         texture.needsUpdate = true;
     }
 
     // ---- aircraft ----
-    const parkedLook = { body: bodyMaterial(INK.line, 0.16), line: lineMaterial(INK.line, 0.38) };
+    const parkedLook = { body: bodyMaterial(INK.line, 0.3), line: lineMaterial(INK.bright, 0.5) };
     const activeLook = { body: bodyMaterial(INK.line, 0.32), line: lineMaterial(INK.bright, 0.85) };
-    const ghostLook = lineMaterial(INK.view, 0), contactLook = lineMaterial(INK.stop, 0);
+    const towed = new THREE.Color(INK.link), spotEdge = lineMaterial(INK.view, 0), spotFill = glow(INK.view, 0), contactLook = lineMaterial(INK.stop, 0);
     const aircraft = new Map(), loader = new GLTFLoader();
     /** The aircraft's cross-section at the height of the tug's laser: its wheels and struts, as line segments. */
     function sliceAtLaser(geometry) {
@@ -226,7 +225,7 @@ export function createTugScene(container, data, sim) {
         return cut;
     }
     async function loadModel(id) {
-        const gltf = await loader.loadAsync(new URL(`../hangar3d/models/${id}.glb`, import.meta.url).href), parts = [];
+        const gltf = await loader.loadAsync(new URL(data.types[id].model ?? `../hangar3d/models/${id}.glb`, import.meta.url).href), parts = [];
         gltf.scene.updateMatrixWorld(true);
         gltf.scene.traverse(node => {
             if (!node.isMesh) return;
@@ -236,7 +235,7 @@ export function createTugScene(container, data, sim) {
         });
         return parts;
     }
-    const models = new Map(), slices = new Map(), ghosts = [], contacts = [], zones = [];
+    const models = new Map(), slices = new Map(), spots = [], contacts = [], zones = [];
     const outlines = (parts, look) => {
         const root = new THREE.Group();
         for (const { edges } of parts) root.add(new THREE.LineSegments(edges, look));
@@ -255,8 +254,14 @@ export function createTugScene(container, data, sim) {
         const k = sim.moves.findIndex(m => m.tail === tail);
         if (k < 0) return;
         const { center } = sim.moves[k];
-        ghosts[k] = outlines(parts, ghostLook);
-        applyAircraftPose(ghosts[k], center[center.length - 1]);
+        // A planned spot is flat on the floor, so it is not taken for an aircraft that is there already.
+        spots[k] = new THREE.Group();
+        const edge = createZone(type.o, INK.view, 1), fill = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(type.o.map(([u, n]) => new THREE.Vector2(u, n)))).rotateX(Math.PI / 2), spotFill);
+        edge.material = spotEdge;
+        spots[k].add(edge, fill);
+        applyAircraftPose(spots[k], center[center.length - 1]);
+        spots[k].position.y = 0.05;
+        scene.add(spots[k]);
         contacts[k] = outlines(parts, contactLook);
         zones[k] = createZone(type.z, INK.link, 0.8);
         zones[k].visible = false;
@@ -278,17 +283,17 @@ export function createTugScene(container, data, sim) {
     // ---- camera ----
     let narrow = false, position = 0, closeBy = false;
     const viewAt = i => {
-        const { near, eye, at } = VIEWS[i], start = sim.moves[0].tug[0];
+        const view = VIEWS[i], { near, eye, at } = narrow && view.phone ? { ...view, ...view.phone } : view, start = sim.moves[0].tug[0];
         const toScene = p => near ? v3(...p).applyAxisAngle(v3(0, 1, 0), Math.PI + start.theta).add(v3(start.x, 0, start.y)) : v3(...p);
         const target = toScene(at), from = toScene(eye);
-        // On a phone the calendar takes more room than the other texts, so the hangar is drawn smaller and higher.
-        if (narrow) from.sub(target).multiplyScalar(i === PLAN_VIEW ? 2.2 : 1.6).add(target);
+        // On a phone the calendar and buttons take more room than the other texts, so the hangar is drawn smaller.
+        if (narrow) from.sub(target).multiplyScalar([1.6, 1.6, 1.6, 1.6, 2.2, 1.9][i] * (i > 3 && container.clientHeight < SHORT ? 1.2 : 1)).add(target);
         return { from, target };
     };
     function placeCamera(q) {
         // The text sits on the left (below on a phone, where the opening text is tallest), so the scene is moved the other way.
         const w = container.clientWidth, h = container.clientHeight;
-        camera.setViewOffset(w, h, narrow ? 0 : -w * 0.17, narrow ? h * (0.32 - 0.14 * ease(q, 0, 1) + 0.05 * ease(q, 3, 4) + 0.05 * ease(q, 4, 5)) : 0, w, h);
+        camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - 0.04 * ease(q, 0, 1)), narrow ? h * (0.32 - 0.14 * ease(q, 0, 1) + 0.1 * ease(q, 3, 4)) : 0, w, h);
         const i = Math.min(VIEWS.length - 2, Math.floor(q)), f = q - i, a = viewAt(i), b = viewAt(i + 1);
         const target = a.target.clone().lerp(b.target, f);
         // Swing around the target and grow the distance by ratio, so the pull-back feels steady from 4 to 50 meters.
@@ -342,25 +347,22 @@ export function createTugScene(container, data, sim) {
                 const parkedHere = k < state.k || done, at = parkedHere ? m.center[m.center.length - 1] : k === state.k ? pose : null;
                 placeAircraft(m.tail, at, !parkedHere);
                 if (at) meets(m.tail, at);
-                ghosts[k].visible = !parkedHere && wholePlan > 0.01;
+                // Only the spot being filled is drawn during a tow, so the aircraft never seems to run over another one.
+                spots[k].visible = !parkedHere && wholePlan > 0.01 && (k === state.k || (state.phase === 'ready' && oneMove < 0.01));
                 zones[k].visible = !done && k === state.k && oneMove > 0.01;
                 if (zones[k].visible) { applyAircraftPose(zones[k], pose); zones[k].material.opacity = oneMove * 0.8; }
                 contacts[k].visible = false;
             });
-            ghostLook.opacity = wholePlan * (1 - 0.6 * oneMove) * 0.75;
+            spotEdge.opacity = wholePlan * (1 - 0.3 * oneMove);
+            spotFill.opacity = wholePlan * (1 - 0.4 * oneMove) * 0.3;
+            // Seen from above, the roof would only be in the way.
+            roof.material.opacity = 0.55 * (1 - wholePlan);
+            roof.visible = wholePlan < 0.99;
 
-            const moving = state.phase === 'driving' && !blocked, alarm = blocked || state.phase === 'held';
+            const moving = state.phase === 'driving' && !blocked, alarm = blocked || (state.phase === 'held' && !state.preview);
             const tone = alarm ? INK.stop : INK.link;
             lamp.color.setHex(tone);
             lampBody.color.setHex(tone);
-            // The crew member keeps one spot beside the start of the move and watches the aircraft from there.
-            crew.root.position.set(move.crew.x, 0, move.crew.y);
-            crew.root.rotation.y = Math.atan2(tugPose.x - move.crew.x, tugPose.y - move.crew.y);
-            crew.root.visible = !done && q > 0.4;
-            crew.body.transparent = true;
-            crew.body.opacity = ease(q, 0.4, 0.9);
-            if (crew.root.visible) obstacles.push(...legs(move.crew));
-
             const h = state.hazard, touch = sim.contact();
             for (const [kind, root] of Object.entries(hazards)) root.visible = h?.kind === kind;
             if (h) {
@@ -368,8 +370,8 @@ export function createTugScene(container, data, sim) {
                 hazards[h.kind].position.set(at.x, h.kind === 'ladder' ? (1 - h.shown) * 1.5 : 0, at.y);
                 obstacles.push(...legs(at));
             }
-            // Where the aircraft would touch it, had the tug kept going.
-            if (touch) { contacts[state.k].visible = true; applyAircraftPose(contacts[state.k], touch); }
+            // Where the wing would touch the ladder, had the tug kept going. Drawn over a person it would only hide them.
+            if (touch && h.kind === 'ladder') { contacts[state.k].visible = true; applyAircraftPose(contacts[state.k], touch); }
             contactLook.opacity = oneMove * (h?.shown ?? 0) * 0.65;
             const { gap, from, to, height } = sim.closest();
             closeBy = !done && !state.preview && oneMove > 0.5 && gap < GAP_SHOWN;
@@ -381,18 +383,22 @@ export function createTugScene(container, data, sim) {
             hits.material.opacity = laser;
             for (const m of [rayLines.material, hits.material]) m.color.setHex(blocked ? INK.stop : INK.link);
 
-            const link = done ? 0 : ease(q, 1.4, 1.95) * (1 - 0.7 * wholePlan), sensors = ease(q, 2.35, 2.95);
+            const link = done ? 0 : ease(q, 1.4, 1.95) * (1 - wholePlan), sensors = ease(q, 2.35, 2.95);
             tugLink.place(tugPoint(MODULE, 0.46));
             tugLink.show(link);
             for (const s of sensorLinks) s.show(sensors * 0.7 * (1 - wholePlan));
-            const view = sensors * (1 - 0.8 * wholePlan);
+            const view = sensors * (1 - wholePlan);
             for (const v of views) {
+                v.box.visible = wholePlan < 0.5;
                 v.material.uniforms.strength.value = view;
                 v.lines.material.opacity = view * 0.5;
             }
 
+            // In the plan the aircraft being towed is the only green one.
+            activeLook.line.color.setHex(INK.bright).lerp(towed, wholePlan);
+            computer.visible = wholePlan < 0.5;
             corridor.visible = !done && wholePlan > 0.01;
-            if (corridor.visible) paintPaths(state.k, i, q > 4.5);
+            if (corridor.visible) paintPaths(state.k, i, q > 4.25 || state.phase !== 'ready');
             corridor.material.opacity = wholePlan * (moving ? 0.42 : 0.55);
             corridor.material.color.setHex(blocked ? INK.stop : INK.view);
 

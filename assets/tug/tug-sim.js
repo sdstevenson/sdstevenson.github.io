@@ -66,7 +66,7 @@ export function createSim(data) {
     const typeOf = tail => data.types[data.planes[tail]];
     const moves = data.moves.map(m => {
         const type = typeOf(m.t), path = samplePath(m.p);
-        return { tail: m.t, type, ...path, tug: tugPoses(path.center, type.g), near: m.near, crew: { x: m.crew[0], y: m.crew[1] }, tightest: Math.min(...m.near.map(n => n[0])) };
+        return { tail: m.t, type, ...path, tug: tugPoses(path.center, type.g), near: m.near, tightest: Math.min(...m.near.map(n => n[0])) };
     });
     const parked = data.parked.map(({ t, p: [x, y, theta] }) => ({ tail: t, type: typeOf(t), x, y, theta }));
 
@@ -152,8 +152,12 @@ export function createSim(data) {
         /** The pose in which the aircraft would touch what is in its way, had it not stopped. */
         contact: () => sim.blocked() && S.contactAt < Infinity ? move().center[Math.min(move().center.length - 1, Math.round(S.contactAt * perMeter()))] : null,
         choose(k) { const skipped = k > S.k; S.preview = false; select(k); S.skipped = skipped; },
-        /** Plays every move of the plan quickly, or stops doing so. The finished plan stays until endPreview. */
-        preview() { const on = !S.preview || S.phase === 'done'; select(0); S.preview = on; if (on) S.phase = 'driving'; },
+        /** Plays every move of the plan quickly, pauses it or goes on. The finished plan stays until endPreview. */
+        preview() {
+            if (S.preview && S.phase !== 'done') { S.phase = S.phase === 'driving' ? 'held' : 'driving'; return; }
+            select(0);
+            Object.assign(S, { preview: true, phase: 'driving' });
+        },
         endPreview() { if (S.preview) { S.preview = false; select(0); } },
         /** Approve, stop, resume or start over, whichever the current phase allows. */
         main() {

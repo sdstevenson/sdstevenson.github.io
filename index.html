@@ -14,8 +14,8 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com"/>
   <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261226-33"/>
-  <link rel="stylesheet" href="assets/index.css?v=20261226-5"/>
+  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261226-35"/>
+  <link rel="stylesheet" href="assets/index.css?v=20261226-7"/>
   <link rel="stylesheet" href="assets/sources.css?v=20261218-1"/>
 
   <!-- Search and sharing metadata -->
@@ -200,30 +200,35 @@
         </div></div>
         <div class="tugstory_step" data-view-step="sense"><div>
           <p class="tugstory_tag">Coming June 2027</p>
-          <h2>The tug senses what&rsquo;s around it</h2>
-          <p>One small add-on for the tug you already own.</p>
+          <h2>It goes on the tug you already have</h2>
+          <p>We mount a sensor module on your tug so it can see what&rsquo;s around it and steer itself.</p>
         </div></div>
         <div class="tugstory_step" data-view-step="cameras" id="how-it-works"><div>
           <p class="tugstory_tag is-now home_real">Works today</p>
-          <h2 class="home_real">This part is already real</h2>
-          <p>Real pictures from Mike Goulian Aviation. If a wing gets too close, speakers, lights and the screen warn your crew.</p>
+          <h2>This is a real tow at Mike Goulian Aviation</h2>
+          <p>Six ceiling cameras recorded it. When a wing gets too close, speakers and lights warn the crew.</p>
+          <ul class="story_key">
+            <li><b>Real</b> The camera pictures and where each aircraft was.</li>
+            <li class="is-drawn"><b>Drawn in</b> The aircraft shapes and the self-driving tug. The crew used their own tug.</li>
+            <li class="is-red"><b>Red</b> Where a wing would hit if the crew kept towing straight. They didn&rsquo;t, and nothing touched.</li>
+          </ul>
           <div class="realhangar_panel" data-real-panel>
             <div class="realhangar_buttons" role="group" aria-label="View"><button type="button" data-view="hangar" aria-pressed="true">Hangar</button><button type="button" data-view="above" aria-pressed="false">Above</button><button type="button" data-view="tug" aria-pressed="false">Tug</button><button type="button" data-play>Pause</button></div>
-            <details><summary>What is real here?</summary><p>The pictures come from the hangar&rsquo;s six ceiling cameras and are laid over a 3D model. The recording shows a crew moving the red aircraft with an ordinary tug. The aircraft are 3D models placed where the system tracked the real ones. The gaps are calculated from those models. Red shows where the wing would touch if the aircraft kept rolling straight on. Nothing touched during this move. The autonomous tug is drawn in and is not a real make.</p></details>
           </div>
         </div></div>
         <div class="tugstory_step" data-view-step="plan" id="plan"><div>
           <p class="tugstory_tag is-now">Works today</p>
-          <h2>It plans ahead from your schedule</h2>
-          <p>An example evening. The last to leave goes in first.</p>
+          <h2>Where everything parks tonight</h2>
+          <p>Starlight plans this from your schedule. Whatever leaves last gets parked first, so nothing gets blocked in.</p>
+          <ul class="story_key is-row"><li class="is-drawn">Parked</li><li class="is-moving">Being towed</li><li class="is-spot">Planned spot</li></ul>
           <div data-calendar></div>
           <div class="tugstory_buttons"><button type="button" data-f="play">Play the whole plan</button></div>
         </div></div>
         <div class="tugstory_step" data-view-step="run" id="demo"><div>
           <div class="tugstory_controls">
           <p class="tugstory_tag">Coming June 2027</p>
-          <h2>You approve. The tug drives.</h2>
-          <p class="tugstory_sim">This is a simulation.</p>
+          <h2>You approve the tow and the tug drives it</h2>
+          <p class="tugstory_sim">This is a simulation. We&rsquo;re still building the self-driving tug.</p>
           <div data-calendar="pick" role="group" aria-label="Choose a move"></div>
           <div class="tugstory_status" role="status" aria-live="polite"><strong data-f="title"></strong><span data-f="detail"></span></div>
           <dl class="tugstory_read"><div><dt>Still to go</dt><dd data-f="left"></dd></div><div><dt data-f="gaplabel"></dt><dd data-f="gap"></dd></div></dl>
@@ -232,6 +237,8 @@
         </div></div>
       </div>
     </section>
+
+    <p class="tugstory_credit">3D models, adapted: <a href="https://sketchfab.com/3d-models/bae-125-raytheon-hawker-800-73f446e055bf47a0920312a6c8e0156d" target="_blank" rel="noopener">Bae 125</a>, <a href="https://sketchfab.com/3d-models/diamond-da40-dfda5fad07c24c12be13a23562fe83e3" target="_blank" rel="noopener">Diamond Da40</a> and <a href="https://sketchfab.com/3d-models/piper-pa-28-cadet-ba310f1e1ba349c7a54ab9db92e48970" target="_blank" rel="noopener">Piper Pa 28</a> by helijah, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
 
     <section class="home_band" id="cost">
       <div class="home_container home_two">
@@ -312,6 +319,6 @@
   </main>
 </div>
 <script defer src="./assets/site.js?v=20261218-1"></script>
-<script type="module" src="./assets/tug/tug-story.js?v=20261226-33"></script>
+<script type="module" src="./assets/tug/tug-story.js?v=20261226-35"></script>
 </body>
 </html>

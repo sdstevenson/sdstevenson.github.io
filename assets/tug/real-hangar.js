@@ -1,5 +1,5 @@
 /* A real hangar in 3D: the recorded pictures of its six ceiling cameras wrapped over the floor and the aircraft, with the
-   planned tug, the cameras' views, the tug's data link and the collision check drawn on top. Visitors turn and zoom it.
+   planned tug, the cameras' views and the collision check drawn on top. Visitors turn and zoom it.
    createRealHangar(host, panel, onLost) -> { load(), show(amount, pull) }
    host is the element it draws in. panel holds the controls: [data-view] buttons and [data-play].
    onLost(true) says that the browser took the graphics memory away, onLost(false) that it is back. */
@@ -7,30 +7,29 @@ import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from '../hangar3d/lib/three/examples/jsm/controls/OrbitControls.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, MODULE, bodyMaterial, createGapLine, createPace, createTug, createZone, drawn, feet, lighten, lineMaterial, v3 } from './tug-parts.js?v=20261226-33';
-import { ahead } from './tug-sim.js?v=20261226-33';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261226-33';
+import { INK, MODULE, bodyMaterial, createGapLine, createPace, createTug, createZone, drawn, feet, lighten, lineMaterial, v3 } from './tug-parts.js?v=20261226-35';
+import { ahead } from './tug-sim.js?v=20261226-35';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261226-35';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
 const WING = '#ece7dc', WING_FROM = 0.75;       // beyond this distance from the center line an aircraft is wing-colored
 const NOSE_GEAR = 3.18;                         // meters from the SR22's center to its nose wheel
 const EAVES = 7.6, RIDGE = 9.25, WALL_HEIGHT = 3.4, DOOR = { from: 0.3, to: 20, height: 7 };
-const APRON = 0.5, LIFT = 0.02, LINK_POINTS = 40;
+const APRON = 0.5, LIFT = 0.02;
 const WING_HEIGHT = 1;                           // meters
 const GAP_SHOWN = 3;                             // meters; aircraft farther away than this are not measured on screen
 const WIDE = 1100;                               // pixels; from here on the text sits beside the picture
 const ZOOM_IN = 0.8;                             // how much closer the view is when it first appears
 const ZOOM_STEP = 0.72, MOVE_SECONDS = 1.1;
 
-const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true"><b>Simulated tug</b></span>
-    <span class="tugstory_label is-hit" data-label="hit" aria-hidden="true"><b>Would touch if it went straight</b></span>
+const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true"><b>Self-driving tug, drawn in</b></span>
+    <span class="tugstory_label is-hit" data-label="hit" aria-hidden="true"><b>Wing would hit here if the tow went straight</b></span>
     <span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>
-    <span class="tugstory_label" data-label="computer" aria-hidden="true"><b>Starlight computer</b></span>
     <div class="realhangar_zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button></div>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261226-33'));
+    const response = await fetch(file('real/hangar.json?v=20261226-35'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,22 +77,16 @@ export async function createRealHangar(host, panel, onLost) {
         scene.add(drawing);
         return drawing;
     };
-    const frame = [], webbing = [], grid = [];
+    const frame = [], grid = [];
     for (let i = 0; i < 5; i++) {
         const z = z0 + depth * i / 4, ribs = [v3(x0, 0, z), v3(x0, EAVES, z), v3(mid, RIDGE, z), v3(x1, EAVES, z), v3(x1, 0, z)];
         for (let j = 1; j < ribs.length; j++) frame.push(ribs[j - 1], ribs[j]);
-        const top = x => EAVES + (RIDGE - EAVES) * (1 - Math.abs(x - mid) / (mid - x0));
-        for (let j = 0; j < 10; j++) {
-            const a = x0 + width * j / 10, b = x0 + width * (j + 1) / 10, c = (a + b) / 2;
-            webbing.push(v3(a, EAVES, z), v3(b, EAVES, z), v3(a, EAVES, z), v3(c, top(c), z), v3(c, top(c), z), v3(b, EAVES, z));
-        }
     }
     for (const [x, y] of [[x0, 0], [x0, EAVES], [mid, RIDGE], [x1, EAVES], [x1, 0]]) frame.push(v3(x, y, z0), v3(x, y, z1));
     frame.push(v3(DOOR.from, 0, z1), v3(DOOR.from, DOOR.height, z1), v3(DOOR.from, DOOR.height, z1), v3(DOOR.to, DOOR.height, z1), v3(DOOR.to, DOOR.height, z1), v3(DOOR.to, 0, z1));
     for (let x = Math.ceil(x0) - 8; x <= x1 + 8; x += 2) grid.push(v3(x, 0, z0 - 8), v3(x, 0, z1 + 8));
     for (let z = Math.ceil(z0) - 8; z <= z1 + 8; z += 2) grid.push(v3(x0 - 8, 0, z), v3(x1 + 8, 0, z));
-    lines(frame, INK.line, 0.6);
-    lines(webbing, INK.faint, 0.5);
+    lines(frame, INK.line, 0.4);
     lines(grid, INK.faint, 0.25);
 
     // ---- aircraft: painted by the cameras, plain colors where no camera looks ----
@@ -113,10 +106,10 @@ export async function createRealHangar(host, panel, onLost) {
     data.parked.forEach(([x, y, theta], i) => applyAircraftPose(aircraft[i], { x, y, theta }));
     const mover = aircraft[aircraft.length - 1];
 
-    // ---- ceiling cameras, what each one sees, and the tug's data link ----
+    // ---- ceiling cameras, and what each one sees ----
     const boxBody = bodyMaterial(INK.view, 0.9), boxLine = lineMaterial(INK.bright);
     const eyes = data.cameras.map(({ at }) => v3(...at));
-    const views = new THREE.Group(), computer = v3(x0 + 0.4, 1.5, 2);
+    const views = new THREE.Group();
     scene.add(views);
     eyes.forEach((eye, i) => {
         const box = drawn(new THREE.BoxGeometry(0.45, 0.3, 0.45), boxBody, boxLine);
@@ -139,31 +132,12 @@ export async function createRealHangar(host, panel, onLost) {
             transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
         views.add(haze, new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges), lineMaterial(INK.view, 0.16)));
     });
-    const computerBox = drawn(new THREE.BoxGeometry(0.5, 1.5, 1.1), bodyMaterial(INK.link, 0.4), lineMaterial(INK.link));
-    computerBox.position.copy(computer);
-    scene.add(computerBox);
     const paintOf = color => new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-    const { tug } = createTug(paintOf(0xe4e6e2), paintOf(0x23292f)), tugLink = createLink(v3(0, 0, 0), 4);
+    const { tug } = createTug(paintOf(0xe4e6e2), paintOf(0x23292f));
     scene.add(tug);
 
-    function createLink(from, lift) {
-        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: LINK_POINTS + 1 }, () => from)), lineMaterial(INK.link, 0.6));
-        line.frustumCulled = false;
-        scene.add(line);
-        let path;
-        const place = at => {
-            path = new THREE.QuadraticBezierCurve3(at.clone(), at.clone().lerp(computer, 0.5).setY(Math.max(at.y, computer.y) + lift), computer.clone());
-            path.getPoints(LINK_POINTS).forEach((p, i) => line.geometry.attributes.position.setXYZ(i, p.x, p.y, p.z));
-            line.geometry.attributes.position.needsUpdate = true;
-        };
-        place(from);
-        return { place };
-    }
-
     // ---- the collision check: gaps to the nearest aircraft, and where the wing would touch if the aircraft kept rolling straight on ----
-    const zoneAround = ([x, y, theta], color, opacity) => { const zone = createZone(data.zone, color, opacity); applyAircraftPose(zone, { x, y, theta }); scene.add(zone); return zone; };
-    const parkedZones = data.parked.map(pose => zoneAround(pose, INK.link, 0.55)), moverZone = zoneAround(data.moving[0], INK.link, 0.95);
-    const gapLines = data.parked.map(() => createGapLine(scene));
+    const gapLine = createGapLine(scene);
     // The predicted contact is a red silhouette of the aircraft at wing height.
     const ghostLook = new THREE.MeshBasicMaterial({ color: INK.stop, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
     const silhouette = new THREE.ShapeGeometry(new THREE.Shape(data.outline.map(([u, n]) => new THREE.Vector2(u, n)))).rotateX(Math.PI / 2);
@@ -172,13 +146,11 @@ export async function createRealHangar(host, panel, onLost) {
     const mark = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), new THREE.MeshBasicMaterial({ color: INK.stop, transparent: true, depthTest: false }));
     mark.renderOrder = 6;
     scene.add(ghost, mark);
-    let rollOn = data.hit[0][0], gaps = [];
+    let rollOn = data.hit[0][0], closest = null;     // closest: [gap, x, y, x, y, height], ends on the two aircraft
     function placeCheck(dt) {
         const at = Math.max(0, shown), [x, y, theta] = data.moving[at], [roll, hx, hy, height] = data.hit[at];
-        gaps = data.near[at].filter(([gap]) => gap < GAP_SHOWN);
-        gapLines.forEach((line, i) => { const n = gaps[i]; line.set(!!n, n?.[0], n && v3(n[1], n[5], n[2]), n && v3(n[3], n[5], n[4])); });
-        applyAircraftPose(moverZone, { x, y, theta });
-        moverZone.material.color.setHex(gaps.some(([gap]) => gap < 1.2) ? INK.near : INK.link);
+        closest = data.near[at].filter(([gap]) => gap < GAP_SHOWN).sort((a, b) => a[0] - b[0])[0] ?? null;
+        gapLine.set(!!closest, closest?.[0], closest && v3(closest[1], closest[5], closest[2]), closest && v3(closest[3], closest[5], closest[4]));
         // It moves tail first, so straight on is away from the nose.
         rollOn += (roll - rollOn) * Math.min(1, dt * 4);
         applyAircraftPose(ghost, { ...ahead({ x, y }, theta, -rollOn), theta });
@@ -199,9 +171,10 @@ export async function createRealHangar(host, panel, onLost) {
         const step = v3(nose.x, 0, nose.y).sub(tug.position);
         tug.position.add(step);
         if (follow) for (const point of [controls.target, camera.position, ...(flight ? [flight.target, flight.fromTarget] : [])]) point.add(step);
-        tug.rotation.y = Math.PI + theta;
+        tug.rotation.y = Math.PI + data.tug[at];     // the way the real tug points in the pictures
         scene.updateMatrixWorld();
-        tugLink.place(tug.localToWorld(v3(0, 0.46, MODULE)));
+        const front = tug.localToWorld(v3(0, 0, 1)).sub(tug.position);
+        wrap.uniforms.wrapTug.value.set(tug.position.x, tug.position.z, front.x, front.z);
         wrap.updateDepth();
     }
 
@@ -242,13 +215,13 @@ export async function createRealHangar(host, panel, onLost) {
     video.addEventListener('ended', () => { wanted = false; showPlay(); });
     showPlay();
 
-    const labels = [...host.querySelectorAll('[data-label]')].map(node => ({ node, at: { tug: () => tug.localToWorld(v3(0, 0.6, MODULE)), hit: () => mark.position.clone(), camera: () => eyes[0].clone().setY(eyes[0].y + 0.3), computer: () => computer.clone().setY(2.4) }[node.dataset.label] }));
-    let closest = 0;
+    const labels = [...host.querySelectorAll('[data-label]')].map(node => ({ node, at: { tug: () => tug.localToWorld(v3(0, 0.6, MODULE)), hit: () => mark.position.clone(), camera: () => eyes[0].clone().setY(eyes[0].y + 0.3) }[node.dataset.label] }));
     const gapLabel = Object.assign(document.createElement('span'), { className: 'tugstory_label is-measure', innerHTML: '<b></b>' });
     gapLabel.dataset.label = 'gap';
     gapLabel.setAttribute('aria-hidden', 'true');
     host.append(gapLabel);
-    labels.push({ node: gapLabel, at: () => gapLines[closest].middle.clone() });
+    labels.push({ node: gapLabel, at: () => gapLine.middle.clone() });
+    labels.sort((a, b) => (b.node.dataset.label === 'hit') - (a.node.dataset.label === 'hit'));
     let last = 0, visible = false, raf = 0;
     const pace = createPace();
     function draw(now) {
@@ -265,18 +238,23 @@ export async function createRealHangar(host, panel, onLost) {
             if (flight.t === 1) flight = null;
         }
         controls.update(dt);
-        const allowed = { tug: () => true, hit: () => !follow, gap: () => follow && gaps.length > 0, camera: () => !follow, computer: () => !follow };
-        closest = gaps.reduce((best, [gap], i) => gap < gaps[best][0] ? i : best, 0);
-        if (gaps.length) gapLabel.firstElementChild.textContent = `${feet(gaps[closest][0])} gap`;
+        const allowed = { tug: () => follow || host.clientWidth >= WIDE, hit: () => !follow, gap: () => !!closest, camera: () => !follow };
+        if (closest) gapLabel.firstElementChild.textContent = `${feet(closest[0])} gap`;
         // On a wide screen no label runs under the text on the left.
         const left = host.clientWidth < WIDE ? -0.98 : -0.2;
+        let hit = null;
         for (const { node, at } of labels) {
-            const p = at().project(camera), on = p.z < 1 && p.x > left && p.x < 0.98 && Math.abs(p.y) < 0.95 && allowed[node.dataset.label]();
-            node.classList.toggle('is-shown', on);
+            const p = at().project(camera);
+            let on = p.z < 1 && p.x > left && p.x < 0.98 && Math.abs(p.y) < 0.95 && allowed[node.dataset.label]();
             const wide = node.firstElementChild.offsetWidth, middle = node.dataset.label === 'hit' ? wide / 2 + 8 : 0;     // this one is centered on its point
             const x = Math.min(host.clientWidth - middle, Math.max(middle, (p.x + 1) / 2 * host.clientWidth));
             node.classList.toggle('is-left', !middle && x + wide + 16 > host.clientWidth);
-            if (on) node.style.transform = `translate(${x.toFixed(1)}px, ${((1 - p.y) / 2 * host.clientHeight).toFixed(1)}px)`;
+            const y = (1 - p.y) / 2 * host.clientHeight;
+            // The warning about the wing comes first: another label that would cover it is left out.
+            if (node.dataset.label === 'hit') hit = on ? { x, y, reach: wide / 2 } : null;
+            else if (hit && on) on = Math.abs(y - hit.y) > 60 || x > hit.x + hit.reach || x + wide < hit.x - hit.reach;
+            node.classList.toggle('is-shown', on);
+            if (on) node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         }
         renderer.render(scene, camera);
         raf = visible ? requestAnimationFrame(draw) : 0;

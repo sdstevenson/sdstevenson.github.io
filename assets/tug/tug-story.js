@@ -1,12 +1,12 @@
 /* The autonomous tug story: scrolling pulls the camera back from the tug to the whole hangar, then the visitor runs a move.
    Markup: [data-tug-story] with .tugstory_stage (holds the fallback image) and one .tugstory_step per step.
    data-view-step on a step names what the scene shows there, so each page picks its own steps and words. */
-import { createSim } from './tug-sim.js?v=20261226-33';
-import { createTugScene } from './tug-scene.js?v=20261226-33';
-import { createPace, feet } from './tug-parts.js?v=20261226-33';
-import { mountCalendar } from './story-calendar.js?v=20261226-33';
+import { createSim } from './tug-sim.js?v=20261226-35';
+import { createTugScene } from './tug-scene.js?v=20261226-35';
+import { createPace, feet } from './tug-parts.js?v=20261226-35';
+import { mountCalendar } from './story-calendar.js?v=20261226-35';
 
-const DATA = new URL('./moves.json?v=20261226-33', import.meta.url);
+const DATA = new URL('./moves.json?v=20261226-35', import.meta.url);
 const LABEL_ROOM = 160;     // a label closer than this to the right edge is written to the left of its line
 /** What a step can show, with its place in the scene's list of views. */
 const PLACES = { tug: 0, sense: 1, link: 2, cameras: 3, plan: 4, run: 5 };
@@ -14,7 +14,7 @@ const { plan: PLAN, cameras: REAL } = PLACES;   // at "cameras" the drawing give
 const REAL_AFTER = 1200;    // milliseconds after the story is ready before the real hangar is fetched, if the visitor has not scrolled yet
 const ramp = (value, from, to) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
 const LABELS = [
-    { anchor: 'module', text: 'Sensor module', from: -1, to: 1.3 },
+    { anchor: 'module', text: 'Added sensor module', from: -1, to: 1.3 },
     { anchor: 'tug', text: 'Tug', from: 1.6, to: 3.3 },
     { anchor: 'computer', text: 'Starlight computer', from: 1.6, to: 2.5 },
     { anchor: 'camera', text: 'Ceiling camera', from: 2.5, to: 3.3 }
@@ -23,22 +23,22 @@ const LABELS = [
 /** [tone, title, detail, main button] for the simulation's current state. */
 function describe(sim) {
     const { state } = sim, { type: { name } } = sim.move(), ladder = state.hazard?.kind === 'ladder';
-    if (state.phase === 'done') return ['go', 'Hangar stacked', `All ${sim.moves.length} aircraft are parked as planned.`, 'Run it again'];
-    if (state.phase === 'ready') return ['ready', `${name} is ready`, state.skipped ? 'Earlier aircraft are shown parked. Nothing moves until you approve.' : 'Nothing moves until you approve.', 'Approve this move'];
+    if (state.phase === 'done') return ['go', 'All aircraft are parked', 'Everything is where the plan put it.', 'Run it again'];
+    if (state.phase === 'ready') return ['ready', `Next: ${name} to spot ${state.k + 1}`, state.skipped ? 'The ones before it are already parked. The tug won’t move until you approve.' : 'The tug won’t move until you approve.', 'Approve this tow'];
     if (state.phase === 'driving') {
-        if (!sim.blocked()) return ['go', `Towing the ${name}`, 'A crew member nearby can stop it.', 'Stop'];
+        if (!sim.blocked()) return ['go', `Towing the ${name} to spot ${state.k + 1}`, 'A crew member nearby can stop it.', 'Stop'];
         return ladder
-            ? ['stop', 'Wing would hit the ladder', 'Starlight found the hit ahead, shown in red. The tug is slowing down.', 'Stop']
-            : ['stop', 'Person ahead, slowing down', 'The tug stops on its own. You did not have to press anything.', 'Stop'];
+            ? ['stop', 'Wing would hit the ladder', 'Red shows where it would hit. The tug is slowing down.', 'Stop']
+            : ['stop', 'Slowing down for a person', 'The tug stops by itself. You don’t have to press anything.', 'Stop'];
     }
-    if (state.v > 0) return ['stop', 'Stopping', 'The tug comes to a full stop and waits until you say go.', 'Resume'];
-    if (sim.blocked() && state.hazard.leaving) return ['stop', ladder ? 'Ladder is being moved' : 'Person is walking clear', 'The tug stays stopped. You can resume in a moment.', 'Resume'];
+    if (state.v > 0) return ['stop', 'Stopping', 'It will wait there until you press Resume.', 'Resume'];
+    if (sim.blocked() && state.hazard.leaving) return ['stop', ladder ? 'Ladder is being moved' : 'Person is walking away', 'You can resume once the path is clear.', 'Resume'];
     if (sim.blocked()) return ladder
-        ? ['stop', 'Stopped before the ladder', 'Red shows where the wing would have hit. Move the ladder to go on.', 'Resume']
-        : ['stop', 'Stopped for a person', 'The tug holds its position until they are out of the way.', 'Resume'];
+        ? ['stop', 'Stopped before the ladder', 'Red shows where the wing would have hit. Move the ladder to carry on.', 'Resume']
+        : ['stop', 'Stopped for a person', 'It won’t move again until they’re out of the way.', 'Resume'];
     return state.heldBy === 'you'
-        ? ['ready', 'Stopped by you', 'The tug stays put until you resume.', 'Resume']
-        : ['ready', 'Path is clear', 'The tug still waits for a person to say go.', 'Resume'];
+        ? ['ready', 'You stopped the tug', 'It will stay there until you press Resume.', 'Resume']
+        : ['ready', 'The path is clear', 'Press Resume when you’re ready.', 'Resume'];
 }
 
 const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
@@ -87,7 +87,7 @@ async function mount(root) {
     };
     const labels = [
         ...LABELS.map(label => addLabel(label)),
-        ...sim.moves.map((m, k) => addLabel({ anchor: `move${k}`, text: String(k + 1), from: 3.6, to: 9, when: () => sim.state.phase !== 'done' && !sim.state.hazard && (q < 4.5 ? k >= sim.state.k : k === sim.state.k) }, 'is-number')),
+        ...sim.moves.map((m, k) => addLabel({ anchor: `move${k}`, text: String(k + 1), from: 3.6, to: 9, when: () => sim.state.phase !== 'done' && !sim.state.hazard && (k === sim.state.k ? sim.state.s < 0.6 * sim.move().length : k > sim.state.k && q < 4.25 && sim.state.phase === 'ready') }, 'is-number')),
         addLabel({ anchor: 'gap', text: '', from: 4.5, to: 9, when: scene.isCloseBy, live: () => `${feet(sim.closest().gap)} gap` }, 'is-measure'),
         addLabel({ anchor: 'contact', text: 'Would hit here', from: 4.5, to: 9, when: () => !!sim.contact() && sim.state.hazard.kind === 'ladder' }, 'is-hit'),
         addLabel({ anchor: 'contact', text: 'Person', from: 4.5, to: 9, when: () => sim.state.hazard?.kind === 'person' })
@@ -105,14 +105,14 @@ async function mount(root) {
     const realStill = Object.assign(document.createElement('img'), { className: 'realhangar_still', alt: '' });
     let real = null, asked = false, arrived = 0;
     const showStill = lost => {
-        if (lost) realStill.src = new URL('./real/still.jpg?v=20261226-33', import.meta.url).href;
+        if (lost) realStill.src = new URL('./real/still.jpg?v=20261226-35', import.meta.url).href;
         for (const node of [realView, realPanel]) node.classList.toggle('is-still', lost);
     };
     /** Fades from the drawn hangar into the real one and back. Returns whether the drawing is fully covered. */
     function drawReal(q, now, dt) {
         if (!asked && realPanel && (q > 0.05 || now > liveAt + REAL_AFTER)) {
             asked = true;
-            import('./real-hangar.js?v=20261226-33').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
+            import('./real-hangar.js?v=20261226-35').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
                 .catch(error => {
                     console.warn('3D hangar unavailable:', error);
                     realView.replaceChildren(realStill);
@@ -160,7 +160,7 @@ async function mount(root) {
         if (Math.abs(goal - q) < 0.02) sim.advance(dt);
         renderControls();
         for (const { step, render } of calendars) if (!step.style.visibility) render();
-        setText(play, !sim.state.preview ? 'Play the whole plan' : sim.state.phase === 'done' ? 'Play again' : 'Stop');
+        setText(play, !sim.state.preview ? 'Play the whole plan' : sim.state.phase === 'done' ? 'Play again' : sim.state.phase === 'driving' ? 'Pause' : 'Play');
         const covered = drawReal(q, now, dt);
         if (!covered) {
             if (pace.isSlow(dt)) scene.lighten();
