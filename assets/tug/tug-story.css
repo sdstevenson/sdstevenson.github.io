@@ -54,7 +54,11 @@ body { overflow-x: clip; }
 .tugstory_buttons button:disabled { opacity: .4; cursor: not-allowed; }
 .tugstory_buttons button:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
 @media (max-width: 1099px) {
-  .tugstory_stage::after { background: linear-gradient(0deg, rgba(7,20,36,.95) 0, rgba(7,20,36,.85) 38%, rgba(7,20,36,0) 58%); }
+  /* The text brings its own background, so the picture never runs through it. */
+  .tugstory_stage::after { display: none; }
+  .tugstory_step > div { position: relative; }
+  .tugstory_step > div::before { content: ""; position: absolute; z-index: -1; inset: -3.5rem -100vw -2rem; pointer-events: none; background: linear-gradient(transparent, rgba(7,20,36,.94) 3.2rem); }
+  .tugstory_step:not(:last-child) > div::before { bottom: -6rem; }
   .tugstory_stage > img { width: 100%; top: 25%; }
   .tugstory_step { align-items: flex-end; padding-bottom: 2rem; }
   .tugstory p { font-size: 1rem; }
@@ -150,12 +154,12 @@ button.storycal_row:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 
   [data-calendar="pick"] .storycal_row { justify-content: center; min-height: 2.75rem; border: 0; border-bottom: 3px solid rgba(159,189,208,.25); background-origin: border-box; background-clip: border-box; }
   [data-calendar="pick"] .storycal_row i { margin: 0; }
   [data-calendar="pick"] .storycal_row.is-active i { box-shadow: 0 0 0 3px #071424, 0 0 0 5px #fff; }
-  [data-calendar="pick"] :is(b, .storycal_track), [data-calendar="pick"] :is(.storycal_days, .storycal_now), .tugstory_sim span { display: none; }
+  [data-calendar="pick"] :is(b, .storycal_track), [data-calendar="pick"] :is(.storycal_days, .storycal_now) { display: none; }
   .storycal_row { min-height: 2.4rem; font-size: .85rem; white-space: nowrap; }
   .storycal_row i { margin-right: .45rem; }
   .realhangar_zoom { top: 1rem; bottom: auto; }
   .realhangar_view .tugstory_label { font-size: .75rem; }
-  .realhangar_view .tugstory_label:is([data-label="camera"], [data-label="computer"]) { display: none; }
+  .realhangar_view .tugstory_label:is([data-label="camera"], [data-label="computer"], [data-label="gap"]) { display: none; }
   .realhangar_buttons { margin-top: .7rem; flex-wrap: nowrap; gap: .35rem; }
   .realhangar_panel button { flex: auto; padding: .4rem; font-size: .82rem; }
   .realhangar_panel summary { padding: .3rem 0; }

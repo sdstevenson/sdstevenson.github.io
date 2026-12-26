@@ -6,9 +6,9 @@ import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from '../hangar3d/lib/three/examples/jsm/controls/OrbitControls.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, MODULE, bodyMaterial, createGapLine, createTug, createZone, drawn, feet, lineMaterial, v3 } from './tug-parts.js?v=20261226-26';
-import { ahead } from './tug-sim.js?v=20261226-26';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261226-26';
+import { INK, MODULE, bodyMaterial, createGapLine, createTug, createZone, drawn, feet, lineMaterial, v3 } from './tug-parts.js?v=20261226-30';
+import { ahead } from './tug-sim.js?v=20261226-30';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261226-30';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -29,7 +29,7 @@ const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true
     <div class="realhangar_zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button></div>`;
 
 export async function createRealHangar(host, panel) {
-    const response = await fetch(file('real/hangar.json?v=20261226-26'));
+    const response = await fetch(file('real/hangar.json?v=20261226-30'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -202,7 +202,7 @@ export async function createRealHangar(host, panel) {
     const canvas = renderer.domElement;
     canvas.addEventListener('wheel', event => { if (!event.ctrlKey) event.stopImmediatePropagation(); }, { capture: true });
     const controls = new OrbitControls(camera, canvas);
-    Object.assign(controls, { enableDamping: true, enablePan: false, minDistance: 4, maxDistance: 120, maxPolarAngle: 1.5, });
+    Object.assign(controls, { enableDamping: true, enablePan: false, minDistance: 4, maxDistance: 120, maxPolarAngle: 1.5 });
     canvas.style.touchAction = 'pan-y';
     const presets = {
         hangar: () => ({ target: v3(mid + 0.5, 1.6, center + 1.5), from: v3(-0.75, 0.86, 1), radius: 43 }),
@@ -256,11 +256,13 @@ export async function createRealHangar(host, panel) {
             if (flight.t === 1) flight = null;
         }
         controls.update(dt);
-        const allowed = { tug: () => true, hit: () => true, gap: () => follow && gaps.length > 0, camera: () => !follow, computer: () => !follow };
+        const allowed = { tug: () => true, hit: () => !follow, gap: () => follow && gaps.length > 0, camera: () => !follow, computer: () => !follow };
         closest = gaps.reduce((best, [gap], i) => gap < gaps[best][0] ? i : best, 0);
         if (gaps.length) gapLabel.firstElementChild.textContent = `${feet(gaps[closest][0])} gap`;
+        // On a wide screen no label runs under the text on the left.
+        const left = host.clientWidth < WIDE ? -0.98 : -0.2;
         for (const { node, at } of labels) {
-            const p = at().project(camera), on = p.z < 1 && Math.abs(p.x) < 0.98 && Math.abs(p.y) < 0.95 && allowed[node.dataset.label]();
+            const p = at().project(camera), on = p.z < 1 && p.x > left && p.x < 0.98 && Math.abs(p.y) < 0.95 && allowed[node.dataset.label]();
             node.classList.toggle('is-shown', on);
             const x = (p.x + 1) / 2 * host.clientWidth;
             node.classList.toggle('is-left', x + node.firstElementChild.offsetWidth + 16 > host.clientWidth);
@@ -276,7 +278,7 @@ export async function createRealHangar(host, panel) {
         camera.aspect = w / h;
         // The text sits on the left, or below on a phone, so the picture is moved the other way.
         const narrow = w < WIDE;
-        camera.setViewOffset(w, h, narrow ? 0 : -w * 0.17, narrow ? h * 0.26 : 0, w, h);
+        camera.setViewOffset(w, h, narrow ? 0 : -w * 0.17, narrow ? h * 0.3 : 0, w, h);
         camera.updateProjectionMatrix();
     }
     resize();

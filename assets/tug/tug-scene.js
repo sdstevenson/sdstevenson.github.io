@@ -4,8 +4,8 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, LASER_HEIGHT, MODULE, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-26';
-import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-26';
+import { INK, LASER_HEIGHT, MODULE, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-30';
+import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-30';
 
 const EAVES = 7.5, RIDGE = 10, FRAMES = 6, DOOR_HEIGHT = 6;
 const SENSOR_HEIGHT = 7.6, SENSOR_COLUMNS = 2, SENSOR_ROWS = 3, SENSOR_OVERLAP = 1.12;
@@ -286,7 +286,7 @@ export function createTugScene(container, data, sim) {
     function placeCamera(q) {
         // The text sits on the left (below on a phone, where the opening text is tallest), so the scene is moved the other way.
         const w = container.clientWidth, h = container.clientHeight;
-        camera.setViewOffset(w, h, narrow ? 0 : -w * 0.17, narrow ? h * (0.32 - 0.14 * ease(q, 0, 1) + 0.05 * ease(q, 3, 4) - 0.02 * ease(q, 4, 5)) : 0, w, h);
+        camera.setViewOffset(w, h, narrow ? 0 : -w * 0.17, narrow ? h * (0.32 - 0.14 * ease(q, 0, 1) + 0.05 * ease(q, 3, 4) + 0.05 * ease(q, 4, 5)) : 0, w, h);
         const i = Math.min(VIEWS.length - 2, Math.floor(q)), f = q - i, a = viewAt(i), b = viewAt(i + 1);
         const target = a.target.clone().lerp(b.target, f);
         // Swing around the target and grow the distance by ratio, so the pull-back feels steady from 4 to 50 meters.
