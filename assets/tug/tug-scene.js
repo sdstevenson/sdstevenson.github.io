@@ -4,8 +4,8 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, LASER_HEIGHT, MODULE, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-30';
-import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-30';
+import { INK, LASER_HEIGHT, MODULE, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-31';
+import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-31';
 
 const EAVES = 7.5, RIDGE = 10, FRAMES = 6, DOOR_HEIGHT = 6;
 const SENSOR_HEIGHT = 7.6, SENSOR_COLUMNS = 2, SENSOR_ROWS = 3, SENSOR_OVERLAP = 1.12;
@@ -154,7 +154,7 @@ export function createTugScene(container, data, sim) {
         const x = at.x + side * LEG_APART;
         return [[{ x: x - LEG, y: at.y }, { x: x + LEG, y: at.y }], [{ x, y: at.y - LEG }, { x, y: at.y + LEG }]];
     });
-    const crew = createPerson(INK.link), hazards = { person: createPerson(INK.person).root, ladder: createLadder(INK.person) };
+    const crew = createPerson(INK.line), hazards = { person: createPerson(INK.person).root, ladder: createLadder(INK.person) };
     scene.add(crew.root);
     for (const [kind, root] of Object.entries(hazards)) {
         // The room that is kept around it.

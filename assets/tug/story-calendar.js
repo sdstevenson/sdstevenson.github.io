@@ -1,5 +1,5 @@
 /* The calendar in the tug story: when each aircraft is towed in, when it leaves, and how far the moves have come. The times are an example. */
-import { feet } from './tug-parts.js?v=20261226-30';
+import { feet } from './tug-parts.js?v=20261226-31';
 
 const TOW_MINUTES = 20, FIRST_TOW = 16 * 60;                  // minutes after midnight, today
 const TODAY = [15.75 * 60, 17.75 * 60], TOMORROW = [6 * 60, 18 * 60];   // the hours each half of the calendar covers
