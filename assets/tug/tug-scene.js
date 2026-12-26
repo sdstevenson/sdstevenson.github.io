@@ -4,8 +4,8 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, LASER_HEIGHT, MODULE, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-31';
-import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-31';
+import { INK, LASER_HEIGHT, MODULE, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-32';
+import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-32';
 
 const EAVES = 7.5, RIDGE = 10, FRAMES = 6, DOOR_HEIGHT = 6;
 const SENSOR_HEIGHT = 7.6, SENSOR_COLUMNS = 2, SENSOR_ROWS = 3, SENSOR_OVERLAP = 1.12;
@@ -123,7 +123,7 @@ export function createTugScene(container, data, sim) {
     // The laser's rays, cut short by the aircraft, walls and people they reach.
     const rayLines = segments(Array.from({ length: LASER_RAYS * 2 }, () => v3(0, 0, 0)), INK.link, 0);
     const hits = new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({ length: LASER_RAYS }, () => v3(0, 0, 0))),
-        new THREE.PointsMaterial({ color: INK.link, size: 3.5 * renderer.getPixelRatio(), sizeAttenuation: false, transparent: true, depthWrite: false, fog: false }));
+        new THREE.PointsMaterial({ color: INK.link, size: 3.5, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false }));
     rayLines.frustumCulled = hits.frustumCulled = false;
     scene.add(hits);
     const corners = [[doorA, z1], [x0, z1], [x0, z0], [x1, z0], [x1, z1], [doorB, z1]].map(([x, y]) => ({ x, y }));

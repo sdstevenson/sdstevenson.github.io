@@ -88,7 +88,7 @@ export const feet = meters => `${(meters * FT).toFixed(meters * FT < 10 ? 1 : 0)
 /** A measured gap: a line between two points with a dot on each end. */
 export function createGapLine(scene) {
     const geometry = new THREE.BufferGeometry().setFromPoints([v3(0, 0, 0), v3(0, 0, 0)]);
-    const line = new THREE.Line(geometry, lineMaterial(INK.link)), dots = new THREE.Points(geometry, new THREE.PointsMaterial({ size: 7 * Math.min(window.devicePixelRatio || 1, 2), sizeAttenuation: false, transparent: true, depthTest: false, fog: false }));
+    const line = new THREE.Line(geometry, lineMaterial(INK.link)), dots = new THREE.Points(geometry, new THREE.PointsMaterial({ size: 7, sizeAttenuation: false, transparent: true, depthTest: false, fog: false }));
     line.material.depthTest = false;
     line.renderOrder = dots.renderOrder = 5;
     line.frustumCulled = dots.frustumCulled = false;

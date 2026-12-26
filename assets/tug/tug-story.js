@@ -1,12 +1,12 @@
 /* The autonomous tug story: scrolling pulls the camera back from the tug to the whole hangar, then the visitor runs a move.
    Markup: [data-tug-story] with .tugstory_stage (holds the fallback image) and one .tugstory_step per step.
    data-view-step on a step names what the scene shows there, so each page picks its own steps and words. */
-import { createSim } from './tug-sim.js?v=20261226-31';
-import { createTugScene } from './tug-scene.js?v=20261226-31';
-import { feet } from './tug-parts.js?v=20261226-31';
-import { mountCalendar } from './story-calendar.js?v=20261226-31';
+import { createSim } from './tug-sim.js?v=20261226-32';
+import { createTugScene } from './tug-scene.js?v=20261226-32';
+import { feet } from './tug-parts.js?v=20261226-32';
+import { mountCalendar } from './story-calendar.js?v=20261226-32';
 
-const DATA = new URL('./moves.json?v=20261226-31', import.meta.url);
+const DATA = new URL('./moves.json?v=20261226-32', import.meta.url);
 const LABEL_ROOM = 160;     // a label closer than this to the right edge is written to the left of its line
 /** What a step can show, with its place in the scene's list of views. */
 const PLACES = { tug: 0, sense: 1, link: 2, cameras: 3, plan: 4, run: 5 };
@@ -103,7 +103,7 @@ async function mount(root) {
     function drawReal(q) {
         if (!asked && q > 0.3 && realPanel) {
             asked = true;
-            import('./real-hangar.js?v=20261226-31').then(module => module.createRealHangar(realView, realPanel))
+            import('./real-hangar.js?v=20261226-32').then(module => module.createRealHangar(realView, realPanel))
                 .then(made => { real = made; realPanel.classList.add('is-live'); }).catch(error => console.warn('3D hangar unavailable:', error));
         }
         if (!real) return false;
