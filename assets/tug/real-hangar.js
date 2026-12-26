@@ -7,9 +7,9 @@ import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from '../hangar3d/lib/three/examples/jsm/controls/OrbitControls.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, MODULE, bodyMaterial, createGapLine, createPace, createTug, createZone, drawn, feet, lighten, lineMaterial, v3 } from './tug-parts.js?v=20261226-35';
-import { ahead } from './tug-sim.js?v=20261226-35';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261226-35';
+import { INK, MODULE, bodyMaterial, createGapLine, createPace, createTug, createZone, drawn, feet, lighten, lineMaterial, v3 } from './tug-parts.js?v=20261226-36';
+import { ahead } from './tug-sim.js?v=20261226-36';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261226-36';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -29,7 +29,7 @@ const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true
     <div class="realhangar_zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button></div>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261226-35'));
+    const response = await fetch(file('real/hangar.json?v=20261226-36'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;

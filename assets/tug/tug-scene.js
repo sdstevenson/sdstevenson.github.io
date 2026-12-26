@@ -4,8 +4,8 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-35';
-import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-35';
+import { INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-36';
+import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-36';
 
 const EAVES = 7.5, RIDGE = 10, FRAMES = 6, DOOR_HEIGHT = 6;
 const SENSOR_HEIGHT = 7.6, SENSOR_COLUMNS = 2, SENSOR_ROWS = 3, SENSOR_OVERLAP = 1.12;
@@ -19,7 +19,7 @@ const VIEWS = [
     { near: true, eye: [-4.4, 4.4, 7], at: [0, 0.4, -1.2] },
     { eye: [114, 9, 82], at: [139, 2, 44], phone: { eye: [118, 12, 92], at: [142, 2, 58] } },
     { eye: [106, 34, 78], at: [140, 0.5, 25] },
-    { eye: [135, 86, 64], at: [140, 0, 28] },
+    { eye: [138, 96, 42], at: [140, 0, 27] },
     { eye: [107.5, 53, 92], at: [138.5, 0, 32] }
 ];
 
