@@ -3,9 +3,10 @@
 body { overflow-x: clip; }
 .tugstory { position: relative; background: #071424; color: #fff; --stage-h: calc(100svh - var(--site-nav-h, 88px)); }
 .tugstory_stage { position: sticky; top: var(--site-nav-h, 88px); height: var(--stage-h); overflow: hidden; }
-.tugstory_stage > img { position: absolute; right: 0; top: 50%; width: 62%; transform: translateY(-50%); transition: opacity .6s; }
-.is-live .tugstory_stage > img { opacity: 0; }
-.tugstory_view { position: absolute; z-index: 0; inset: 0; opacity: 0; transition: opacity 1s; }
+/* The opening picture is the 3D view's own first frame, placed as the 3D view places it, so nothing jumps when that takes over. */
+.tugstory_poster img { position: absolute; top: 0; left: 67%; width: auto; max-width: none; height: 100%; transform: translateX(-67%); transition: opacity .3s .5s; }
+.is-live .tugstory_poster img { opacity: 0; }
+.tugstory_view { position: absolute; z-index: 0; inset: 0; opacity: 0; transition: opacity .5s; }
 .is-live .tugstory_view { opacity: 1; }
 .tugstory_view canvas { display: block; width: 100%; height: 100%; }
 .tugstory_stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(7,20,36,.94) 0, rgba(7,20,36,.82) 30%, rgba(7,20,36,0) 52%); }
@@ -59,10 +60,12 @@ body { overflow-x: clip; }
   .tugstory_step > div { position: relative; }
   .tugstory_step > div::before { content: ""; position: absolute; z-index: -1; inset: -3.5rem -100vw -2rem; pointer-events: none; background: linear-gradient(transparent, rgba(7,20,36,.94) 3.2rem); }
   .tugstory_step:not(:last-child) > div::before { bottom: -6rem; }
-  .tugstory_stage > img { width: 100%; top: 25%; }
+  .tugstory_poster img { left: 50%; transform: translateX(-50%); }
+  .realhangar_still { width: 100%; top: 25%; }
   .tugstory_step { align-items: flex-end; padding-bottom: 2rem; }
   .tugstory p { font-size: 1rem; }
-  .tugstory h2 { margin-bottom: .5rem; }
+  .tugstory h2 { margin-bottom: .5rem; font-size: 1.65rem; }
+  .tugstory :is(h2, p), .tugstory_status span { text-wrap: balance; }
   .tugstory_controls h2 { display: none; }
   .tugstory_status { min-height: 5rem; }
   .tugstory_status span { font-size: .95rem; }
@@ -126,6 +129,11 @@ button.storycal_row:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 
 .realhangar_view { position: absolute; inset: 0; opacity: 0; background: #071424; pointer-events: none; }
 .realhangar_view.is-shown { pointer-events: auto; }
 .realhangar_view canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+/* Shown only when the 3D view cannot be. */
+.realhangar_still { position: absolute; right: 0; top: 50%; width: 62%; transform: translateY(-50%); }
+.realhangar_view:not(.is-still) .realhangar_still, .realhangar_view.is-still > :not(.realhangar_still), .realhangar_panel.is-still :is(.realhangar_buttons, .realhangar_turn) { display: none; }
+/* In the page, because some phones stop a video that is not. */
+.realhangar_video { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
 .realhangar_view canvas:active { cursor: grabbing; }
 .realhangar_view .tugstory_label { pointer-events: none; }
 .realhangar_view:not(.is-shown) .tugstory_label { opacity: 0; }
@@ -151,6 +159,7 @@ button.storycal_row:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 
   .storycal_now { top: 2.7rem; }
   /* While running a move the calendar shrinks to one button per aircraft, so the hangar stays in view. */
   [data-calendar="pick"] ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  [data-calendar="pick"] .storycal_head { margin-bottom: .6rem; }
   [data-calendar="pick"] .storycal_row { justify-content: center; min-height: 2.75rem; border: 0; border-bottom: 3px solid rgba(159,189,208,.25); background-origin: border-box; background-clip: border-box; }
   [data-calendar="pick"] .storycal_row i { margin: 0; }
   [data-calendar="pick"] .storycal_row.is-active i { box-shadow: 0 0 0 3px #071424, 0 0 0 5px #fff; }

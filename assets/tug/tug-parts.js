@@ -126,3 +126,21 @@ export function createPerson(color) {
     root.add(head);
     return { root, body };
 }
+
+const SLOW_FRAME = 0.028, FRAMES_JUDGED = 40;    // seconds, frames
+/** Notices when drawing cannot keep up. isSlow(dt) is called for every frame and is true once each time it falls behind. */
+export function createPace() {
+    let total = 0, count = 0;
+    return {
+        isSlow(dt) {
+            if (dt <= 0) return false;
+            total += dt;
+            if (++count < FRAMES_JUDGED) return false;
+            const slow = total / count > SLOW_FRAME;
+            total = count = 0;
+            return slow;
+        }
+    };
+}
+/** Draws with fewer pixels, down to one for each CSS pixel. */
+export function lighten(renderer) { renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() * 0.75)); }

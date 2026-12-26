@@ -1,16 +1,17 @@
 /* The autonomous tug story: scrolling pulls the camera back from the tug to the whole hangar, then the visitor runs a move.
    Markup: [data-tug-story] with .tugstory_stage (holds the fallback image) and one .tugstory_step per step.
    data-view-step on a step names what the scene shows there, so each page picks its own steps and words. */
-import { createSim } from './tug-sim.js?v=20261226-32';
-import { createTugScene } from './tug-scene.js?v=20261226-32';
-import { feet } from './tug-parts.js?v=20261226-32';
-import { mountCalendar } from './story-calendar.js?v=20261226-32';
+import { createSim } from './tug-sim.js?v=20261226-33';
+import { createTugScene } from './tug-scene.js?v=20261226-33';
+import { createPace, feet } from './tug-parts.js?v=20261226-33';
+import { mountCalendar } from './story-calendar.js?v=20261226-33';
 
-const DATA = new URL('./moves.json?v=20261226-32', import.meta.url);
+const DATA = new URL('./moves.json?v=20261226-33', import.meta.url);
 const LABEL_ROOM = 160;     // a label closer than this to the right edge is written to the left of its line
 /** What a step can show, with its place in the scene's list of views. */
 const PLACES = { tug: 0, sense: 1, link: 2, cameras: 3, plan: 4, run: 5 };
 const { plan: PLAN, cameras: REAL } = PLACES;   // at "cameras" the drawing gives way to the real hangar
+const REAL_AFTER = 1200;    // milliseconds after the story is ready before the real hangar is fetched, if the visitor has not scrolled yet
 const ramp = (value, from, to) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
 const LABELS = [
     { anchor: 'module', text: 'Sensor module', from: -1, to: 1.3 },
@@ -22,10 +23,10 @@ const LABELS = [
 /** [tone, title, detail, main button] for the simulation's current state. */
 function describe(sim) {
     const { state } = sim, { type: { name } } = sim.move(), ladder = state.hazard?.kind === 'ladder';
-    if (state.phase === 'done') return ['go', 'Hangar stacked', `All ${sim.moves.length} aircraft are parked where the plan put them.`, 'Run it again'];
-    if (state.phase === 'ready') return ['ready', `${name} is ready`, state.skipped ? 'The aircraft before it are shown parked. Nothing moves until you approve.' : 'The path is clear of every parked aircraft. Nothing moves until you approve.', 'Approve this move'];
+    if (state.phase === 'done') return ['go', 'Hangar stacked', `All ${sim.moves.length} aircraft are parked as planned.`, 'Run it again'];
+    if (state.phase === 'ready') return ['ready', `${name} is ready`, state.skipped ? 'Earlier aircraft are shown parked. Nothing moves until you approve.' : 'Nothing moves until you approve.', 'Approve this move'];
     if (state.phase === 'driving') {
-        if (!sim.blocked()) return ['go', `Towing the ${name}`, 'The tug steers itself. A crew member nearby can stop it.', 'Stop'];
+        if (!sim.blocked()) return ['go', `Towing the ${name}`, 'A crew member nearby can stop it.', 'Stop'];
         return ladder
             ? ['stop', 'Wing would hit the ladder', 'Starlight found the hit ahead, shown in red. The tug is slowing down.', 'Stop']
             : ['stop', 'Person ahead, slowing down', 'The tug stops on its own. You did not have to press anything.', 'Stop'];
@@ -36,7 +37,7 @@ function describe(sim) {
         ? ['stop', 'Stopped before the ladder', 'Red shows where the wing would have hit. Move the ladder to go on.', 'Resume']
         : ['stop', 'Stopped for a person', 'The tug holds its position until they are out of the way.', 'Resume'];
     return state.heldBy === 'you'
-        ? ['ready', 'Stopped by you', 'The tug stays put until you resume the move.', 'Resume']
+        ? ['ready', 'Stopped by you', 'The tug stays put until you resume.', 'Resume']
         : ['ready', 'Path is clear', 'The tug still waits for a person to say go.', 'Resume'];
 }
 
@@ -46,6 +47,8 @@ function mountControls(root, sim) {
     const f = name => root.querySelector(`[data-f="${name}"]`), set = (name, text) => setText(f(name), text);
     f('main').addEventListener('click', () => sim.main());
     const kinds = { person: ['Step in its way', 'Step aside'], ladder: ['Leave a ladder out', 'Move the ladder'] };
+    // A page without these buttons has nothing step in the tug's way.
+    for (const kind of Object.keys(kinds)) if (!f(kind)) delete kinds[kind];
     for (const kind of Object.keys(kinds)) f(kind).addEventListener('click', () => sim.toggle(kind));
     return () => {
         const { state } = sim, [tone, title, detail, main] = describe(sim), here = state.hazard && !state.hazard.leaving ? state.hazard.kind : '';
@@ -90,24 +93,38 @@ async function mount(root) {
         addLabel({ anchor: 'contact', text: 'Person', from: 4.5, to: 9, when: () => sim.state.hazard?.kind === 'person' })
     ];
     await scene.ready;
-    const renderControls = mountControls(root.querySelector('.tugstory_controls'), sim), renderCalendars = [...root.querySelectorAll('[data-calendar]')].map(node => mountCalendar(node, sim));
+    const renderControls = mountControls(root.querySelector('.tugstory_controls'), sim), calendars = [...root.querySelectorAll('[data-calendar]')].map(node => ({ step: node.closest('.tugstory_step').firstElementChild, render: mountCalendar(node, sim) }));
+    calendars.forEach(({ render }) => render());
     const play = root.querySelector('[data-f="play"]');
     play.addEventListener('click', () => sim.preview());
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // The recording is 2.5 MB, so it is only fetched once the visitor starts scrolling. Until it is there the drawn hangar stays.
+    // Until the real hangar is ready the drawn one stays. A phone that cannot show it in 3D gets a picture of it.
     const realView = Object.assign(document.createElement('div'), { className: 'realhangar_view' }), realPanel = root.querySelector('[data-real-panel]');
     view.after(realView);
-    let real = null, asked = false;
+    const realStill = Object.assign(document.createElement('img'), { className: 'realhangar_still', alt: '' });
+    let real = null, asked = false, arrived = 0;
+    const showStill = lost => {
+        if (lost) realStill.src = new URL('./real/still.jpg?v=20261226-33', import.meta.url).href;
+        for (const node of [realView, realPanel]) node.classList.toggle('is-still', lost);
+    };
     /** Fades from the drawn hangar into the real one and back. Returns whether the drawing is fully covered. */
-    function drawReal(q) {
-        if (!asked && q > 0.3 && realPanel) {
+    function drawReal(q, now, dt) {
+        if (!asked && realPanel && (q > 0.05 || now > liveAt + REAL_AFTER)) {
             asked = true;
-            import('./real-hangar.js?v=20261226-32').then(module => module.createRealHangar(realView, realPanel))
-                .then(made => { real = made; realPanel.classList.add('is-live'); }).catch(error => console.warn('3D hangar unavailable:', error));
+            import('./real-hangar.js?v=20261226-33').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
+                .catch(error => {
+                    console.warn('3D hangar unavailable:', error);
+                    realView.replaceChildren(realStill);
+                    showStill(true);
+                    real = { load() {}, show(amount) { realView.style.opacity = amount.toFixed(3); } };
+                }).then(() => realPanel.classList.add('is-live'));
         }
         if (!real) return false;
-        const amount = ramp(q, REAL - 0.5, REAL - 0.2) * (1 - ramp(q, REAL + 0.2, REAL + 0.5));
+        // The recording is 2.5 MB, so it is only fetched once the visitor starts scrolling.
+        if (q > 0.3) real.load();
+        arrived = Math.min(1, arrived + dt / 0.6);
+        const amount = arrived * ramp(q, REAL - 0.5, REAL - 0.2) * (1 - ramp(q, REAL + 0.2, REAL + 0.5));
         real.show(amount, ramp(q, REAL - 0.5, REAL));
         return amount === 1;
     }
@@ -129,22 +146,26 @@ async function mount(root) {
         return places[i] + (places[i + 1] - places[i]) * f * f * (3 - 2 * f);
     }
 
-    let q = storyPosition(), last = 0, visible = true, raf = 0, played = false;
+    let q = storyPosition(), last = 0, visible = true, raf = 0, played = false, liveAt = Infinity;
+    const pace = createPace();
     function frame(now) {
         const dt = Math.min(0.1, (now - last) / 1000);
         last = now;
         const goal = storyPosition();
-        q = still ? goal : q + (goal - q) * Math.min(1, dt * 7);
+        q = still ? goal : q + (goal - q) * (1 - Math.exp(-dt * 7));
         if (q > PLAN + 0.6 || q < PLAN - 0.8) sim.endPreview();
         // The plan plays once by itself, for visitors who only scroll.
         else if (!played && !still && Math.abs(q - PLAN) < 0.05) { played = true; sim.preview(); }
         // Nothing drives while the view is still travelling.
         if (Math.abs(goal - q) < 0.02) sim.advance(dt);
         renderControls();
-        renderCalendars.forEach(render => render());
+        for (const { step, render } of calendars) if (!step.style.visibility) render();
         setText(play, !sim.state.preview ? 'Play the whole plan' : sim.state.phase === 'done' ? 'Play again' : 'Stop');
-        const covered = drawReal(q);
-        if (!covered) scene.draw(q);
+        const covered = drawReal(q, now, dt);
+        if (!covered) {
+            if (pace.isSlow(dt)) scene.lighten();
+            scene.draw(q);
+        }
         for (const { node, anchor, from, to, when, live } of labels) {
             const at = scene.anchor(anchor), shown = !covered && q > from && q < to && at.visible && when();
             node.classList.toggle('is-shown', shown);
@@ -159,9 +180,15 @@ async function mount(root) {
         if (!visible) real?.show(0, 1);
         if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     }).observe(root);
-    new ResizeObserver(scene.resize).observe(view);
+    // Drawn at once, because a resized canvas is empty until then.
+    new ResizeObserver(() => { scene.resize(); scene.draw(q); }).observe(view);
     scene.resize();
     root.classList.add('is-live');
+    liveAt = performance.now();
+    // A phone may take the graphics memory away while the page is in the background.
+    const canvas = view.querySelector('canvas');
+    canvas.addEventListener('webglcontextlost', () => root.classList.remove('is-live'));
+    canvas.addEventListener('webglcontextrestored', () => root.classList.add('is-live'));
 }
 
 const root = document.querySelector('[data-tug-story]');

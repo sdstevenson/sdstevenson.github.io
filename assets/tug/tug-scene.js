@@ -1,11 +1,11 @@
 /* The line-drawn hangar: aircraft, tug, data link and sensor views, drawn from the simulation's state.
-   createTugScene(container, data, sim) -> { ready, draw(q, dt), resize(), anchor(name) }
+   createTugScene(container, data, sim) -> { ready, draw(q), resize(), lighten(), anchor(name) }
    q is the story position: 0 the tug, 1 its own sensors, 2 the data link, 3 the ceiling cameras, 4 the whole plan, 5 one move. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, LASER_HEIGHT, MODULE, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-32';
-import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-32';
+import { INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, glow, lineMaterial, v3 } from './tug-parts.js?v=20261226-33';
+import { HAZARDS, onPlan } from './tug-sim.js?v=20261226-33';
 
 const EAVES = 7.5, RIDGE = 10, FRAMES = 6, DOOR_HEIGHT = 6;
 const SENSOR_HEIGHT = 7.6, SENSOR_COLUMNS = 2, SENSOR_ROWS = 3, SENSOR_OVERLAP = 1.12;
@@ -24,6 +24,7 @@ const VIEWS = [
 ];
 
 const PLAN_VIEW = 4;
+const NARROW = 1100;                  // pixels; below this the text sits under the picture
 
 const ease = (value, from, to) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
 
@@ -34,6 +35,7 @@ export function createTugScene(container, data, sim) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(INK.ground);
     container.append(renderer.domElement);
+    renderer.domElement.addEventListener('webglcontextrestored', () => renderer.setClearColor(INK.ground));
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
     scene.fog = new THREE.Fog(INK.ground, 1, 100);
 
@@ -168,7 +170,7 @@ export function createTugScene(container, data, sim) {
     const gapLine = createGapLine(scene);
 
     // ---- the planned path and the floor the wings will still sweep, painted as one stroke ----
-    const width = site.x1 - site.x0, depth = site.y1 - site.y0, scale = 2048 / Math.max(width, depth);
+    const width = site.x1 - site.x0, depth = site.y1 - site.y0, scale = (container.clientWidth < NARROW ? 1024 : 2048) / Math.max(width, depth);
     const canvas = document.createElement('canvas');
     canvas.width = width * scale;
     canvas.height = depth * scale;
@@ -182,7 +184,7 @@ export function createTugScene(container, data, sim) {
     let painted = '';
     /** Paints the paths of all moves from k on; the floor that move k's wings will sweep is filled in when swept is set. */
     function paintPaths(k, from, swept) {
-        const { moves } = sim, start = Math.min(from - from % 3, moves[k].center.length - 2), key = `${k}:${start}:${swept}`;
+        const { moves } = sim, coarse = sim.state.preview ? 16 : 3, start = Math.min(from - from % coarse, moves[k].center.length - 2), key = `${k}:${start}:${swept}`;
         if (key === painted) return;
         painted = key;
         pen.clearRect(0, 0, canvas.width, canvas.height);
@@ -302,7 +304,7 @@ export function createTugScene(container, data, sim) {
     function resize() {
         const w = container.clientWidth, h = container.clientHeight;
         if (!w || !h) return;
-        narrow = w < 1100;
+        narrow = w < NARROW;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         placeCamera(position);
@@ -317,7 +319,8 @@ export function createTugScene(container, data, sim) {
     };
 
     return {
-        ready, resize, isCloseBy: () => closeBy,
+        ready: ready.then(() => renderer.compileAsync(scene, camera)), resize, isCloseBy: () => closeBy,
+        lighten: () => lighten(renderer),
         /** Where an anchor is on screen, in CSS pixels of the container. */
         anchor(name) {
             const p = anchors[name]().project(camera);

@@ -14,8 +14,8 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com"/>
   <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261226-32"/>
-  <link rel="stylesheet" href="assets/index.css?v=20261226-2"/>
+  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261226-33"/>
+  <link rel="stylesheet" href="assets/index.css?v=20261226-3"/>
   <link rel="stylesheet" href="assets/sources.css?v=20261218-1"/>
 
   <!-- Search and sharing metadata -->
@@ -185,7 +185,7 @@
     <!-- The interactive hangar story. Its files are in assets/tug/ and are shared with the tug page. -->
     <a class="home_skip" href="#cost">Skip the story</a>
     <section class="tugstory" id="overview" data-tug-story>
-      <div class="tugstory_stage"><img src="assets/tug/poster.jpg" alt="Drawing of a small tug holding the nose wheel of a business jet"/></div>
+      <div class="tugstory_stage"><picture class="tugstory_poster"><source media="(max-width: 1099px)" srcset="assets/tug/poster-phone.jpg"/><img src="assets/tug/poster.jpg" alt="Drawing of a small tug holding the nose wheel of a business jet" /></picture></div>
       <div class="tugstory_steps">
         <div class="tugstory_step" data-view-step="tug"><div>
           <h1>Prevent hangar collisions before they happen.</h1>
@@ -201,22 +201,21 @@
         <div class="tugstory_step" data-view-step="sense"><div>
           <p class="tugstory_tag">Coming June 2027</p>
           <h2>The tug senses what&rsquo;s around it</h2>
-          <p>A small sensor module goes on the tug you already own. It finds legs and wheels as the tug moves.</p>
+          <p>One small add-on for the tug you already own.</p>
         </div></div>
         <div class="tugstory_step" data-view-step="cameras" id="how-it-works"><div>
           <p class="tugstory_tag is-now home_real">Works today</p>
           <h2 class="home_real">This part is already real</h2>
-          <p>Ceiling cameras see every wing and tail. If one gets too close, speakers, lights and the screen warn your crew.</p>
+          <p>Real pictures from Mike Goulian Aviation. If a wing gets too close, speakers, lights and the screen warn your crew.</p>
           <div class="realhangar_panel" data-real-panel>
-            <p>These are real pictures from Mike Goulian Aviation, laid over a 3D model. Drag to turn it.</p>
             <div class="realhangar_buttons" role="group" aria-label="View"><button type="button" data-view="hangar" aria-pressed="true">Hangar</button><button type="button" data-view="above" aria-pressed="false">Above</button><button type="button" data-view="tug" aria-pressed="false">Tug</button><button type="button" data-play>Pause</button></div>
-            <details><summary>What is real here?</summary><p>The recording shows a crew moving the red aircraft with an ordinary tug. The aircraft are 3D models placed where the system tracked the real ones. The gaps are calculated from those models. Red shows where the wing would touch if the aircraft kept rolling straight on. Nothing touched during this move. The autonomous tug is drawn in and is not a real make.</p></details>
+            <details><summary>What is real here?</summary><p>The pictures come from the hangar&rsquo;s six ceiling cameras and are laid over a 3D model. The recording shows a crew moving the red aircraft with an ordinary tug. The aircraft are 3D models placed where the system tracked the real ones. The gaps are calculated from those models. Red shows where the wing would touch if the aircraft kept rolling straight on. Nothing touched during this move. The autonomous tug is drawn in and is not a real make.</p></details>
           </div>
         </div></div>
         <div class="tugstory_step" data-view-step="plan" id="plan"><div>
           <p class="tugstory_tag is-now">Works today</p>
           <h2>It plans ahead from your schedule</h2>
-          <p>In this example evening, Starlight picks every spot and path. The last to leave goes in first.</p>
+          <p>An example evening. The last to leave goes in first.</p>
           <div data-calendar></div>
           <div class="tugstory_buttons"><button type="button" data-f="play">Play the whole plan</button></div>
         </div></div>
@@ -224,11 +223,11 @@
           <div class="tugstory_controls">
           <p class="tugstory_tag">Coming June 2027</p>
           <h2>You approve. The tug drives.</h2>
-          <p class="tugstory_sim">This is a simulation. <span>Approve a move, then step in its way.</span></p>
+          <p class="tugstory_sim">This is a simulation.</p>
           <div data-calendar="pick" role="group" aria-label="Choose a move"></div>
           <div class="tugstory_status" role="status" aria-live="polite"><strong data-f="title"></strong><span data-f="detail"></span></div>
           <dl class="tugstory_read"><div><dt>Still to go</dt><dd data-f="left"></dd></div><div><dt data-f="gaplabel"></dt><dd data-f="gap"></dd></div></dl>
-          <div class="tugstory_buttons"><button type="button" data-f="main"></button><button type="button" data-f="person"></button><button type="button" data-f="ladder"></button></div>
+          <div class="tugstory_buttons"><button type="button" data-f="main"></button></div>
           </div>
         </div></div>
       </div>
@@ -315,6 +314,6 @@
   </main>
 </div>
 <script defer src="./assets/site.js?v=20261218-1"></script>
-<script type="module" src="./assets/tug/tug-story.js?v=20261226-32"></script>
+<script type="module" src="./assets/tug/tug-story.js?v=20261226-33"></script>
 </body>
 </html>

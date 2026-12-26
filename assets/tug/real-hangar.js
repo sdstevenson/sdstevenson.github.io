@@ -1,14 +1,15 @@
 /* A real hangar in 3D: the recorded pictures of its six ceiling cameras wrapped over the floor and the aircraft, with the
    planned tug, the cameras' views, the tug's data link and the collision check drawn on top. Visitors turn and zoom it.
-   createRealHangar(host, panel) -> { show(amount, pull) }
-   host is the element it draws in. panel holds the controls: [data-view] buttons and [data-play]. */
+   createRealHangar(host, panel, onLost) -> { load(), show(amount, pull) }
+   host is the element it draws in. panel holds the controls: [data-view] buttons and [data-play].
+   onLost(true) says that the browser took the graphics memory away, onLost(false) that it is back. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from '../hangar3d/lib/three/examples/jsm/controls/OrbitControls.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { INK, MODULE, bodyMaterial, createGapLine, createTug, createZone, drawn, feet, lineMaterial, v3 } from './tug-parts.js?v=20261226-32';
-import { ahead } from './tug-sim.js?v=20261226-32';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261226-32';
+import { INK, MODULE, bodyMaterial, createGapLine, createPace, createTug, createZone, drawn, feet, lighten, lineMaterial, v3 } from './tug-parts.js?v=20261226-33';
+import { ahead } from './tug-sim.js?v=20261226-33';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261226-33';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -28,8 +29,8 @@ const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true
     <span class="tugstory_label" data-label="computer" aria-hidden="true"><b>Starlight computer</b></span>
     <div class="realhangar_zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button></div>`;
 
-export async function createRealHangar(host, panel) {
-    const response = await fetch(file('real/hangar.json?v=20261226-32'));
+export async function createRealHangar(host, panel, onLost) {
+    const response = await fetch(file('real/hangar.json?v=20261226-33'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,8 +39,6 @@ export async function createRealHangar(host, panel) {
     if (!renderer.extensions.has('EXT_color_buffer_float') && !renderer.extensions.has('EXT_color_buffer_half_float')) throw new Error('No float render targets.');
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(INK.ground);
-    host.innerHTML = OVERLAY;
-    host.prepend(renderer.domElement);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7885, 2.4));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -47,14 +46,22 @@ export async function createRealHangar(host, panel) {
     scene.add(sun);
     const wrap = createCameraWrap(renderer, scene, data.cameras, file('real/mask.png'));
 
+    host.innerHTML = OVERLAY;
+    host.prepend(renderer.domElement);
+
     // ---- the recording ----
-    const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto', src: file('real/cameras.mp4') });
+    // Its first picture is a file of its own: phones load no video ahead, and in low power mode they do not play one by themselves.
+    const first = await new THREE.TextureLoader().loadAsync(file('real/cameras.jpg'));
+    first.generateMipmaps = false;
+    first.minFilter = THREE.LinearFilter;
+    wrap.uniforms.wrapPicture.value = first;
+    wrap.eyes.forEach(eye => { eye.w = 1; });
+    const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto', className: 'realhangar_video' });
+    video.setAttribute('aria-hidden', 'true');
     const picture = new THREE.VideoTexture(video);
     picture.colorSpace = THREE.NoColorSpace;
     picture.generateMipmaps = false;
-    wrap.uniforms.wrapPicture.value = picture;
-    // The first picture shows before the recording plays.
-    video.addEventListener('loadeddata', () => { picture.needsUpdate = true; wrap.eyes.forEach(eye => { eye.w = 1; }); }, { once: true });
+    video.addEventListener('timeupdate', () => { if (video.currentTime > 0 && picture.version > 0) wrap.uniforms.wrapPicture.value = picture; });
 
     // ---- floor, walls and the building's frame ----
     const surface = (width, height, place, kind = 'surface') => {
@@ -243,9 +250,11 @@ export async function createRealHangar(host, panel) {
     host.append(gapLabel);
     labels.push({ node: gapLabel, at: () => gapLines[closest].middle.clone() });
     let last = 0, visible = false, raf = 0;
+    const pace = createPace();
     function draw(now) {
         const dt = Math.min(0.1, (now - last) / 1000);
         last = now;
+        if (pace.isSlow(dt)) { lighten(renderer); resize(); }
         placeMover();
         placeCheck(dt);
         if (flight) {
@@ -264,8 +273,9 @@ export async function createRealHangar(host, panel) {
         for (const { node, at } of labels) {
             const p = at().project(camera), on = p.z < 1 && p.x > left && p.x < 0.98 && Math.abs(p.y) < 0.95 && allowed[node.dataset.label]();
             node.classList.toggle('is-shown', on);
-            const x = (p.x + 1) / 2 * host.clientWidth;
-            node.classList.toggle('is-left', x + node.firstElementChild.offsetWidth + 16 > host.clientWidth);
+            const wide = node.firstElementChild.offsetWidth, middle = node.dataset.label === 'hit' ? wide / 2 + 8 : 0;     // this one is centered on its point
+            const x = Math.min(host.clientWidth - middle, Math.max(middle, (p.x + 1) / 2 * host.clientWidth));
+            node.classList.toggle('is-left', !middle && x + wide + 16 > host.clientWidth);
             if (on) node.style.transform = `translate(${x.toFixed(1)}px, ${((1 - p.y) / 2 * host.clientHeight).toFixed(1)}px)`;
         }
         renderer.render(scene, camera);
@@ -285,8 +295,18 @@ export async function createRealHangar(host, panel) {
     const [target, offset] = preset('hangar');
     controls.target.copy(target);
     camera.position.copy(target).add(offset);
-    new ResizeObserver(resize).observe(host);
+    // Everything is made ready while it is still hidden, so the first pictures of the fade do not stutter.
+    placeMover();
+    placeCheck(1);
+    await renderer.compileAsync(scene, camera);
+    renderer.render(scene, camera);
+    host.append(video);
+    new ResizeObserver(() => { resize(); if (visible) renderer.render(scene, camera); }).observe(host);
+    canvas.addEventListener('webglcontextlost', () => onLost(true));
+    canvas.addEventListener('webglcontextrestored', () => { renderer.setClearColor(INK.ground); shown = -1; onLost(false); });
     return {
+        /** Starts to fetch the recording. */
+        load() { if (!video.src) video.src = file('real/cameras.mp4'); },
         /** amount: 0 hidden, 1 fully shown. pull: 0 to 1, how far the opening zoom-out has come. */
         show(amount, pull) {
             const on = amount > 0.01;
@@ -295,7 +315,7 @@ export async function createRealHangar(host, panel) {
             camera.zoom = 1 + ZOOM_IN * (1 - pull);
             camera.updateProjectionMatrix();
             // The recording waits until the view has come to rest.
-            const rest = amount === 1 && pull > 0.999;
+            const rest = amount === 1 && pull > 0.98;
             if (rest !== settled) {
                 settled = rest;
                 if (rest && wanted) video.play().catch(() => { wanted = false; showPlay(); }); else video.pause();
