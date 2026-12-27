@@ -7,10 +7,10 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, MODULE, bodyMaterial, createPace, createTug, drawn, moveIn, lighten, lineMaterial, showAction, v3 } from './tug-parts.js?v=20261227-38';
-import { createCloseArea } from './close-area.js?v=20261227-38';
-import { ahead } from './tug-sim.js?v=20261227-38';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261227-38';
+import { ASIDE, INK, MODULE, bodyMaterial, createPace, createTug, drawn, moveIn, lighten, lineMaterial, showAction, textBelow, v3 } from './tug-parts.js?v=20261227-39';
+import { createCloseArea } from './close-area.js?v=20261227-39';
+import { ahead } from './tug-sim.js?v=20261227-39';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261227-39';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -22,14 +22,13 @@ const CLOSE = 2, LABELED = 1.6;                 // meters; aircraft closer than 
 const ARRIVE = 0.8;                              // share of the recording after which the view has moved in
 const HAZE = { whole: 2.2, near: 0.5 };          // how strong the cameras' views are drawn
 const LABELED_CAMERA = 3;       // the one that stays in view
-const WIDE = 1100;                               // pixels; from here on the text sits beside the picture
 
 const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true"><b>Drawn-in tug, June 2027</b></span>
     <span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>
     <span class="tugstory_label is-close" data-label="close" aria-hidden="true"><b>Getting close</b></span>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261227-38'));
+    const response = await fetch(file('real/hangar.json?v=20261227-39'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -186,7 +185,7 @@ export async function createRealHangar(host, panel, onLost) {
         const [gap, nearX, nearY] = data.near[shown];
         closeAt.lerp(v3(nearX, 1.3, nearY), closeAt.lengthSq() ? Math.min(1, dt * 4) : 1);
         // On a wide screen no label runs under the text on the left.
-        const left = host.clientWidth < WIDE ? -0.98 : -0.2;
+        const left = textBelow() ? -0.98 : -0.2;
         for (const { name, node, at } of labels) {
             const p = at().project(camera);
             const on = p.z < 1 && p.x > left && p.x < 0.98 && Math.abs(p.y) < 0.95 && (name !== 'close' || gap < LABELED);
@@ -204,7 +203,7 @@ export async function createRealHangar(host, panel, onLost) {
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         // The text sits on the left, or below on a phone, so the picture is moved the other way.
-        const narrow = w < WIDE;
+        const narrow = textBelow();
         camera.setViewOffset(w, h, narrow ? 0 : -w * ASIDE.wide, narrow ? h * ASIDE.narrow : 0, w, h);
         camera.updateProjectionMatrix();
         shown = -1;      // the view depends on the shape of the screen

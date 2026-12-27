@@ -7,9 +7,9 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, moveIn, towView, v3 } from './tug-parts.js?v=20261227-38';
-import { createCloseArea } from './close-area.js?v=20261227-38';
-import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261227-38';
+import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, moveIn, textBelow, towView, v3 } from './tug-parts.js?v=20261227-39';
+import { createCloseArea } from './close-area.js?v=20261227-39';
+import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261227-39';
 
 const EAVES = 7.6, RIDGE = 9.25, FRAMES = 5, DOOR_HEIGHT = 7;
 const SENSOR_REACH = [6.5, 5.5];      // meters of floor a camera's drawn view covers to each side
@@ -28,8 +28,8 @@ const VIEWS = [
     { eye: [9.7, 66, 27], at: [10.6, 0, 8.5] },
     { follow: true }
 ];
+const OPENING_SHAPE = 1.7;              // width over height; in a squarer window the opening is drawn smaller, clear of the text beside it (as in tug-story.css)
 const PHONE_AWAY = [1.6, 1.6, 1.6, 1, 1.5];      // how much farther away a phone's camera stands
-const NARROW = 1100;                  // pixels; below this the text sits under the picture
 
 const ease = (value, from, to) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
 
@@ -170,7 +170,7 @@ export function createTugScene(container, data, sim) {
     const closeArea = createCloseArea(scene, data.types[data.planes[sim.moves[0].tail]].o, [x0, z0, x1, z1 + 10], CLOSE, sim.parked.length + sim.moves.length - 1);
 
     // ---- the planned path and the floor the wings will still sweep, painted as one stroke ----
-    const width = site.x1 - site.x0, depth = site.y1 - site.y0, scale = (container.clientWidth < NARROW ? 1024 : 2048) / Math.max(width, depth);
+    const width = site.x1 - site.x0, depth = site.y1 - site.y0, scale = (textBelow() ? 1024 : 2048) / Math.max(width, depth);
     const canvas = document.createElement('canvas');
     canvas.width = width * scale;
     canvas.height = depth * scale;
@@ -311,6 +311,7 @@ export function createTugScene(container, data, sim) {
     function placeCamera(q) {
         // The text sits on the left (below on a phone, where the opening text is tallest), so the scene is moved the other way.
         const w = container.clientWidth, h = container.clientHeight;
+        camera.zoom = narrow ? 1 : THREE.MathUtils.lerp(Math.min(1, camera.aspect / OPENING_SHAPE), 1, ease(q, 1, 2));
         camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - (0.21 - ASIDE.wide) * ease(q, 0, 2.5)), narrow ? h * (0.285 - (0.285 - ASIDE.narrow) * ease(q, 0, 1)) : 0, w, h);
         const i = Math.min(VIEWS.length - 2, Math.floor(q)), f = q - i, a = viewAt(i), b = viewAt(i + 1);
         const target = a.target.clone().lerp(b.target, f);
@@ -327,7 +328,7 @@ export function createTugScene(container, data, sim) {
     function resize() {
         const w = container.clientWidth, h = container.clientHeight;
         if (!w || !h) return;
-        narrow = w < NARROW;
+        narrow = textBelow();
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         placeCamera(position);

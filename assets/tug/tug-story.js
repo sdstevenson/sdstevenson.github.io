@@ -1,12 +1,12 @@
 /* The autonomous tug story: scrolling pulls the camera back from the tug to the whole hangar, then the visitor runs a move.
    Markup: [data-tug-story] with .tugstory_stage (holds the fallback image) and one .tugstory_step per step.
    data-view-step on a step names what the scene shows there, so each page picks its own steps and words. */
-import { createSim } from './tug-sim.js?v=20261227-38';
-import { createTugScene } from './tug-scene.js?v=20261227-38';
-import { createPace, showAction } from './tug-parts.js?v=20261227-38';
-import { holdAtSteps } from './story-stops.js?v=20261227-38';
+import { createSim } from './tug-sim.js?v=20261227-39';
+import { createTugScene } from './tug-scene.js?v=20261227-39';
+import { createPace, showAction } from './tug-parts.js?v=20261227-39';
+import { holdAtSteps } from './story-stops.js?v=20261227-39';
 
-const DATA = new URL('./moves.json?v=20261227-38', import.meta.url);
+const DATA = new URL('./moves.json?v=20261227-39', import.meta.url);
 const LABEL_ROOM = 160;     // a label closer than this to the right edge is written to the left of its line
 /** What a step can show, with its place in the scene's list of views. */
 const PLACES = { tug: 0, sense: 1, link: 2, cameras: 3, plan: 4, run: 5 };
@@ -96,14 +96,14 @@ async function mount(root) {
     const realStill = Object.assign(document.createElement('img'), { className: 'realhangar_still', alt: '' });
     let real = null, asked = false, arrived = 0;
     const showStill = lost => {
-        if (lost) realStill.src = new URL('./real/still.jpg?v=20261227-38', import.meta.url).href;
+        if (lost) realStill.src = new URL('./real/still.jpg?v=20261227-39', import.meta.url).href;
         for (const node of [realView, realPanel]) node.classList.toggle('is-still', lost);
     };
     /** Fades from the drawn hangar into the real one and back. Returns whether the drawing is fully covered. */
     function drawReal(q, now, dt) {
         if (!asked && realPanel && (q > 0.05 || now > liveAt + REAL_AFTER)) {
             asked = true;
-            import('./real-hangar.js?v=20261227-38').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
+            import('./real-hangar.js?v=20261227-39').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
                 .catch(error => {
                     console.warn('3D hangar unavailable:', error);
                     realView.replaceChildren(realStill);
@@ -130,7 +130,8 @@ async function mount(root) {
             // A text fades as it leaves its place, so it never slides over the picture.
             const off = (box.top - top) / box.height, seen = (i && off > 0 ? 1 - ramp(off, 0.25, 0.6) : 1) * (i < steps.length - 1 && off < 0 ? 1 - ramp(-off, 0.12, 0.38) : 1);
             text.style.opacity = seen.toFixed(2);
-            text.style.visibility = seen < 0.02 ? 'hidden' : '';
+            // Not hidden, so the Tab key still finds its buttons; story-stops.js then brings the step.
+            text.style.pointerEvents = seen < 0.02 ? 'none' : '';
             if (i < steps.length - 1) q += Math.min(1, Math.max(0, (f - 0.15) / 0.7));
         });
         const i = Math.min(steps.length - 2, Math.floor(still ? Math.round(q) : q)), f = still ? Math.round(q) - i : q - i;

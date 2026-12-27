@@ -5,6 +5,9 @@ export const INK = { ground: 0x071424, line: 0x9fbdd0, faint: 0x35546b, bright: 
 export const MODULE = 0.98;                    // the tug's sensor module, meters from the nose wheel
 export const LASER_HEIGHT = 0.42;              // low enough to pass under wings and find wheels and legs
 /** How far the picture is moved aside for the text, as a share of the screen: beside it on a wide one, above it on a phone. */
+/** Whether the text sits under the picture instead of beside it. The same rule is in tug-story.css and in the <picture> of the pages. */
+const BELOW = matchMedia('(max-width: 639px), (max-width: 1099px) and (max-aspect-ratio: 1/1)');
+export const textBelow = () => BELOW.matches;
 export const ASIDE = { wide: 0.12, narrow: 0.14 };
 
 /** The one way a tow is watched, in the recording and in the simulation: from high up on the left. */
