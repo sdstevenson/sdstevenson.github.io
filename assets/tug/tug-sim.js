@@ -66,7 +66,7 @@ export function createSim(data) {
     const typeOf = tail => data.types[data.planes[tail]];
     const moves = data.moves.map(m => {
         const type = typeOf(m.t), path = samplePath(m.p);
-        return { tail: m.t, type, ...path, tug: tugPoses(path.center, type.g), near: m.near, tightest: Math.min(...m.near.map(n => n[0])) };
+        return { tail: m.t, out: m.out, type, ...path, tug: tugPoses(path.center, type.g), near: m.near };
     });
     const parked = data.parked.map(({ t, p: [x, y, theta] }) => ({ tail: t, type: typeOf(t), x, y, theta }));
 

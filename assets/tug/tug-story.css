@@ -4,17 +4,17 @@ body { overflow-x: clip; }
 .tugstory { position: relative; background: #071424; color: #fff; --stage-h: calc(100svh - var(--site-nav-h, 88px)); }
 .tugstory_stage { position: sticky; top: var(--site-nav-h, 88px); height: var(--stage-h); overflow: hidden; }
 /* The opening picture is the 3D view's own first frame, placed as the 3D view places it, so nothing jumps when that takes over. */
-.tugstory_poster img { position: absolute; top: 0; left: 67%; width: auto; max-width: none; height: 100%; transform: translateX(-67%); transition: opacity .3s .5s; }
+.tugstory_poster img { position: absolute; top: 0; left: 71%; width: auto; max-width: none; height: 100%; transform: translateX(-71%); transition: opacity .3s .5s; }
 .is-live .tugstory_poster img { opacity: 0; }
 .tugstory_view { position: absolute; z-index: 0; inset: 0; opacity: 0; transition: opacity .5s; }
 .is-live .tugstory_view { opacity: 1; }
 .tugstory_view canvas { display: block; width: 100%; height: 100%; }
-.tugstory_stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(7,20,36,.94) 0, rgba(7,20,36,.82) 30%, rgba(7,20,36,0) 52%); }
+.tugstory_stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(7,20,36,.94) 0, rgba(7,20,36,.92) 35%, rgba(7,20,36,0) 54%); }
 .tugstory_label { position: absolute; left: 0; top: 0; z-index: 1; opacity: 0; transition: opacity .35s; font-size: .85rem; font-weight: 600; white-space: nowrap; color: #fff; }
 .tugstory_label.is-shown { opacity: 1; }
 .tugstory_label::before { content: ""; position: absolute; left: 0; bottom: 0; width: 1px; height: 2.6rem; background: #6ee7c8; }
 .tugstory_label b { position: absolute; font-weight: 600; left: .55rem; padding: .3rem .5rem; border-radius: 6px; background: rgba(7,20,36,.85); }
-.tugstory_label.is-left b { left: auto; right: .55rem; }
+.tugstory_label.is-left:not(.is-close) b { left: auto; right: .55rem; }
 .tugstory_label { margin-top: -2.6rem; height: 2.6rem; line-height: 1; text-shadow: 0 0 6px #071424, 0 0 12px #071424; }
 .tugstory_steps { position: relative; z-index: 2; margin-top: calc(-1 * var(--stage-h)); pointer-events: none; }
 .tugstory_step { display: flex; align-items: center; min-height: var(--stage-h); padding: 0 clamp(1.25rem, 6vw, 6rem); }
@@ -34,8 +34,11 @@ body { overflow-x: clip; }
 .tugstory .hero-c-eyebrow { justify-content: flex-start; }
 .tugstory .hero-c-actions { justify-content: flex-start; margin-top: 1.8rem; }
 
-.tugstory_label.is-measure b { left: .8rem; top: 2.1rem; font-variant-numeric: tabular-nums; }
-.tugstory_label.is-measure.is-left b { right: .8rem; }
+.tugstory_label.is-close::before { background: #ffdc00; }
+.tugstory_label.is-close b { bottom: 2.6rem; left: 0; transform: translateX(-50%); background: #ffdc00; color: #071424; text-shadow: none; }
+/* A flight time, written on the aircraft it belongs to. */
+.tugstory_label.is-time::before { display: none; }
+.tugstory_label.is-time b { left: 0; top: 1.7rem; transform: translateX(-50%); background: #6ee7c8; color: #071424; font-weight: 700; text-shadow: none; }
 .tugstory_label.is-hit::before { background: #ff5a5a; }
 .tugstory_label.is-hit b { background: rgba(150,20,30,.9); }
 
@@ -46,6 +49,12 @@ body { overflow-x: clip; }
 .tugstory_play:hover { background: rgba(159,189,208,.3); }
 .tugstory_play:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
 .tugstory_play svg { width: 1.4rem; height: 1.4rem; }
+.tugstory_day { display: flex; align-items: center; gap: 1.1rem; margin-top: 1.4rem; }
+.tugstory_day .tugstory_play { flex: none; margin: 0; }
+.tugstory .tugstory_day p { font-size: .9rem; font-weight: 600; }
+.tugstory_day ol { display: flex; gap: .45rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+.tugstory_day li { padding: .3rem .6rem; border-radius: 6px; background: rgba(159,189,208,.16); font-size: .95rem; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; color: #b7cad6; transition: background .3s, color .3s; }
+.tugstory_day li.is-planned { background: #6ee7c8; color: #071424; }
 .tugstory_buttons { display: flex; flex-wrap: wrap; gap: .7rem; }
 .tugstory_buttons button { flex: 1 1 11rem; min-height: 3.1rem; padding: .7rem 1.2rem; border: 0; border-radius: 999px; background: #fff; color: #071424; font: inherit; font-weight: 700; cursor: pointer; }
 .tugstory_buttons button + button { background: rgba(7,20,36,.7); color: #fff; box-shadow: inset 0 0 0 1.5px #5d7d93; }
@@ -69,7 +78,7 @@ body { overflow-x: clip; }
   .tugstory_buttons button { flex: 1 1 0; min-height: 2.75rem; padding: .5rem; font-size: .95rem; }
 }
 /* Without WebGL the page keeps the story text and the picture, and drops the controls that would do nothing. */
-.tugstory:not(.is-live) :is(.tugstory_controls, .tugstory_play) { visibility: hidden; }
+.tugstory:not(.is-live) :is(.tugstory_controls, .tugstory_day, .tugstory_play) { visibility: hidden; }
 
 .tugstory a:not([class]) { color: #6ee7c8; white-space: nowrap; }
 
@@ -88,12 +97,13 @@ body { overflow-x: clip; }
 .realhangar_video { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
 .realhangar_view .tugstory_label { pointer-events: none; }
 .realhangar_view:not(.is-shown) .tugstory_label { opacity: 0; }
-.realhangar_view .tugstory_label.is-hit::before { display: none; }
-.realhangar_view .tugstory_label.is-hit b { left: 0; top: 3.7rem; transform: translateX(-50%); }
 @media (max-width: 1099px) {
   .tugstory .tugstory_tag { margin-bottom: .5rem; padding: .3rem .8rem .3rem .6rem; font-size: 1rem; }
   .realhangar_view .tugstory_label { font-size: .75rem; }
-  .realhangar_view .tugstory_label[data-label="gap"] { display: none; }
+  .realhangar_view .tugstory_label[data-label="tug"] b { top: 3.4rem; }
+  .realhangar_view .tugstory_label[data-label="tug"]::before { bottom: -1rem; height: 1rem; }
+  .tugstory_day { margin-top: .8rem; }
+  .tugstory_label.is-time b { padding: .2rem .35rem; font-size: .72rem; }
 }
 
 /* Short phones: tighter text, so the picture keeps its share of the screen. */

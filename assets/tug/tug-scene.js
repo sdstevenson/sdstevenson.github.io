@@ -1,28 +1,31 @@
 /* The line-drawn hangar: aircraft, tug, data link and sensor views, drawn from the simulation's state.
-   createTugScene(container, data, sim) -> { ready, draw(q), resize(), lighten(), anchor(name) }
+   createTugScene(container, data, sim) -> { ready, draw(q), resize(), lighten(), anchor(name), record(now) }
    q is the story position: 0 the tug, 1 its own sensors, 2 the data link, 3 the recorded tow, 4 the whole plan, 5 one move.
-   The hangar, the parked aircraft and the last tow are the recorded ones (see real-hangar.js), so the drawing and the recording line up.
+   The hangar is the recorded one (see real-hangar.js). Up to 3 the aircraft stand where the recording has them, so the drawing
+   and the recording line up; after that they follow the parking plan.
    The jet and its tug at 0 to 2 stand outside. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createGapLine, createLadder, createPerson, createTug, createZone, drawn, followView, glow, lineMaterial, v3 } from './tug-parts.js?v=20261227-37';
-import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261227-37';
+import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, moveIn, towView, v3 } from './tug-parts.js?v=20261227-38';
+import { createCloseArea } from './close-area.js?v=20261227-38';
+import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261227-38';
 
 const EAVES = 7.6, RIDGE = 9.25, FRAMES = 5, DOOR_HEIGHT = 7;
 const SENSOR_REACH = [6.5, 5.5];      // meters of floor a camera's drawn view covers to each side
 const LASER_RANGE = 8, LASER_RAYS = 240;
 const LEG_APART = 0.11, LEG = 0.07;    // a person's legs, as the laser finds them
-const GAP_SHOWN = 4;                  // meters; other aircraft farther away than this are not measured on screen
+const TOW_SHARE = 0.65, TOW_DISTANCE = 42;  // the last view looks this far from the planned spot (0) to the tow (1), from so many meters
+const CLOSE = 1;                      // meters; aircraft closer than this in the last tow are marked yellow
 const LINK_POINTS = 48;
 // Camera at each story position. The first two are relative to the tug, the rest are scene meters (x, up, y).
 const RECORDED = 3, SWAP = 3.25;      // up to SWAP the hangar is shown as it was when the recorded tow began
 const VIEWS = [
-    { near: true, eye: [4.6, 2.1, 7.2], at: [0.2, 1.15, -2.4] },
-    { near: true, eye: [-4.4, 4.4, 7], at: [0, 0.4, -1.2] },
+    { near: true, eye: [4.6, 2.9, 7.2], at: [0.2, 2.2, -2.4] },
+    { near: true, eye: [3.9, 3.1, 5.9], at: [0.15, 1.5, -1.6] },
     { eye: [-13, 13, 76], at: [13, 2, 30], phone: { eye: [-6, 12, 74], at: [12, 2, 36] } },
     { follow: true },
-    { eye: [9.6, 62, 27], at: [10.6, 0, 8.5] },
+    { eye: [9.7, 66, 27], at: [10.6, 0, 8.5] },
     { follow: true }
 ];
 const PHONE_AWAY = [1.6, 1.6, 1.6, 1, 1.5];      // how much farther away a phone's camera stands
@@ -164,7 +167,7 @@ export function createTugScene(container, data, sim) {
         root.add(zone);
         scene.add(root);
     }
-    const gapLine = createGapLine(scene);
+    const closeArea = createCloseArea(scene, data.types[data.planes[sim.moves[0].tail]].o, [x0, z0, x1, z1 + 10], CLOSE, sim.parked.length + sim.moves.length - 1);
 
     // ---- the planned path and the floor the wings will still sweep, painted as one stroke ----
     const width = site.x1 - site.x0, depth = site.y1 - site.y0, scale = (container.clientWidth < NARROW ? 1024 : 2048) / Math.max(width, depth);
@@ -233,7 +236,7 @@ export function createTugScene(container, data, sim) {
         });
         return parts;
     }
-    const models = new Map(), slices = new Map(), spots = [], contacts = [], zones = [];
+    const models = new Map(), slices = new Map(), spots = [], contacts = [];
     const outlines = (parts, look) => {
         const root = new THREE.Group();
         for (const { edges } of parts) root.add(new THREE.LineSegments(edges, look));
@@ -253,10 +256,11 @@ export function createTugScene(container, data, sim) {
         applyAircraftPose(jet, jetPose);
         jetSlice = parts.flatMap(part => part.slice);
     });
-    const lastMove = sim.moves[sim.moves.length - 1], fromRecorded = c => Math.hypot(c.x - data.recorded[0], c.y - data.recorded[1]);
-    const recordedAt = lastMove.center.reduce((best, c, i, all) => fromRecorded(c) < fromRecorded(all[best]) ? i : best, 0);
+    // ---- the recorded tow: where its aircraft stand, and how it is looked at ----
+    const asPose = ([x, y, theta]) => ({ x, y, theta }), recordedParked = data.recorded.parked.map(asPose), all = [...sim.parked, ...sim.moves];
+    let recorded = { ...asPose(data.recorded.p), tug: data.recorded.tug };
 
-    const ready = Promise.all([jetReady, ...[...sim.parked, ...sim.moves].map(async ({ tail, type }) => {
+    const ready = Promise.all([jetReady, ...all.map(async ({ tail, type }) => {
         const id = data.planes[tail];
         if (!models.has(id)) models.set(id, loadModel(id));
         const parts = await models.get(id), root = new THREE.Group();
@@ -269,16 +273,13 @@ export function createTugScene(container, data, sim) {
         const { center } = sim.moves[k];
         // A planned spot is flat on the floor, so it is not taken for an aircraft that is there already.
         spots[k] = new THREE.Group();
-        const edge = createZone(type.o, INK.view, 1), fill = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(type.o.map(([u, n]) => new THREE.Vector2(u, n)))).rotateX(Math.PI / 2), spotFill);
+        const edge = createOutline(type.o, INK.view, 1), fill = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(type.o.map(([u, n]) => new THREE.Vector2(u, n)))).rotateX(Math.PI / 2), spotFill);
         edge.material = spotEdge;
         spots[k].add(edge, fill);
         applyAircraftPose(spots[k], center[center.length - 1]);
         spots[k].position.y = 0.05;
         scene.add(spots[k]);
         contacts[k] = outlines(parts, contactLook);
-        zones[k] = createZone(type.z, INK.link, 0.8);
-        zones[k].visible = false;
-        scene.add(zones[k]);
     })]);
     function placeAircraft(tail, pose, active) {
         const root = aircraft.get(tail);
@@ -294,10 +295,14 @@ export function createTugScene(container, data, sim) {
         : slice.map(([a, b]) => [onPlan(pose, a), onPlan(pose, b)]);
 
     // ---- camera ----
-    let narrow = false, position = 0, closeBy = false;
+    let narrow = false, position = 0;
     const viewAt = i => {
         const view = VIEWS[i], { near, eye, at } = narrow && view.phone ? { ...view, ...view.phone } : view;
-        if (view.follow) { const p = i === RECORDED ? lastMove.tug[recordedAt] : sim.move().tug[sim.sample()]; return followView(p.x, p.y, camera.aspect); }
+        if (i === RECORDED) return recorded.from ? { from: recorded.from.clone(), target: recorded.target.clone() } : moveIn({ x: mid, z: (z0 + z1) / 2 }, { x: recorded.x, z: recorded.y }, camera.aspect, 0);
+        if (view.follow) {
+            const { center } = sim.move(), p = center[sim.sample()], spot = center[center.length - 1];
+            return towView(spot.x + (p.x - spot.x) * TOW_SHARE, spot.y + (p.y - spot.y) * TOW_SHARE, camera.aspect, TOW_DISTANCE);
+        }
         const toScene = p => near ? openingTug.localToWorld(v3(...p)) : v3(...p);
         const target = toScene(at), from = toScene(eye);
         if (narrow) from.sub(target).multiplyScalar(PHONE_AWAY[i]).add(target);
@@ -306,7 +311,7 @@ export function createTugScene(container, data, sim) {
     function placeCamera(q) {
         // The text sits on the left (below on a phone, where the opening text is tallest), so the scene is moved the other way.
         const w = container.clientWidth, h = container.clientHeight;
-        camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - (0.21 - ASIDE.wide) * ease(q, 0, 2.5)), narrow ? h * (0.32 - (0.32 - ASIDE.narrow) * ease(q, 0, 1)) : 0, w, h);
+        camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - (0.21 - ASIDE.wide) * ease(q, 0, 2.5)), narrow ? h * (0.285 - (0.285 - ASIDE.narrow) * ease(q, 0, 1)) : 0, w, h);
         const i = Math.min(VIEWS.length - 2, Math.floor(q)), f = q - i, a = viewAt(i), b = viewAt(i + 1);
         const target = a.target.clone().lerp(b.target, f);
         // Swing around the target and grow the distance by ratio, so the pull-back feels steady from 4 to 50 meters.
@@ -331,13 +336,15 @@ export function createTugScene(container, data, sim) {
     const tugPoint = (z, y, of = tug) => of.localToWorld(v3(0, y, z)), shownTug = () => position < RECORDED - 0.5 ? openingTug : tug;
     const anchors = {
         module: () => tugPoint(MODULE, 0.46, openingTug), computer: () => computerAt.clone().setY(2.4),
-        camera: () => cameras[1].clone().setY(cameras[1].y + 0.4), tug: () => tugPoint(MODULE, 0.5, shownTug()), gap: () => gapLine.middle.clone(),
+        camera: () => cameras[1].clone().setY(cameras[1].y + 0.4), tug: () => tugPoint(MODULE, 0.5, shownTug()), 
         contact: () => { const h = sim.state.hazard; return v3(h?.x ?? 0, 2.2, h?.y ?? 0); },
-        ...Object.fromEntries(sim.moves.map((m, k) => { const end = m.center[m.center.length - 1]; return [`spot${k}`, () => v3(end.x, 0, end.y)]; }))
+        ...Object.fromEntries(sim.moves.map((m, k) => { const end = m.center[m.center.length - 1]; return [`spot${k}`, () => v3(end.x, 0.8, end.y)]; }))
     };
 
     return {
-        ready: ready.then(() => renderer.compileAsync(scene, camera)), resize, isCloseBy: () => closeBy,
+        ready: ready.then(() => renderer.compileAsync(scene, camera)), resize,
+        /** Follows the recording: the view on it and where its moving aircraft is. */
+        record(now) { recorded = now; },
         lighten: () => lighten(renderer),
         /** Where an anchor is on screen, in CSS pixels of the container. */
         anchor(name) {
@@ -345,9 +352,10 @@ export function createTugScene(container, data, sim) {
             return { x: (p.x + 1) / 2 * container.clientWidth, y: (1 - p.y) / 2 * container.clientHeight, visible: p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1 };
         },
         draw(q) {
-            const { state } = sim, asRecorded = q < SWAP, now = asRecorded ? sim.moves.length - 1 : state.k, move = sim.moves[now], i = asRecorded ? recordedAt : sim.sample();
+            const { state } = sim, asRecorded = q < SWAP, now = state.k, move = sim.moves[now], i = sim.sample();
             const done = !asRecorded && state.phase === 'done', blocked = !asRecorded && sim.blocked(), outside = q < RECORDED - 0.1;
-            const pose = done ? null : move.center[i], tugPose = move.tug[i];
+            const pose = asRecorded ? recorded : done ? null : move.center[i];
+            const tugPose = asRecorded ? { ...ahead(recorded, recorded.theta, move.type.g), theta: recorded.tug } : move.tug[i];
             tug.visible = !done;
             tug.position.set(tugPose.x, 0, tugPose.y);
             tug.rotation.y = Math.PI + tugPose.theta;
@@ -358,17 +366,24 @@ export function createTugScene(container, data, sim) {
             const laser = done ? 0 : ease(q, 0.35, 0.9) * (1 - 0.45 * ease(q, 1.4, 2.2)) * (1 - ease(q, 3.2, 3.7) + ease(q, 4.3, 4.9));
             const meets = (tail, at) => { if (laser > 0.01) obstacles.push(...reachable(slices.get(tail), at, eye)); };
             if (outside && laser > 0.01) obstacles.push(...reachable(jetSlice, jetPose, eye));
-            for (const p of sim.parked) { placeAircraft(p.tail, p, false); meets(p.tail, p); }
+            const standing = [];      // the aircraft that are parked now
+            if (asRecorded) all.forEach(({ tail }, k) => {
+                const at = recordedParked[k] ?? (k === recordedParked.length ? recorded : null);
+                placeAircraft(tail, at, at === recorded);
+                if (at) meets(tail, at);
+            });
+            else for (const p of sim.parked) { placeAircraft(p.tail, p, false); meets(p.tail, p); standing.push(p); }
             const wholePlan = ease(q, 3.25, 3.9), oneMove = ease(q, 4.25, 4.9);
             sim.moves.forEach((m, k) => {
+                contacts[k].visible = false;
+                spots[k].visible = false;
+                if (asRecorded) return;
                 const parkedHere = k < now || done, at = parkedHere ? m.center[m.center.length - 1] : k === now ? pose : null;
                 placeAircraft(m.tail, at, !parkedHere);
                 if (at) meets(m.tail, at);
+                if (parkedHere) standing.push(at);
                 // Only the spot being filled is drawn during a tow, so the aircraft never seems to run over another one.
-                spots[k].visible = !parkedHere && !asRecorded && wholePlan > 0.01 && (k === state.k || (state.phase === 'ready' && oneMove < 0.01));
-                zones[k].visible = !done && k === state.k && oneMove > 0.01;
-                if (zones[k].visible) { applyAircraftPose(zones[k], pose); zones[k].material.opacity = oneMove * 0.8; }
-                contacts[k].visible = false;
+                spots[k].visible = !parkedHere && wholePlan > 0.01 && (k === state.k || (state.phase === 'ready' && oneMove < 0.01));
             });
             spotEdge.opacity = wholePlan * (1 - 0.3 * oneMove);
             spotFill.opacity = wholePlan * (1 - 0.4 * oneMove) * 0.3;
@@ -390,9 +405,8 @@ export function createTugScene(container, data, sim) {
             // Where the wing would touch the ladder, had the tug kept going. Drawn over a person it would only hide them.
             if (touch && h.kind === 'ladder') { contacts[state.k].visible = true; applyAircraftPose(contacts[state.k], touch); }
             contactLook.opacity = oneMove * (h?.shown ?? 0) * 0.65;
-            const { gap, from, to, height } = sim.closest();
-            closeBy = !done && !state.preview && oneMove > 0.5 && gap < GAP_SHOWN;
-            gapLine.set(closeBy, gap, v3(from.x, height, from.y), v3(to.x, height, to.y), oneMove);
+            closeArea.show(done || asRecorded ? 0 : oneMove);
+            if (pose) closeArea.place(pose, standing);
 
             rayLines.visible = hits.visible = laser > 0.01;
             if (laser > 0.01) castLaser(eye, obstacles);

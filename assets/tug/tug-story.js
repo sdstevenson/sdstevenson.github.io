@@ -1,12 +1,12 @@
 /* The autonomous tug story: scrolling pulls the camera back from the tug to the whole hangar, then the visitor runs a move.
    Markup: [data-tug-story] with .tugstory_stage (holds the fallback image) and one .tugstory_step per step.
    data-view-step on a step names what the scene shows there, so each page picks its own steps and words. */
-import { createSim } from './tug-sim.js?v=20261227-37';
-import { createTugScene } from './tug-scene.js?v=20261227-37';
-import { createPace, feet, showAction } from './tug-parts.js?v=20261227-37';
-import { holdAtSteps } from './story-stops.js?v=20261227-37';
+import { createSim } from './tug-sim.js?v=20261227-38';
+import { createTugScene } from './tug-scene.js?v=20261227-38';
+import { createPace, showAction } from './tug-parts.js?v=20261227-38';
+import { holdAtSteps } from './story-stops.js?v=20261227-38';
 
-const DATA = new URL('./moves.json?v=20261227-37', import.meta.url);
+const DATA = new URL('./moves.json?v=20261227-38', import.meta.url);
 const LABEL_ROOM = 160;     // a label closer than this to the right edge is written to the left of its line
 /** What a step can show, with its place in the scene's list of views. */
 const PLACES = { tug: 0, sense: 1, link: 2, cameras: 3, plan: 4, run: 5 };
@@ -24,7 +24,7 @@ const LABELS = [
 function describe(sim) {
     const { state } = sim, ladder = state.hazard?.kind === 'ladder', blocked = sim.blocked();
     if (state.phase === 'done') return ['go', 'Parked', 'Run it again'];
-    if (state.phase === 'ready') return ['ready', 'Waiting for your OK', 'Approve this tow'];
+    if (state.phase === 'ready') return ['ready', 'Waiting for your OK', 'Approve'];
     if (state.phase === 'driving') return blocked ? ['stop', ladder ? 'Slowing down for the ladder' : 'Slowing down for a person', 'Stop'] : ['go', 'The tug is driving', 'Stop'];
     if (state.v > 0) return ['stop', 'Stopping', 'Resume'];
     if (blocked && !state.hazard.leaving) return ['stop', ladder ? 'Stopped before the ladder' : 'Stopped for a person', 'Resume'];
@@ -72,10 +72,12 @@ async function mount(root) {
         view.append(node);
         return { when: () => true, ...label, node };
     };
+    const isPlanned = k => sim.state.preview && (k < sim.state.k || sim.state.phase === 'done');
     const labels = [
         ...LABELS.filter(({ to }) => to < PLACES.link || places.includes(PLACES.link)).map(label => addLabel(label)),
-        ...sim.moves.map((_, k) => addLabel({ anchor: `spot${k}`, text: 'Planned spot', from: 3.7, to: 9, when: () => k === sim.state.k && (sim.state.preview ? k === 0 && sim.state.phase !== 'done' : q > 4.5 && sim.state.phase === 'ready') })),
-        addLabel({ anchor: 'gap', text: '', from: 4.5, to: 9, when: scene.isCloseBy, live: () => `${feet(sim.closest().gap)} gap` }, 'is-measure'),
+        ...sim.moves.map((_, k) => addLabel({ anchor: `spot${k}`, text: 'Planned spot', from: 4.5, to: 9, when: () => k === sim.state.k && sim.state.phase === 'ready' })),
+        // In the plan every aircraft that is in its spot says when it flies.
+        ...sim.moves.map(({ out }, k) => addLabel({ anchor: `spot${k}`, text: out, from: 3.7, to: 4.3, when: () => isPlanned(k) }, 'is-time')),
         addLabel({ anchor: 'contact', text: 'Would hit here', from: 4.5, to: 9, when: () => !!sim.contact() && sim.state.hazard.kind === 'ladder' }, 'is-hit'),
         addLabel({ anchor: 'contact', text: 'Person', from: 4.5, to: 9, when: () => sim.state.hazard?.kind === 'person' })
     ];
@@ -83,6 +85,9 @@ async function mount(root) {
     const renderControls = mountControls(root.querySelector('.tugstory_controls'), sim);
     const play = root.querySelector('[data-f="play"]');
     play.addEventListener('click', () => sim.preview());
+    // The day's flights, first one first; each is marked once its aircraft has its spot. The last aircraft in is the first one out.
+    const flights = sim.moves.map(({ out }, k) => ({ k, node: Object.assign(document.createElement('li'), { textContent: out }) })).reverse();
+    root.querySelector('[data-f="flights"]').append(...flights.map(({ node }) => node));
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Until the real hangar is ready the drawn one stays. A phone that cannot show it in 3D gets a picture of it.
@@ -91,14 +96,14 @@ async function mount(root) {
     const realStill = Object.assign(document.createElement('img'), { className: 'realhangar_still', alt: '' });
     let real = null, asked = false, arrived = 0;
     const showStill = lost => {
-        if (lost) realStill.src = new URL('./real/still.jpg?v=20261227-37', import.meta.url).href;
+        if (lost) realStill.src = new URL('./real/still.jpg?v=20261227-38', import.meta.url).href;
         for (const node of [realView, realPanel]) node.classList.toggle('is-still', lost);
     };
     /** Fades from the drawn hangar into the real one and back. Returns whether the drawing is fully covered. */
     function drawReal(q, now, dt) {
         if (!asked && realPanel && (q > 0.05 || now > liveAt + REAL_AFTER)) {
             asked = true;
-            import('./real-hangar.js?v=20261227-37').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
+            import('./real-hangar.js?v=20261227-38').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
                 .catch(error => {
                     console.warn('3D hangar unavailable:', error);
                     realView.replaceChildren(realStill);
@@ -151,16 +156,17 @@ async function mount(root) {
         if (Math.abs(goal - q) < 0.02) sim.advance(dt);
         renderControls();
         showAction(play, sim.state.phase === 'done' ? 'again' : sim.state.preview && sim.state.phase === 'driving' ? 'pause' : 'play');
+        for (const { k, node } of flights) node.classList.toggle('is-planned', isPlanned(k));
+        if (real?.now) scene.record(real.now());
         const covered = drawReal(q, now, dt);
         if (!covered) {
             if (pace.isSlow(dt)) scene.lighten();
             scene.draw(q);
         }
-        for (const { node, anchor, from, to, when, live } of labels) {
+        for (const { node, anchor, from, to, when } of labels) {
             const at = scene.anchor(anchor), shown = !covered && q > from && q < to && at.visible && when();
             node.classList.toggle('is-shown', shown);
             node.classList.toggle('is-left', at.x + LABEL_ROOM > view.clientWidth);
-            if (shown && live) setText(node.firstElementChild, live());
             if (shown) node.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
         }
         raf = visible ? requestAnimationFrame(frame) : 0;

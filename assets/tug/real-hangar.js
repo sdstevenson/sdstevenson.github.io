@@ -1,14 +1,16 @@
 /* A real hangar in 3D: the recorded pictures of its six ceiling cameras wrapped over the floor and the aircraft, with the
-   self-driving tug, the cameras' views and the collision check drawn on top. The view follows the tug by itself.
-   createRealHangar(host, panel, onLost) -> { load(), show(amount, atRest) }
+   self-driving tug, the cameras' views and the collision areas drawn on top. The view starts with the whole hangar and moves in
+   on the tow while it plays.
+   createRealHangar(host, panel, onLost) -> { load(), show(amount, atRest), now() }
    host is the element it draws in. panel holds the [data-play] button.
    onLost(true) says that the browser took the graphics memory away, onLost(false) that it is back. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, MODULE, bodyMaterial, createGapLine, createPace, createTug, createZone, drawn, feet, followView, lighten, lineMaterial, showAction, v3 } from './tug-parts.js?v=20261227-37';
-import { ahead } from './tug-sim.js?v=20261227-37';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261227-37';
+import { ASIDE, INK, MODULE, bodyMaterial, createPace, createTug, drawn, moveIn, lighten, lineMaterial, showAction, v3 } from './tug-parts.js?v=20261227-38';
+import { createCloseArea } from './close-area.js?v=20261227-38';
+import { ahead } from './tug-sim.js?v=20261227-38';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261227-38';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -16,16 +18,18 @@ const WING = '#ece7dc', WING_FROM = 0.75;       // beyond this distance from the
 const NOSE_GEAR = 3.18;                         // meters from the SR22's center to its nose wheel
 const EAVES = 7.6, RIDGE = 9.25, WALL_HEIGHT = 3.4, DOOR = { from: 0.3, to: 20, height: 7 };
 const APRON = 0.5, LIFT = 0.02;
-const WING_HEIGHT = 1;                           // meters
-const GAP_SHOWN = 3;                             // meters; aircraft farther away than this are not measured on screen
+const CLOSE = 2, LABELED = 1.6;                 // meters; aircraft closer than this are marked yellow, and named
+const ARRIVE = 0.8;                              // share of the recording after which the view has moved in
+const HAZE = { whole: 2.2, near: 0.5 };          // how strong the cameras' views are drawn
+const LABELED_CAMERA = 3;       // the one that stays in view
 const WIDE = 1100;                               // pixels; from here on the text sits beside the picture
 
 const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true"><b>Drawn-in tug, June 2027</b></span>
-    <span class="tugstory_label is-hit" data-label="hit" aria-hidden="true"><b>Wing would hit if the tow went straight</b></span>
-    <span class="tugstory_label is-measure" data-label="gap" aria-hidden="true"><b></b></span>`;
+    <span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>
+    <span class="tugstory_label is-close" data-label="close" aria-hidden="true"><b>Getting close</b></span>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261227-37'));
+    const response = await fetch(file('real/hangar.json?v=20261227-38'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -105,8 +109,7 @@ export async function createRealHangar(host, panel, onLost) {
     // ---- ceiling cameras, and what each one sees ----
     const boxBody = bodyMaterial(INK.view, 0.9), boxLine = lineMaterial(INK.bright);
     const eyes = data.cameras.map(({ at }) => v3(...at));
-    const views = new THREE.Group();
-    scene.add(views);
+    const haze = { value: HAZE.whole }, edgeLook = lineMaterial(INK.view, 0);
     eyes.forEach((eye, i) => {
         const box = drawn(new THREE.BoxGeometry(0.45, 0.3, 0.45), boxBody, boxLine);
         box.position.copy(eye);
@@ -121,41 +124,23 @@ export async function createRealHangar(host, panel, onLost) {
         });
         const faces = [], edges = [];
         foot.forEach((p, k) => { const next = foot[(k + 1) % 4]; faces.push(eye, p, next); edges.push(eye, p, p, next); });
-        const haze = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(faces), new THREE.ShaderMaterial({
-            uniforms: { color: { value: new THREE.Color(INK.view) }, top: { value: eye.y } },
+        const beam = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(faces), new THREE.ShaderMaterial({
+            uniforms: { color: { value: new THREE.Color(INK.view) }, top: { value: eye.y }, haze },
             vertexShader: 'varying float h; uniform float top; void main() { h = position.y / top; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-            fragmentShader: 'varying float h; uniform vec3 color; void main() { gl_FragColor = vec4(color, 0.006 + 0.06 * h * h); }',
+            fragmentShader: 'varying float h; uniform vec3 color; uniform float haze; void main() { gl_FragColor = vec4(color, haze * (0.006 + 0.06 * h * h)); }',
             transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
-        views.add(haze, new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges), lineMaterial(INK.view, 0.16)));
+        scene.add(beam, new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges), edgeLook));
     });
     const paintOf = color => new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     const { tug } = createTug(paintOf(0xe4e6e2), paintOf(0x23292f));
     scene.add(tug);
 
-    // ---- the collision check: gaps to the nearest aircraft, and where the wing would touch if the aircraft kept rolling straight on ----
-    const gapLine = createGapLine(scene);
-    // The predicted contact is a red silhouette of the aircraft at wing height.
-    const ghostLook = new THREE.MeshBasicMaterial({ color: INK.stop, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
-    const silhouette = new THREE.ShapeGeometry(new THREE.Shape(data.outline.map(([u, n]) => new THREE.Vector2(u, n)))).rotateX(Math.PI / 2);
-    const ghost = new THREE.Group(), ghostEdge = createZone(data.outline, INK.stop, 0.9);
-    ghost.add(new THREE.Mesh(silhouette, ghostLook), ghostEdge);
-    const mark = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), new THREE.MeshBasicMaterial({ color: INK.stop, transparent: true, depthTest: false }));
-    mark.renderOrder = 6;
-    scene.add(ghost, mark);
-    let rollOn = data.hit[0][0], closest = null;     // closest: [gap, x, y, x, y, height], ends on the two aircraft
-    function placeCheck(dt) {
-        const at = Math.max(0, shown), [x, y, theta] = data.moving[at], [roll, hx, hy, height] = data.hit[at];
-        closest = data.near[at].filter(([gap]) => gap < GAP_SHOWN).sort((a, b) => a[0] - b[0])[0] ?? null;
-        gapLine.set(!!closest, closest?.[0], closest && v3(closest[1], closest[5], closest[2]), closest && v3(closest[3], closest[5], closest[4]));
-        // It moves tail first, so straight on is away from the nose.
-        rollOn += (roll - rollOn) * Math.min(1, dt * 4);
-        applyAircraftPose(ghost, { ...ahead({ x, y }, theta, -rollOn), theta });
-        ghost.position.y = WING_HEIGHT;
-        mark.position.lerp(v3(hx, height, hy), mark.position.lengthSq() ? Math.min(1, dt * 4) : 1);
-    }
+    // ---- the yellow area on aircraft that are close to each other ----
+    const closeArea = createCloseArea(scene, data.outline, data.room, CLOSE, data.parked.length);
+    const parkedAt = data.parked.map(([x, y, theta]) => ({ x, y, theta })), closeAt = v3(0, 0, 0);
 
     // ---- where the moving aircraft is in the picture that is shown ----
-    let shown = -1, mediaTime = 0;
+    let shown = -1, mediaTime = 0, viewNow;
     const track = video.requestVideoFrameCallback ? (_now, { mediaTime: t }) => { mediaTime = t; video.requestVideoFrameCallback(track); } : null;
     if (track) video.requestVideoFrameCallback(track);
     function placeMover() {
@@ -165,9 +150,14 @@ export async function createRealHangar(host, panel, onLost) {
         const [x, y, theta] = data.moving[at], nose = ahead({ x, y }, theta, NOSE_GEAR);
         applyAircraftPose(mover, { x, y, theta });
         tug.position.set(nose.x, 0, nose.y);
-        const { target, from } = followView(nose.x, nose.y, camera.aspect);
-        camera.position.copy(from);
-        camera.lookAt(target);
+        closeArea.place({ x, y, theta }, parkedAt);
+        // From the whole hangar, with its cameras, slowly in on the tow.
+        const t = Math.min(1, at / (data.moving.length * ARRIVE)), near = t * t * (3 - 2 * t);
+        viewNow = moveIn({ x: mid, z: center }, { x, z: y }, camera.aspect, near);
+        camera.position.copy(viewNow.from);
+        camera.lookAt(viewNow.target);
+        haze.value = HAZE.whole + (HAZE.near - HAZE.whole) * near;
+        edgeLook.opacity = 0.16 * haze.value;
         tug.rotation.y = Math.PI + data.tug[at];     // the way the real tug points in the pictures
         scene.updateMatrixWorld();
         const front = tug.localToWorld(v3(0, 0, 1)).sub(tug.position);
@@ -184,10 +174,8 @@ export async function createRealHangar(host, panel, onLost) {
     video.addEventListener('ended', () => { wanted = false; showPlay(); });
     showPlay();
 
-    // The warning about the wing comes first: another label that would cover it is left out.
-    const places = { hit: () => mark.position.clone(), tug: () => tug.localToWorld(v3(0, 0.6, MODULE)), gap: () => gapLine.middle.clone() };
+    const places = { close: () => closeAt.clone(), tug: () => tug.localToWorld(v3(0, 0.6, MODULE)), camera: () => eyes[LABELED_CAMERA].clone() };
     const labels = Object.entries(places).map(([name, at]) => ({ name, at, node: host.querySelector(`[data-label="${name}"]`) }));
-    const gapLabel = labels[2].node;
     let last = 0, visible = false, raf = 0;
     const pace = createPace();
     function draw(now) {
@@ -195,20 +183,15 @@ export async function createRealHangar(host, panel, onLost) {
         last = now;
         if (pace.isSlow(dt)) { lighten(renderer); resize(); }
         placeMover();
-        placeCheck(dt);
-        if (closest) gapLabel.firstElementChild.textContent = `${feet(closest[0])} gap`;
+        const [gap, nearX, nearY] = data.near[shown];
+        closeAt.lerp(v3(nearX, 1.3, nearY), closeAt.lengthSq() ? Math.min(1, dt * 4) : 1);
         // On a wide screen no label runs under the text on the left.
         const left = host.clientWidth < WIDE ? -0.98 : -0.2;
-        let hit = null;
         for (const { name, node, at } of labels) {
             const p = at().project(camera);
-            let on = p.z < 1 && p.x > left && p.x < 0.98 && Math.abs(p.y) < 0.95 && (name !== 'gap' || !!closest);
-            const wide = node.firstElementChild.offsetWidth, middle = name === 'hit' ? wide / 2 + 8 : 0;     // this one is centered on its point
-            const x = Math.min(host.clientWidth - middle, Math.max(middle, (p.x + 1) / 2 * host.clientWidth));
-            node.classList.toggle('is-left', !middle && x + wide + 16 > host.clientWidth);
-            const y = (1 - p.y) / 2 * host.clientHeight;
-            if (name === 'hit') hit = on ? { x, y, reach: wide / 2 } : null;
-            else if (hit && on) on = Math.abs(y - hit.y) > 60 || x > hit.x + hit.reach || x + wide < hit.x - hit.reach;
+            const on = p.z < 1 && p.x > left && p.x < 0.98 && Math.abs(p.y) < 0.95 && (name !== 'close' || gap < LABELED);
+            const x = (p.x + 1) / 2 * host.clientWidth, y = (1 - p.y) / 2 * host.clientHeight;
+            node.classList.toggle('is-left', x + node.firstElementChild.offsetWidth + 16 > host.clientWidth);
             node.classList.toggle('is-shown', on);
             if (on) node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         }
@@ -229,7 +212,6 @@ export async function createRealHangar(host, panel, onLost) {
     resize();
     // Everything is made ready while it is still hidden, so the first pictures of the fade do not stutter.
     placeMover();
-    placeCheck(1);
     await renderer.compileAsync(scene, camera);
     renderer.render(scene, camera);
     host.append(video);
@@ -238,6 +220,8 @@ export async function createRealHangar(host, panel, onLost) {
     canvas.addEventListener('webglcontextlost', () => onLost(true));
     canvas.addEventListener('webglcontextrestored', () => { renderer.setClearColor(INK.ground); shown = -1; onLost(false); });
     return {
+        /** What is in the picture now: the view on it and the moving aircraft. */
+        now: () => ({ ...viewNow, x: data.moving[shown][0], y: data.moving[shown][1], theta: data.moving[shown][2], tug: data.tug[shown] }),
         /** Starts to fetch the recording. */
         load() { if (!video.src) video.src = file('real/cameras.mp4'); },
         /** amount: 0 hidden, 1 fully shown. The recording waits until the page is atRest. */

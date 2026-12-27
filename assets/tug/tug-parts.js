@@ -1,16 +1,23 @@
 /* What the tug page's two 3D scenes draw with: colors, line and body materials, the tug and people. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 
-export const INK = { ground: 0x071424, line: 0x9fbdd0, faint: 0x35546b, bright: 0xffffff, link: 0x6ee7c8, view: 0x5aa9ff, stop: 0xff5a5a, near: 0xffc04d, person: 0xffc27a };
+export const INK = { ground: 0x071424, line: 0x9fbdd0, faint: 0x35546b, bright: 0xffffff, link: 0x6ee7c8, view: 0x5aa9ff, stop: 0xff5a5a, person: 0xffc27a };
 export const MODULE = 0.98;                    // the tug's sensor module, meters from the nose wheel
 export const LASER_HEIGHT = 0.42;              // low enough to pass under wings and find wheels and legs
-/** The one way a tow is watched, in the recording and in the simulation: from in front of the tug, moving along with it. */
-const FOLLOW_FROM = [0.75, 0.55, 1], FOLLOW_DISTANCE = 13;
 /** How far the picture is moved aside for the text, as a share of the screen: beside it on a wide one, above it on a phone. */
 export const ASIDE = { wide: 0.12, narrow: 0.14 };
-export function followView(x, z, aspect) {
+
+/** The one way a tow is watched, in the recording and in the simulation: from high up on the left. */
+const WATCH_FROM = [-0.6, 1.15, 1], NEAR = 31, FAR = 52;     // meters
+
+export function towView(x, z, aspect, distance) {
     const target = new THREE.Vector3(x, 1, z), fit = aspect < 1.25 ? 1.25 / aspect : 1;
-    return { target, from: new THREE.Vector3(...FOLLOW_FROM).setLength(FOLLOW_DISTANCE * fit).add(target) };
+    return { target, from: new THREE.Vector3(...WATCH_FROM).setLength(distance * fit).add(target) };
+}
+
+/** From the whole room around middle (moved: 0) in on the tow (moved: 1). */
+export function moveIn(middle, tow, aspect, moved) {
+    return towView(middle.x + (tow.x - middle.x) * moved, middle.z + (tow.z - middle.z) * moved, aspect, FAR * (NEAR / FAR) ** moved);
 }
 
 const ICONS = { pause: 'M7 5h3v14H7zM14 5h3v14h-3z', play: 'M8 5l11 7-11 7z', again: 'M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z' };
@@ -130,33 +137,9 @@ export function createLadder(color) {
     return root;
 }
 
-const FT = 3.28084;
-/** How close is close: under 1 m it is drawn in amber, under the 2 ft every plan keeps in red. */
-export const gapColor = gap => gap < 0.55 ? INK.stop : gap < 1 ? INK.near : INK.link;
-export const feet = meters => `${(meters * FT).toFixed(meters * FT < 10 ? 1 : 0)} ft`;
-/** A measured gap: a line between two points with a dot on each end. */
-export function createGapLine(scene) {
-    const geometry = new THREE.BufferGeometry().setFromPoints([v3(0, 0, 0), v3(0, 0, 0)]);
-    const line = new THREE.Line(geometry, lineMaterial(INK.link)), dots = new THREE.Points(geometry, new THREE.PointsMaterial({ size: 7, sizeAttenuation: false, transparent: true, depthTest: false, fog: false }));
-    line.material.depthTest = false;
-    line.renderOrder = dots.renderOrder = 5;
-    line.frustumCulled = dots.frustumCulled = false;
-    scene.add(line, dots);
-    const middle = v3(0, 0, 0);
-    return { middle, set(visible, gap, a, b, opacity = 1) {
-        line.visible = dots.visible = visible;
-        if (!visible) return;
-        geometry.attributes.position.setXYZ(0, a.x, a.y, a.z);
-        geometry.attributes.position.setXYZ(1, b.x, b.y, b.z);
-        geometry.attributes.position.needsUpdate = true;
-        middle.copy(a).lerp(b, 0.5);
-        for (const { material } of [line, dots]) { material.color.setHex(gapColor(gap)); material.opacity = opacity; }
-    } };
-}
-/** The safety zone around an aircraft, as a closed line on the floor in aircraft coordinates. */
-export function createZone(outline, color, opacity) {
-    const zone = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(outline.map(([u, n]) => v3(u, 0.08, n))), lineMaterial(color, opacity));
-    return zone;
+/** An aircraft's outline as a closed line on the floor, in aircraft coordinates. */
+export function createOutline(outline, color, opacity) {
+    return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(outline.map(([u, n]) => v3(u, 0.08, n))), lineMaterial(color, opacity));
 }
 
 /** A standing figure facing along z, in meters. */
