@@ -7,10 +7,10 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, MODULE, bodyMaterial, createPace, createTug, drawn, moveIn, lighten, lineMaterial, showAction, textBelow, v3 } from './tug-parts.js?v=20261227-39';
-import { createCloseArea } from './close-area.js?v=20261227-39';
-import { ahead } from './tug-sim.js?v=20261227-39';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261227-39';
+import { ASIDE, INK, MODULE, bodyMaterial, createPace, createTug, drawn, moveIn, lighten, lineMaterial, showAction, textBelow, v3 } from './tug-parts.js?v=20261227-40';
+import { createCloseArea } from './close-area.js?v=20261227-40';
+import { ahead } from './tug-sim.js?v=20261227-40';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261227-40';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -28,7 +28,7 @@ const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true
     <span class="tugstory_label is-close" data-label="close" aria-hidden="true"><b>Getting close</b></span>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261227-39'));
+    const response = await fetch(file('real/hangar.json?v=20261227-40'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -178,7 +178,7 @@ export async function createRealHangar(host, panel, onLost) {
     let last = 0, visible = false, raf = 0;
     const pace = createPace();
     function draw(now) {
-        const dt = Math.min(0.1, (now - last) / 1000);
+        const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));      // a first frame can be stamped before it was asked for
         last = now;
         if (pace.isSlow(dt)) { lighten(renderer); resize(); }
         placeMover();
