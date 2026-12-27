@@ -4,23 +4,18 @@ import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 export const INK = { ground: 0x071424, line: 0x9fbdd0, faint: 0x35546b, bright: 0xffffff, link: 0x6ee7c8, view: 0x5aa9ff, stop: 0xff5a5a, person: 0xffc27a };
 export const MODULE = 0.98;                    // the tug's sensor module, meters from the nose wheel
 export const LASER_HEIGHT = 0.42;              // low enough to pass under wings and find wheels and legs
-/** How far the picture is moved aside for the text, as a share of the screen: beside it on a wide one, above it on a phone. */
 /** Whether the text sits under the picture instead of beside it. The same rule is in tug-story.css and in the <picture> of the pages. */
 const BELOW = matchMedia('(max-width: 639px), (max-width: 1099px) and (max-aspect-ratio: 1/1)');
 export const textBelow = () => BELOW.matches;
+/** How far the picture is moved aside for the text, as a share of the screen: beside it on a wide one, above it on a phone. */
 export const ASIDE = { wide: 0.12, narrow: 0.14 };
 
-/** The one way a tow is watched, in the recording and in the simulation: from high up on the left. */
-const WATCH_FROM = [-0.6, 1.15, 1], NEAR = 31, FAR = 52;     // meters
+/** Where a tow is watched from: high up on the left. Angles in radians: up from the floor, and around from straight in front of the door. */
+export const WATCH = { up: 0.78, around: -0.54, whole: 52 };      // whole: meters away to see the whole hangar
 
-export function towView(x, z, aspect, distance) {
+export function towView(x, z, aspect, distance, up = WATCH.up, around = WATCH.around) {
     const target = new THREE.Vector3(x, 1, z), fit = aspect < 1.25 ? 1.25 / aspect : 1;
-    return { target, from: new THREE.Vector3(...WATCH_FROM).setLength(distance * fit).add(target) };
-}
-
-/** From the whole room around middle (moved: 0) in on the tow (moved: 1). */
-export function moveIn(middle, tow, aspect, moved) {
-    return towView(middle.x + (tow.x - middle.x) * moved, middle.z + (tow.z - middle.z) * moved, aspect, FAR * (NEAR / FAR) ** moved);
+    return { target, from: new THREE.Vector3().setFromSphericalCoords(distance * fit, Math.PI / 2 - up, around).add(target) };
 }
 
 const ICONS = { pause: 'M7 5h3v14H7zM14 5h3v14h-3z', play: 'M8 5l11 7-11 7z', again: 'M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z' };

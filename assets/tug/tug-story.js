@@ -1,12 +1,12 @@
 /* The autonomous tug story: scrolling pulls the camera back from the tug to the whole hangar, then the visitor runs a move.
    Markup: [data-tug-story] with .tugstory_stage (holds the fallback image) and one .tugstory_step per step.
    data-view-step on a step names what the scene shows there, so each page picks its own steps and words. */
-import { createSim } from './tug-sim.js?v=20261227-40';
-import { createTugScene } from './tug-scene.js?v=20261227-40';
-import { createPace, showAction } from './tug-parts.js?v=20261227-40';
-import { holdAtSteps } from './story-stops.js?v=20261227-40';
+import { createSim } from './tug-sim.js?v=20261227-41';
+import { createTugScene } from './tug-scene.js?v=20261227-41';
+import { createPace, showAction } from './tug-parts.js?v=20261227-41';
+import { holdAtSteps } from './story-stops.js?v=20261227-41';
 
-const DATA = new URL('./moves.json?v=20261227-40', import.meta.url);
+const DATA = new URL('./moves.json?v=20261227-41', import.meta.url);
 const LABEL_ROOM = 160;     // a label closer than this to the right edge is written to the left of its line
 /** What a step can show, with its place in the scene's list of views. */
 const PLACES = { tug: 0, sense: 1, link: 2, cameras: 3, plan: 4, run: 5 };
@@ -24,7 +24,7 @@ const LABELS = [
 function describe(sim) {
     const { state } = sim, ladder = state.hazard?.kind === 'ladder', blocked = sim.blocked();
     if (state.phase === 'done') return ['go', 'Parked', 'Run it again'];
-    if (state.phase === 'ready') return ['ready', 'Waiting for your OK', 'Approve'];
+    if (state.phase === 'ready') return ['ready', 'Waiting for your OK', 'Press to approve'];
     if (state.phase === 'driving') return blocked ? ['stop', ladder ? 'Slowing down for the ladder' : 'Slowing down for a person', 'Stop'] : ['go', 'The tug is driving', 'Stop'];
     if (state.v > 0) return ['stop', 'Stopping', 'Resume'];
     if (blocked && !state.hazard.leaving) return ['stop', ladder ? 'Stopped before the ladder' : 'Stopped for a person', 'Resume'];
@@ -77,7 +77,7 @@ async function mount(root) {
         ...LABELS.filter(({ to }) => to < PLACES.link || places.includes(PLACES.link)).map(label => addLabel(label)),
         ...sim.moves.map((_, k) => addLabel({ anchor: `spot${k}`, text: 'Planned spot', from: 4.5, to: 9, when: () => k === sim.state.k && sim.state.phase === 'ready' })),
         // In the plan every aircraft that is in its spot says when it flies.
-        ...sim.moves.map(({ out }, k) => addLabel({ anchor: `spot${k}`, text: out, from: 3.7, to: 4.3, when: () => isPlanned(k) }, 'is-time')),
+        ...sim.moves.map(({ out }, k) => addLabel({ anchor: `spot${k}`, text: `${out}<small>departure</small>`, from: 3.7, to: 4.3, when: () => isPlanned(k) }, 'is-time')),
         addLabel({ anchor: 'contact', text: 'Would hit here', from: 4.5, to: 9, when: () => !!sim.contact() && sim.state.hazard.kind === 'ladder' }, 'is-hit'),
         addLabel({ anchor: 'contact', text: 'Person', from: 4.5, to: 9, when: () => sim.state.hazard?.kind === 'person' })
     ];
@@ -96,14 +96,14 @@ async function mount(root) {
     const realStill = Object.assign(document.createElement('img'), { className: 'realhangar_still', alt: '' });
     let real = null, asked = false, arrived = 0;
     const showStill = lost => {
-        if (lost) realStill.src = new URL('./real/still.jpg?v=20261227-40', import.meta.url).href;
+        if (lost) realStill.src = new URL('./real/still.jpg?v=20261227-41', import.meta.url).href;
         for (const node of [realView, realPanel]) node.classList.toggle('is-still', lost);
     };
     /** Fades from the drawn hangar into the real one and back. Returns whether the drawing is fully covered. */
     function drawReal(q, now, dt) {
         if (!asked && realPanel && (q > 0.05 || now > liveAt + REAL_AFTER)) {
             asked = true;
-            import('./real-hangar.js?v=20261227-40').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
+            import('./real-hangar.js?v=20261227-41').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
                 .catch(error => {
                     console.warn('3D hangar unavailable:', error);
                     realView.replaceChildren(realStill);

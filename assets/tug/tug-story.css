@@ -14,7 +14,7 @@ body { overflow-x: clip; }
 .tugstory_label.is-shown { opacity: 1; }
 .tugstory_label::before { content: ""; position: absolute; left: 0; bottom: 0; width: 1px; height: 2.6rem; background: #6ee7c8; }
 .tugstory_label b { position: absolute; font-weight: 600; left: .55rem; padding: .3rem .5rem; border-radius: 6px; background: rgba(7,20,36,.85); }
-.tugstory_label.is-left:not(.is-close) b { left: auto; right: .55rem; }
+.tugstory_label.is-left b { left: auto; right: .55rem; }
 .tugstory_label { margin-top: -2.6rem; height: 2.6rem; line-height: 1; text-shadow: 0 0 6px #071424, 0 0 12px #071424; }
 .tugstory_steps { position: relative; z-index: 2; margin-top: calc(-1 * var(--stage-h)); pointer-events: none; }
 .tugstory_step { display: flex; align-items: center; min-height: var(--stage-h); padding: 0 clamp(1.25rem, 6vw, 6rem); }
@@ -34,10 +34,9 @@ body { overflow-x: clip; }
 .tugstory .hero-c-eyebrow { justify-content: flex-start; }
 .tugstory .hero-c-actions { justify-content: flex-start; margin-top: 1.8rem; }
 
-.tugstory_label.is-close::before { background: #ffdc00; }
-.tugstory_label.is-close b { bottom: 2.6rem; left: 0; transform: translateX(-50%); background: #ffdc00; color: #071424; text-shadow: none; }
 /* A flight time, written on the aircraft it belongs to. */
 .tugstory_label.is-time::before { display: none; }
+.tugstory_label.is-time small { display: block; font-size: .7em; font-weight: 600; }
 .tugstory_label.is-time b { left: 0; top: 1.7rem; transform: translateX(-50%); background: #6ee7c8; color: #071424; font-weight: 700; text-shadow: none; }
 .tugstory_label.is-hit::before { background: #ff5a5a; }
 .tugstory_label.is-hit b { background: rgba(150,20,30,.9); }

@@ -7,9 +7,9 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, moveIn, textBelow, towView, v3 } from './tug-parts.js?v=20261227-40';
-import { createCloseArea } from './close-area.js?v=20261227-40';
-import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261227-40';
+import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261227-41';
+import { createCloseArea } from './close-area.js?v=20261227-41';
+import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261227-41';
 
 const EAVES = 7.6, RIDGE = 9.25, FRAMES = 5, DOOR_HEIGHT = 7;
 const SENSOR_REACH = [6.5, 5.5];      // meters of floor a camera's drawn view covers to each side
@@ -298,7 +298,7 @@ export function createTugScene(container, data, sim) {
     let narrow = false, position = 0;
     const viewAt = i => {
         const view = VIEWS[i], { near, eye, at } = narrow && view.phone ? { ...view, ...view.phone } : view;
-        if (i === RECORDED) return recorded.from ? { from: recorded.from.clone(), target: recorded.target.clone() } : moveIn({ x: mid, z: (z0 + z1) / 2 }, { x: recorded.x, z: recorded.y }, camera.aspect, 0);
+        if (i === RECORDED) return recorded.from ? { from: recorded.from.clone(), target: recorded.target.clone() } : towView(mid, (z0 + z1) / 2, camera.aspect, WATCH.whole);
         if (view.follow) {
             const { center } = sim.move(), p = center[sim.sample()], spot = center[center.length - 1];
             return towView(spot.x + (p.x - spot.x) * TOW_SHARE, spot.y + (p.y - spot.y) * TOW_SHARE, camera.aspect, TOW_DISTANCE);
