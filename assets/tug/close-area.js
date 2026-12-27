@@ -1,10 +1,12 @@
-/* The yellow area on an aircraft: the part of it that is close to another one. The website's version of the product's collision areas. */
+/* The colored area on an aircraft: yellow where it is close to another one, red where it is closest. The website's version of the product's collision areas. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 
-const COLOR = 0xffdc00, FILL = 0.5, EDGE = 0.95;      // the product's yellow
+const YELLOW = 0xffdc00, RED = 0xff2028, FILL = 0.5, EDGE = 0.95;      // the product's colors
 const GROWN = 0.12;                   // meters the area reaches past the aircraft, so it stays visible around a wing
 const HEIGHT = 1.35;                  // meters, just above the wings
 const CELL = 0.1, MARGIN = 3;         // meters; the distance map around the outline
+
+const rgb = hex => `vec3(${new THREE.Color(hex).toArray().map(c => c.toFixed(4)).join(', ')})`;
 
 /** Distance to an aircraft's outline seen from above, negative inside it, as a texture in aircraft coordinates. */
 function distanceMap(outline) {
@@ -26,8 +28,9 @@ function distanceMap(outline) {
     return { texture, half };
 }
 
-/** room: [x0, y0, x1, y1] in plan meters. within: how close, in meters, counts. most: the largest number of parked aircraft. */
-export function createCloseArea(scene, outline, [x0, y0, x1, y1], within, most) {
+/** room: [x0, y0, x1, y1] in plan meters. within: how close, in meters, counts. most: the largest number of parked aircraft.
+    very: closer than this is red; without it everything is yellow. */
+export function createCloseArea(scene, outline, [x0, y0, x1, y1], within, most, very = 0) {
     const { texture, half } = distanceMap(outline), pose = () => new THREE.Vector4(1e4, 1e4, 1, 0);
     const uniforms = { map: { value: texture }, mover: { value: pose() }, parked: { value: Array.from({ length: most }, pose) }, opacity: { value: 1 } };
     const area = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
@@ -40,16 +43,18 @@ export function createCloseArea(scene, outline, [x0, y0, x1, y1], within, most) 
                 vec2 uv = own / ${(2 * half).toFixed(3)} + 0.5;
                 return any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0))) ? 99.0 : texture2D(map, uv).r;
             }
+            // How far a point is outside the part of either aircraft that has the other one within reach. Below zero is inside it.
+            float part(float moving, float still, float reach) { return min(max(moving - ${GROWN}, still - reach), max(still - ${GROWN}, moving - reach)); }
             void main() {
-                float moving = away(mover), edge = 99.0;
+                float moving = away(mover), edge = 99.0, red = 99.0;
                 for (int i = 0; i < ${most}; i++) {
                     float still = away(parked[i]);
-                    // On either aircraft, where the other one is near. Below zero is inside the area.
-                    edge = min(edge, min(max(moving - ${GROWN}, still - ${within.toFixed(2)}), max(still - ${GROWN}, moving - ${within.toFixed(2)})));
+                    edge = min(edge, part(moving, still, ${within.toFixed(2)}));
+                    red = min(red, part(moving, still, ${very.toFixed(2)}));
                 }
                 float pixel = clamp(fwidth(edge), 0.0001, 0.1), inside = 1.0 - smoothstep(-pixel, pixel, edge);
                 if (inside < 0.01 || edge > 50.0) discard;
-                gl_FragColor = vec4(${new THREE.Color(COLOR).toArray().map(c => c.toFixed(4)).join(', ')}, opacity * inside * mix(${FILL}, ${EDGE}, smoothstep(-3.0, -1.0, edge / pixel)));
+                gl_FragColor = vec4(mix(${rgb(YELLOW)}, ${rgb(RED)}, ${very > 0 ? '1.0 - smoothstep(-pixel, pixel, red)' : '0.0'}), opacity * inside * mix(${FILL}, ${EDGE}, smoothstep(-3.0, -1.0, edge / pixel)));
                 #include <colorspace_fragment>
             }` }));
     area.position.set((x0 + x1) / 2, HEIGHT, (y0 + y1) / 2);

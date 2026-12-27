@@ -1,5 +1,6 @@
 /* The line-drawn hangar: aircraft, tug, data link and sensor views, drawn from the simulation's state.
-   createTugScene(container, data, sim) -> { ready, draw(q), resize(), lighten(), anchor(name), record(now) }
+   createTugScene(container, data, sim, places) -> { ready, draw(q), view(q), resize(), lighten(), anchor(name), record(now) }
+   places: the story positions this page stops at, in order.
    q is the story position: 0 the tug, 1 its own sensors, 2 the data link, 3 the recorded tow, 4 the whole plan, 5 one move.
    The hangar is the recorded one (see real-hangar.js). Up to 3 the aircraft stand where the recording has them, so the drawing
    and the recording line up; after that they follow the parking plan.
@@ -7,9 +8,9 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261227-41';
-import { createCloseArea } from './close-area.js?v=20261227-41';
-import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261227-41';
+import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-42';
+import { createCloseArea } from './close-area.js?v=20261228-42';
+import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-42';
 
 const EAVES = 7.6, RIDGE = 9.25, FRAMES = 5, DOOR_HEIGHT = 7;
 const SENSOR_REACH = [6.5, 5.5];      // meters of floor a camera's drawn view covers to each side
@@ -33,7 +34,7 @@ const PHONE_AWAY = [1.6, 1.6, 1.6, 1, 1.5];      // how much farther away a phon
 
 const ease = (value, from, to) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
 
-export function createTugScene(container, data, sim) {
+export function createTugScene(container, data, sim, places) {
     const { site, hangar, opening } = data;
     const x0 = hangar.x, x1 = hangar.x + hangar.w, z0 = hangar.y, z1 = hangar.y + hangar.h;
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -120,8 +121,10 @@ export function createTugScene(container, data, sim) {
     const tugLink = createLink(v3(0, 0, 0), 5), sensorLinks = cameras.map(at => createLink(at, 0.6));
 
     // ---- tug ----
-    const { tug, lamp, lampBody } = createTug(), { tug: openingTug } = createTug();
-    scene.add(tug, openingTug);
+    const { tug, lamp, lampBody } = createTug(), { tug: openingTug } = createTug(tugPaint(renderer));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.4);      // only the solid tug is lit; everything else is drawn
+    sun.position.set(-6, 12, 9);
+    scene.add(tug, openingTug, sun);
 
     // The laser's rays, cut short by the aircraft, walls and people they reach.
     const rayLines = segments(Array.from({ length: LASER_RAYS * 2 }, () => v3(0, 0, 0)), INK.link, 0);
@@ -312,17 +315,23 @@ export function createTugScene(container, data, sim) {
         // The text sits on the left (below on a phone, where the opening text is tallest), so the scene is moved the other way.
         const w = container.clientWidth, h = container.clientHeight;
         camera.zoom = narrow ? 1 : THREE.MathUtils.lerp(Math.min(1, camera.aspect / OPENING_SHAPE), 1, ease(q, 1, 2));
-        camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - (0.21 - ASIDE.wide) * ease(q, 0, 2.5)), narrow ? h * (0.285 - (0.285 - ASIDE.narrow) * ease(q, 0, 1)) : 0, w, h);
-        const i = Math.min(VIEWS.length - 2, Math.floor(q)), f = q - i, a = viewAt(i), b = viewAt(i + 1);
-        const target = a.target.clone().lerp(b.target, f);
-        // Swing around the target and grow the distance by ratio, so the pull-back feels steady from 4 to 50 meters.
-        const sa = new THREE.Spherical().setFromVector3(a.from.sub(a.target)), sb = new THREE.Spherical().setFromVector3(b.from.sub(b.target));
-        const turn = Math.atan2(Math.sin(sb.theta - sa.theta), Math.cos(sb.theta - sa.theta));
-        const radius = sa.radius * Math.pow(sb.radius / sa.radius, f);
-        camera.position.setFromSpherical(new THREE.Spherical(radius, sa.phi + (sb.phi - sa.phi) * f, sa.theta + turn * f)).add(target);
+        camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - (0.21 - ASIDE.wide) * ease(q, 0, 2.2)), narrow ? h * (0.285 - (0.285 - ASIDE.narrow) * ease(q, 0, 1)) : 0, w, h);
+        const { from, target, radius } = viewOf(q);
+        camera.position.copy(from);
         camera.lookAt(target);
         scene.fog.near = radius * 0.9;
         scene.fog.far = radius * (2.6 + 1.2 * ease(q, 1, 3));
+    }
+    /** The view at a story position: one even move from the stop before it to the stop after it. */
+    function viewOf(q) {
+        const i = Math.max(0, places.findLastIndex((place, k) => place <= q && k < places.length - 1)), f = (q - places[i]) / (places[i + 1] - places[i]), a = viewAt(places[i]), b = viewAt(places[i + 1]);
+        // Swing around the target and grow the distance by ratio, so the pull-back feels steady from 4 to 50 meters.
+        const sa = new THREE.Spherical().setFromVector3(a.from.sub(a.target)), sb = new THREE.Spherical().setFromVector3(b.from.sub(b.target));
+        const turn = Math.atan2(Math.sin(sb.theta - sa.theta), Math.cos(sb.theta - sa.theta));
+        const grow = sb.radius / sa.radius, radius = sa.radius * grow ** f;
+        // The target moves about as fast as the view widens, so what was in the middle does not rush out of the picture.
+        const target = a.target.lerp(b.target, Math.abs(grow - 1) < 0.01 ? f : ((grow ** f - 1) / (grow - 1)) ** 0.75);
+        return { target, radius, from: new THREE.Vector3().setFromSpherical(new THREE.Spherical(radius, sa.phi + (sb.phi - sa.phi) * f, sa.theta + turn * f)).add(target) };
     }
 
     function resize() {
@@ -347,6 +356,7 @@ export function createTugScene(container, data, sim) {
         /** Follows the recording: the view on it and where its moving aircraft is. */
         record(now) { recorded = now; },
         lighten: () => lighten(renderer),
+        view: viewOf,
         /** Where an anchor is on screen, in CSS pixels of the container. */
         anchor(name) {
             const p = anchors[name]().project(camera);

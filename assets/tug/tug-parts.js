@@ -71,52 +71,97 @@ function tire(radius, width) {
     return new THREE.LatheGeometry(profile.map(([r, x]) => new THREE.Vector2(r, x)), 36).rotateZ(Math.PI / 2);
 }
 
+/** What a solid tug is made of. The surroundings give its paint and metal something to reflect: a dark room with two long lamps. */
+export function tugPaint(renderer) {
+    const room = new THREE.Scene(), generator = new THREE.PMREMGenerator(renderer);
+    room.background = new THREE.Color(0x1a2733);
+    for (const [x, y, z, w, d, strength] of [[-3, 5, 2, 1.6, 9, 14], [4, 5, 0, 1.6, 9, 9], [0, 1.5, 8, 7, 0.8, 5]]) {
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1).multiplyScalar(strength) }));
+        lamp.position.set(x, y, z);
+        room.add(lamp);
+    }
+    const envMap = generator.fromScene(room, 0.03).texture;
+    generator.dispose();
+    const solid = (color, roughness, metalness = 0, more = {}) => new THREE.MeshPhysicalMaterial({ color, roughness, metalness, envMap, side: THREE.DoubleSide, ...more });
+    const light = color => new THREE.MeshBasicMaterial({ color, toneMapped: false });
+    return { body: solid(0xb3bcc3, 0.42, 0, { clearcoat: 0.8, clearcoatRoughness: 0.2 }), trim: solid(0x2a3138, 0.6), rubber: solid(0x15181b, 0.92), metal: solid(0xb4bcc2, 0.3, 1), module: solid(0x10161c, 0.35, 0.2, { clearcoat: 1 }),
+        stop: solid(0xd3261f, 0.35, 0, { clearcoat: 1 }), lamp: light(INK.link), head: light(0xf3f8ff), edge: 0.16 };
+}
+/** The same tug as a line drawing. */
+const DRAWN = () => ({ body: bodyMaterial(INK.line, 0.3), trim: bodyMaterial(INK.line, 0.3), rubber: bodyMaterial(INK.line, 0.12), metal: bodyMaterial(INK.line, 0.3), module: bodyMaterial(INK.line, 0.3),
+    stop: bodyMaterial(INK.stop, 1), lamp: bodyMaterial(INK.link, 1), head: bodyMaterial(INK.line, 0.3), edge: 1 });
+
 /** A made-up low tug of a realistic size, on purpose unlike any make: nose wheel at the origin, front pointing away from the aircraft (+z). */
-export function createTug(tugBody = bodyMaterial(INK.line, 0.3), dark = bodyMaterial(INK.line, 0.12)) {
-    const tugLine = lineMaterial(INK.bright), detail = lineMaterial(INK.line, 0.7), lamp = lineMaterial(INK.link), lampBody = bodyMaterial(INK.link, 1);
+export function createTug(paint = DRAWN()) {
+    const { body, trim, rubber, metal, edge } = paint;
+    const tugLine = lineMaterial(INK.bright, edge), detail = lineMaterial(INK.line, 0.7 * edge), lamp = lineMaterial(INK.link), lampBody = paint.lamp, green = lineMaterial(INK.link, edge < 1 ? 0.5 : 1);
     const tug = new THREE.Group();
-    const add = (geometry, x, y, z, line = tugLine, body = tugBody) => {
-        const item = drawn(geometry, body, line);
+    const add = (geometry, x, y, z, material = body, line = detail) => {
+        const item = drawn(geometry, material, line);
         item.position.set(x, y, z);
         tug.add(item);
         return item;
     };
+    const across = item => { item.rotation.z = Math.PI / 2; return item; };
     /** A rounded part of the body between two heights, with its upper and lower edge drawn. */
-    const block = (d, from, to, line = tugLine, body = tugBody) => {
+    const block = (d, from, to, material = body, line = tugLine) => {
         const bevel = Math.min(0.03, (to - from) / 3), shape = deck(d - bevel);
-        const geometry = new THREE.ExtrudeGeometry(shape, { depth: to - from - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 12 }).rotateX(Math.PI / 2);
-        const item = new THREE.Mesh(geometry, body);
+        const geometry = new THREE.ExtrudeGeometry(shape, { depth: to - from - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 6, curveSegments: 20 }).rotateX(Math.PI / 2);
+        const item = new THREE.Mesh(geometry, material);
         item.position.y = to - bevel;
         tug.add(item);
         for (const [grow, y] of [[-bevel, to], [0, to - bevel], [0, from + bevel]]) {
-            const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(deck(d + grow).getPoints(12).map(p => v3(p.x, y, p.y))), line);
-            tug.add(edge);
+            tug.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(deck(d + grow).getPoints(20).map(p => v3(p.x, y, p.y))), line));
         }
     };
-    block(0, 0.12, 0.3);
-    block(0.008, 0.19, 0.215, lamp, lampBody);     // a light all the way around shows what the tug is doing
-    block(-0.07, 0.29, 0.35, detail);
-    // The fork around the nose wheel, with the plate the wheel rests on.
-    for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.07, 0.09, 0.62), s * 0.25, 0.17, 0.1, detail);
-    for (const z of [-0.19, 0.2]) add(new THREE.BoxGeometry(0.44, 0.05, 0.05), 0, 0.15, z, detail, dark);
+    block(0.006, 0.1, 0.19, trim, detail);         // bumper
+    block(0, 0.18, 0.31);
+    block(0.008, 0.19, 0.208, lampBody, lamp);     // a light all the way around shows what the tug is doing
+    block(-0.07, 0.29, 0.35, body, detail);
+    // Battery cover with its louvers and a grab handle, and the head lamps.
+    add(new THREE.BoxGeometry(0.36, 0.012, 0.26), 0, 0.352, 0.7, trim);
+    for (let i = 0; i < 5; i++) add(new THREE.BoxGeometry(0.28, 0.012, 0.016), 0, 0.362, 0.62 + i * 0.038, metal);
+    for (const s of [-1, 1]) {
+        across(add(new THREE.CapsuleGeometry(0.026, 0.05, 6, 16), s * 0.16, 0.245, 1.318, paint.head));
+        add(new THREE.CylinderGeometry(0.009, 0.009, 0.05, 10), s * 0.12, 0.37, 1.18, metal);
+    }
+    across(add(new THREE.CylinderGeometry(0.01, 0.01, 0.26, 12), 0, 0.395, 1.18, metal));
+    // The fork around the nose wheel, with the rollers that hold it and the strap's winch.
+    for (const s of [-1, 1]) {
+        add(new THREE.BoxGeometry(0.07, 0.09, 0.62), s * 0.25, 0.17, 0.1, trim);
+        for (const z of [-0.12, 0.1, 0.32]) across(add(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 6), s * 0.292, 0.17, z, metal));
+    }
+    for (const z of [-0.19, 0.2]) across(add(new THREE.CylinderGeometry(0.03, 0.03, 0.44, 20), 0, 0.15, z, metal));
+    across(add(new THREE.CylinderGeometry(0.045, 0.045, 0.2, 24), 0, 0.37, 0.36, metal));
+    for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.02, 0.1, 0.12), s * 0.12, 0.36, 0.36, trim);
     for (const { x, z, radius, width } of [DRIVE, STEER]) for (const s of [-1, 1]) {
-        add(tire(radius, width), s * x, radius, z, detail, dark);
-        const hub = add(new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width * 0.8, 28), s * x, radius, z);
-        hub.rotation.z = Math.PI / 2;
+        add(tire(radius, width), s * x, radius, z, rubber);
+        // Tread grooves.
+        for (const o of [-0.17, 0, 0.17]) add(new THREE.TorusGeometry(radius - 0.001, 0.004, 6, 48).rotateY(Math.PI / 2), s * x + o * width, radius, z, trim, lineMaterial(INK.line, 0));
+        across(add(new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width * 0.8, 36), s * x, radius, z, metal, tugLine));
+        across(add(new THREE.CylinderGeometry(radius * 0.2, radius * 0.24, width * 1.02, 24), s * x, radius, z, trim));
         for (let i = 0; i < 5; i++) {
-            const a = i / 5 * Math.PI * 2, r = radius * 0.32;
-            add(new THREE.CylinderGeometry(radius * 0.07, radius * 0.07, width * 0.9, 10), s * x, radius + Math.cos(a) * r, z + Math.sin(a) * r, detail, dark).rotation.z = Math.PI / 2;
+            const a = i / 5 * Math.PI * 2, r = radius * 0.36;
+            across(add(new THREE.CylinderGeometry(radius * 0.06, radius * 0.06, width * 0.92, 6), s * x, radius + Math.cos(a) * r, z + Math.sin(a) * r, trim));
         }
     }
     // Mudguards over the drive wheels.
     const { x, z, radius, width } = DRIVE, inner = radius + 0.025, outer = inner + 0.02, guard = new THREE.Shape();
     guard.absarc(0, 0, outer, 0.15, Math.PI - 0.5, false);
     guard.absarc(0, 0, inner, Math.PI - 0.5, 0.15, true);
-    for (const s of [-1, 1]) add(new THREE.ExtrudeGeometry(guard, { depth: width + 0.02, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, -(width + 0.02) / 2).rotateY(-Math.PI / 2), s * x, radius, z);
-    // On top: stop button, sensor module and its laser.
-    add(new THREE.CylinderGeometry(0.055, 0.055, 0.045, 20), 0, 0.37, 0.52, lineMaterial(INK.stop), bodyMaterial(INK.stop, 1));
-    add(new THREE.BoxGeometry(0.24, 0.1, 0.2), 0, 0.36, MODULE, lineMaterial(INK.link));
-    add(new THREE.CylinderGeometry(0.06, 0.06, 0.07, 28), 0, LASER_HEIGHT + 0.02, MODULE, lineMaterial(INK.link), bodyMaterial(INK.link, 0.9));
+    for (const s of [-1, 1]) add(new THREE.ExtrudeGeometry(guard, { depth: width + 0.02, bevelEnabled: false, curveSegments: 28 }).translate(0, 0, -(width + 0.02) / 2).rotateY(-Math.PI / 2), s * x, radius, z, body, tugLine);
+    // Stop button on its collar.
+    add(new THREE.CylinderGeometry(0.06, 0.066, 0.02, 28), 0.2, 0.36, 0.5, trim);
+    add(new THREE.CylinderGeometry(0.045, 0.036, 0.04, 28), 0.2, 0.39, 0.5, paint.stop, lineMaterial(INK.stop, edge));
+    // The added sensor module: a box with two lenses on a plate, its laser on top and its cable to the tug.
+    add(new THREE.BoxGeometry(0.3, 0.014, 0.24), 0, 0.356, MODULE, metal);
+    add(new THREE.BoxGeometry(0.22, 0.075, 0.17), 0, 0.4, MODULE, paint.module, green);
+    for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.02, 0.02, 0.012, 24).rotateX(Math.PI / 2), s * 0.06, 0.4, MODULE + 0.088, metal, green);
+    add(new THREE.CylinderGeometry(0.052, 0.056, 0.02, 32), 0, LASER_HEIGHT + 0.026, MODULE, metal);
+    add(new THREE.CylinderGeometry(0.05, 0.05, 0.028, 32), 0, LASER_HEIGHT + 0.05, MODULE, lampBody, lamp);
+    add(new THREE.CylinderGeometry(0.044, 0.052, 0.022, 32), 0, LASER_HEIGHT + 0.075, MODULE, paint.module);
+    const cable = new THREE.CatmullRomCurve3([v3(-0.1, 0.39, MODULE - 0.08), v3(-0.16, 0.375, MODULE - 0.14), v3(-0.2, 0.365, 0.72), v3(-0.19, 0.345, 0.6)]);
+    tug.add(new THREE.Mesh(new THREE.TubeGeometry(cable, 24, 0.008, 8), rubber));
     return { tug, lamp, lampBody };
 }
 

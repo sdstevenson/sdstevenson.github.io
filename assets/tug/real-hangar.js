@@ -1,16 +1,16 @@
 /* A real hangar in 3D: the recorded pictures of its six ceiling cameras wrapped over the floor and the aircraft, with the
-   self-driving tug, the cameras' views and the collision areas drawn on top. The view starts with the whole hangar, then
+   crew's tug, the cameras' views and the collision areas drawn on top. The view starts with the whole hangar, then
    slowly moves in on the tow and around the front of its aircraft while it plays.
-   createRealHangar(host, panel, onLost) -> { load(), show(amount, atRest), now() }
+   createRealHangar(host, panel, onLost) -> { load(), show(amount, atRest, view), now() }
    host is the element it draws in. panel holds the [data-play] button.
    onLost(true) says that the browser took the graphics memory away, onLost(false) that it is back. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, MODULE, createPace, createTug, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261227-41';
-import { createCloseArea } from './close-area.js?v=20261227-41';
-import { ahead } from './tug-sim.js?v=20261227-41';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261227-41';
+import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-42';
+import { createCloseArea } from './close-area.js?v=20261228-42';
+import { ahead } from './tug-sim.js?v=20261228-42';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-42';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -18,18 +18,20 @@ const WING = '#ece7dc', WING_FROM = 0.75;       // beyond this distance from the
 const NOSE_GEAR = 3.18;                         // meters from the SR22's center to its nose wheel
 const EAVES = 7.6, RIDGE = 9.25, WALL_HEIGHT = 3.4, DOOR = { from: 0.3, to: 20, height: 7 };
 const APRON = 0.5, LIFT = 0.02;
-const CLOSE = 2;                                // meters; aircraft closer than this are marked yellow
+const CLOSE = 2, VERY_CLOSE = 1.25;             // meters; aircraft closer than this are marked yellow, and red
 const ARRIVE = 0.85;                             // share of the recording after which the view has moved in
 const END = { distance: 29, phone: 23, up: 0.74, around: 1, back: 2.4 };      // the last view: past the nose, on a point this far behind the aircraft's center
 const HAZE = { whole: 3.4, near: 0.5 }, CAMERA_SIZE = { whole: 2, near: 0.7 };      // the cameras and their views stand out while the whole hangar is shown
 const FOLLOW = 4, RETURN = 3;                    // how quickly the view catches up with the recording, per second; seconds it takes back to the start
 const LABELED_CAMERA = 3, LABELED_UNTIL = 0.4;   // which camera has its name on it, and the share of the way in after which it goes
 
-const OVERLAY = `<span class="tugstory_label" data-label="tug" aria-hidden="true"><b>Drawn-in tug, June 2027</b></span>
-    <span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>`;
+const CRADLE = [0.005, -1.16];                   // where the tug's model holds the nose wheel: right and front, in meters
+const TUG_SHADE = 0.72;                          // as bright as the hangar's lamps make it in the pictures
+
+const OVERLAY = `<span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261227-41'));
+    const response = await fetch(file('real/hangar.json?v=20261228-42'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -90,7 +92,7 @@ export async function createRealHangar(host, panel, onLost) {
     lines(grid, INK.faint, 0.25);
 
     // ---- aircraft: painted by the cameras, plain colors where no camera looks ----
-    const gltf = await new GLTFLoader().loadAsync(file('../hangar3d/models/cirrus_sr22.glb'));
+    const loader = new GLTFLoader(), gltf = await loader.loadAsync(file('../hangar3d/models/cirrus_sr22.glb'));
     let shape;
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(node => { if (node.isMesh) shape = node.geometry.clone().applyMatrix4(node.matrixWorld); });
@@ -132,16 +134,19 @@ export async function createRealHangar(host, panel, onLost) {
         scene.add(beam, new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges), edgeLook));
         return box;
     });
-    const paintOf = color => new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-    const { tug } = createTug(paintOf(0xe4e6e2), paintOf(0x23292f));
+    // The crew's tug, from Starlight's own models, held at the nose wheel and pointing away from the aircraft.
+    const tug = new THREE.Group(), { scene: tugModel } = await loader.loadAsync(file('models/tug.glb'));
+    tugModel.position.set(-CRADLE[0], 0, -CRADLE[1]);
+    tugModel.traverse(node => { if (node.isMesh) node.material.color.multiplyScalar(TUG_SHADE); });
+    tug.add(tugModel);
     scene.add(tug);
 
-    // ---- the yellow area on aircraft that are close to each other ----
-    const closeArea = createCloseArea(scene, data.outline, data.room, CLOSE, data.parked.length);
+    // ---- the yellow and red areas on aircraft that are close to each other ----
+    const closeArea = createCloseArea(scene, data.outline, data.room, CLOSE, data.parked.length, VERY_CLOSE);
     const parkedAt = data.parked.map(([x, y, theta]) => ({ x, y, theta }));
 
     // ---- where the moving aircraft is in the picture that is shown ----
-    let shown = -1, mediaTime = 0, viewNow;
+    let shown = -1, mediaTime = 0, viewNow, passing = null;     // passing: the drawing's view while the page is on its way here
     const track = video.requestVideoFrameCallback ? (_now, { mediaTime: t }) => { mediaTime = t; video.requestVideoFrameCallback(track); } : null;
     if (track) video.requestVideoFrameCallback(track);
     function placeMover() {
@@ -168,8 +173,9 @@ export async function createRealHangar(host, panel, onLost) {
         near = THREE.MathUtils.smootherstep(clock / (length * ARRIVE), 0, 1);
         viewNow = towView(lerp(mid, lookAt.x, near), lerp(center, lookAt.y, near), camera.aspect,
             WATCH.whole * ((textBelow() ? END.phone : END.distance) / WATCH.whole) ** near, lerp(WATCH.up, END.up, near), lerp(WATCH.around, END.around, near));
-        camera.position.copy(viewNow.from);
-        camera.lookAt(viewNow.target);
+        const { from, target } = passing ?? viewNow;
+        camera.position.copy(from);
+        camera.lookAt(target);
         camera.updateMatrixWorld();
         haze.value = lerp(HAZE.whole, HAZE.near, near);
         edgeLook.opacity = 0.16 * haze.value;
@@ -185,7 +191,7 @@ export async function createRealHangar(host, panel, onLost) {
     video.addEventListener('ended', () => { wanted = false; showPlay(); });
     showPlay();
 
-    const places = { tug: () => tug.localToWorld(v3(0, 0.6, MODULE)), camera: () => eyes[LABELED_CAMERA].clone() };
+    const places = { camera: () => eyes[LABELED_CAMERA].clone() };
     const labels = Object.entries(places).map(([name, at]) => ({ name, at, node: host.querySelector(`[data-label="${name}"]`) }));
     let last = 0, visible = false, raf = 0;
     const pace = createPace();
@@ -234,8 +240,9 @@ export async function createRealHangar(host, panel, onLost) {
         now: () => ({ ...viewNow, x: data.moving[shown][0], y: data.moving[shown][1], theta: data.moving[shown][2], tug: data.tug[shown] }),
         /** Starts to fetch the recording. */
         load() { if (!video.src) video.src = file('real/cameras.mp4'); },
-        /** amount: 0 hidden, 1 fully shown. The recording waits until the page is atRest. */
-        show(amount, atRest) {
+        /** amount: 0 hidden, 1 fully shown. The recording waits until the page is atRest. view: where to look from instead, while the page is on its way. */
+        show(amount, atRest, view = null) {
+            passing = view;
             const on = amount > 0.01;
             host.style.opacity = amount.toFixed(3);
             host.classList.toggle('is-shown', amount > 0.9);
