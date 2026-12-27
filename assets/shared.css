@@ -365,9 +365,10 @@
         box-shadow: -8px 0 40px rgba(0,0,0,0.4);
         overflow-y: auto;
         transform: translateX(100%);
-        transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+        visibility: hidden; /* keeps the closed menu out of Tab order */
+        transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), visibility 0s 0.35s;
       }
-      .snav-mobile.open { transform: translateX(0); }
+      .snav-mobile.open { transform: translateX(0); visibility: visible; transition-delay: 0s; }
       .snav-mobile-links {
         list-style: none; margin: 0; padding: 0;
         display: flex; flex-direction: column; gap: 0.125rem;

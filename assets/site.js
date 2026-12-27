@@ -179,6 +179,8 @@ function initSharedNavBehavior(navHeader) {
   }
   function closeMobileMenu() {
     if (!mobile) return;
+    // The closed menu is hidden, so hand keyboard focus back to the menu button.
+    if (hamburger && mobile.contains(document.activeElement)) hamburger.focus({ preventScroll: true });
     mobile.classList.remove('open');
     if (mobileOverlay) mobileOverlay.classList.remove('open');
     document.body.classList.remove('scroll-locked');
@@ -187,8 +189,9 @@ function initSharedNavBehavior(navHeader) {
   if (closeBtn)      closeBtn.addEventListener('click', closeMobileMenu);
   if (mobileOverlay) mobileOverlay.addEventListener('click', closeMobileMenu);
 
-  // Close mobile menu when a contact CTA is clicked
+  // Close mobile menu when a link or contact CTA is clicked (a link can point at the page you are on)
   if (mobile) {
+    mobile.querySelectorAll('a:not([data-open-contact])').forEach(el => el.addEventListener('click', closeMobileMenu));
     mobile.querySelectorAll('[data-open-contact]').forEach(el =>
       el.addEventListener('click', (e) => { e.preventDefault(); closeMobileMenu(); })
     );
