@@ -10,13 +10,14 @@ import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from '../hangar3d/lib/three/examples/jsm/controls/OrbitControls.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-56';
-import { createCloseArea } from './close-area.js?v=20261228-56';
-import { ahead } from './tug-sim.js?v=20261228-56';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-56';
+import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-57';
+import { createCloseArea } from './close-area.js?v=20261228-57';
+import { ahead } from './tug-sim.js?v=20261228-57';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-57';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#e4e4e1', '#4d6570', '#47596a', '#c4611d', '#b3121d'];     // four parked aircraft, then the moving one
+const WING = '#ece7dc', WING_FROM = 0.75;       // beyond this distance from the center line an aircraft is wing-colored
 const NOSE_GEAR = 3.18;                         // meters from the SR22's center to its nose wheel
 const EAVES = 7.6, RIDGE = 9.25, WALL_HEIGHT = 3.4, DOOR = { from: 0.3, to: 20, height: 7 };
 const APRON = 0.5, LIFT = 0.02;
@@ -24,9 +25,6 @@ const CLOSE = 2, VERY_CLOSE = 1.25;             // meters; aircraft closer than 
 const ARRIVE = 0.72;                             // share of the recording after which the view has moved in
 const END = { distance: 21, phone: 16, up: 0.62, around: 0.9, back: 0.9, side: 1.8 };      // the last view: past the nose, on a point this far behind the aircraft's center and beside it, toward the closest one
 const HAZE = { whole: 3.4, near: 0 }, CAMERA_SIZE = { whole: 2, near: 0.7 };      // how strongly the cameras' views are drawn, and how large the cameras are, far away and moved in
-const CLEAN = { from: 0.15, to: 0.6 }, SHADOW = 0.45;      // the share of the way in over which the camera pictures give way to the plain model; how dark its shadows are
-// To compare: ?look=cameras, ?look=floor or ?look=model at the end of the address. Remove once one is chosen.
-const LOOK = new URLSearchParams(location.search).get('look'), LOOKS = { cameras: () => [0, 0], floor: () => [1, 0], model: () => [1, 1] };
 const FOLLOW = 4, RETURN = 3;                    // how quickly the view catches up with the recording, per second; seconds it takes back to the start
 const REACH = { from: 5, to: 80, low: 1.42 };      // how close and far visitors can move the view in meters, and how low, in radians from straight above
 const ZOOM = 1.35, GLIDE = 0.7;                  // how much one press on + or - moves in; seconds the view takes back to the slow move
@@ -35,7 +33,7 @@ const LABELED_CAMERA = 3, LABELED_UNTIL = 0.4;   // which camera has its name on
 const OVERLAY = `<span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>`;
 
 export async function createRealHangar(host, panel, onLost, { aside = true, movable = false } = {}) {
-    const response = await fetch(file('real/hangar.json?v=20261228-56'));
+    const response = await fetch(file('real/hangar.json?v=20261228-57'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,19 +45,9 @@ export async function createRealHangar(host, panel, onLost, { aside = true, mova
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7885, 2.4));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.radius = 5;
-    sun.shadow.normalBias = 0.05;
-    sun.target.position.set(mid, 0, (z0 + z1) / 2);
-    sun.position.set(mid - 5, 26, (z0 + z1) / 2 + 6);
-    Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 60 });
-    scene.add(sun.target);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.VSMShadowMap;
-    renderer.shadowMap.autoUpdate = false;      // only when the aircraft has moved
+    sun.position.set(-8, 20, 14);
     scene.add(sun);
-    const wrap = createCameraWrap(renderer, scene, data.cameras, file('real/mask.png'), { url: file('real/floor.jpg?v=20261228-56'), room: [x0, z0, x1, z1 + APRON] });
+    const wrap = createCameraWrap(renderer, scene, data.cameras, file('real/mask.png'), { url: file('real/floor.jpg?v=20261228-57'), room: [x0, z0, x1, z1 + APRON] });
 
     host.innerHTML = OVERLAY;
     host.prepend(renderer.domElement);
@@ -87,11 +75,6 @@ export async function createRealHangar(host, panel, onLost, { aside = true, mova
     };
     const width = x1 - x0, depth = z1 - z0, center = z0 + depth / 2;
     surface(width, depth + APRON, m => { m.rotation.x = -Math.PI / 2; m.position.set(mid, LIFT, center + APRON / 2); }, 'floor');
-    const shadows = new THREE.Mesh(new THREE.PlaneGeometry(width, depth + APRON), new THREE.ShadowMaterial({ opacity: 0, transparent: true }));
-    shadows.rotation.x = -Math.PI / 2;
-    shadows.position.set(mid, LIFT * 2, center + APRON / 2);
-    shadows.receiveShadow = true;
-    scene.add(shadows);
     surface(depth, WALL_HEIGHT, m => { m.rotation.y = Math.PI / 2; m.position.set(x0, WALL_HEIGHT / 2, center); });
     surface(depth, WALL_HEIGHT, m => { m.rotation.y = -Math.PI / 2; m.position.set(x1, WALL_HEIGHT / 2, center); });
     const lines = (pairs, color, opacity) => {
@@ -117,8 +100,10 @@ export async function createRealHangar(host, panel, onLost, { aside = true, mova
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(node => { if (node.isMesh) shape = node.geometry.clone().applyMatrix4(node.matrixWorld); });
     const aircraft = PAINT.map(paint => {
-        const mesh = new THREE.Mesh(shape, wrap.install(new THREE.MeshStandardMaterial({ color: paint, roughness: 0.45, side: THREE.DoubleSide }), 'aircraft'));
-        mesh.castShadow = true;
+        const geometry = shape.clone(), at = geometry.attributes.position, colors = new Float32Array(at.count * 3), body = new THREE.Color(paint), wing = new THREE.Color(WING);
+        for (let i = 0; i < at.count; i++) (Math.abs(at.getX(i)) > WING_FROM ? wing : body).toArray(colors, i * 3);
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        const mesh = new THREE.Mesh(geometry, wrap.install(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide }), 'aircraft'));
         mesh.layers.enable(OCCLUDER_LAYER);
         scene.add(mesh);
         return mesh;
@@ -171,7 +156,6 @@ export async function createRealHangar(host, panel, onLost, { aside = true, mova
         const front = v3(0, 0, 1).applyAxisAngle(THREE.Object3D.DEFAULT_UP, Math.PI + data.tug[at]);     // the way the tug points in the pictures
         wrap.uniforms.wrapTug.value.set(nose.x, nose.y, front.x, front.z);
         wrap.updateDepth();
-        renderer.shadowMap.needsUpdate = true;
     }
 
     // ---- the view: one slow move, on its own clock so it is smooth between the recording's pictures ----
@@ -226,10 +210,6 @@ export async function createRealHangar(host, panel, onLost, { aside = true, mova
         }
         camera.updateMatrixWorld();
         haze.value = lerp(HAZE.whole, HAZE.near, near);
-        // Up close the camera pictures are blurry, so on the way in they give way to the plain model.
-        const turn = THREE.MathUtils.smoothstep(near, CLEAN.from, CLEAN.to), clean = LOOKS[LOOK]?.(turn) ?? [turn, turn];
-        wrap.uniforms.wrapClean.value.set(...clean);
-        shadows.material.opacity = SHADOW * clean[0];
         edgeLook.opacity = 0.16 * haze.value;
         // The cameras and their views fade away on the way in, so nothing covers the close parts.
         boxBody.opacity = boxLine.opacity = 1 - near;
