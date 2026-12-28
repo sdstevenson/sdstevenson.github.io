@@ -48,6 +48,10 @@ body { overflow-x: clip; }
 .tugstory_play:hover { background: rgba(159,189,208,.3); }
 .tugstory_play:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
 .tugstory_play svg { width: 1.4rem; height: 1.4rem; }
+/* Whose hangar it is, next to the recording's button. */
+.tugstory_site { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.2rem; }
+.tugstory_site .tugstory_play { flex: none; margin: 0; }
+.tugstory_site img { width: 8rem; height: auto; }
 .tugstory_day { display: flex; align-items: center; gap: 1.1rem; margin-top: 1.4rem; }
 .tugstory_day .tugstory_play { flex: none; margin: 0; }
 .tugstory .tugstory_day p { font-size: .9rem; font-weight: 600; }
@@ -99,7 +103,8 @@ body { overflow-x: clip; }
 @media (max-width: 639px), (max-width: 1099px) and (max-aspect-ratio: 1/1) {
   .tugstory .tugstory_tag { margin-bottom: .5rem; padding: .3rem .8rem .3rem .6rem; font-size: 1rem; }
   .realhangar_view .tugstory_label { font-size: .75rem; }
-  .tugstory_day { margin-top: .8rem; }
+  .tugstory_day, .tugstory_site { margin-top: .8rem; }
+  .tugstory_site img { width: 6.5rem; }
   .tugstory_label.is-time b { padding: .2rem .35rem; font-size: .72rem; }
 }
 
@@ -129,7 +134,8 @@ body { overflow-x: clip; }
   .tugstory .tugstory_status { margin: .5rem 0 .4rem; }
   .tugstory_buttons button { min-height: 2.75rem; padding: .4rem; }
   .tugstory_play { margin-top: .5rem; }
-  .tugstory_day { margin-top: .5rem; gap: .7rem; }
+  .tugstory_day, .tugstory_site { margin-top: .5rem; gap: .7rem; }
+  .tugstory_site img { width: 6rem; }
   .tugstory_day li { padding: .2rem .35rem; font-size: .8rem; }
 }
 

@@ -7,10 +7,10 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-42';
-import { createCloseArea } from './close-area.js?v=20261228-42';
-import { ahead } from './tug-sim.js?v=20261228-42';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-42';
+import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-43';
+import { createCloseArea } from './close-area.js?v=20261228-43';
+import { ahead } from './tug-sim.js?v=20261228-43';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-43';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -19,8 +19,8 @@ const NOSE_GEAR = 3.18;                         // meters from the SR22's center
 const EAVES = 7.6, RIDGE = 9.25, WALL_HEIGHT = 3.4, DOOR = { from: 0.3, to: 20, height: 7 };
 const APRON = 0.5, LIFT = 0.02;
 const CLOSE = 2, VERY_CLOSE = 1.25;             // meters; aircraft closer than this are marked yellow, and red
-const ARRIVE = 0.85;                             // share of the recording after which the view has moved in
-const END = { distance: 29, phone: 23, up: 0.74, around: 1, back: 2.4 };      // the last view: past the nose, on a point this far behind the aircraft's center
+const ARRIVE = 0.75;                             // share of the recording after which the view has moved in
+const END = { distance: 24, phone: 20, up: 0.58, around: 0.9, back: 2.4, side: 2 };      // the last view: past the nose, on a point this far behind the aircraft's center and beside it, toward the closest one
 const HAZE = { whole: 3.4, near: 0.5 }, CAMERA_SIZE = { whole: 2, near: 0.7 };      // the cameras and their views stand out while the whole hangar is shown
 const FOLLOW = 4, RETURN = 3;                    // how quickly the view catches up with the recording, per second; seconds it takes back to the start
 const LABELED_CAMERA = 3, LABELED_UNTIL = 0.4;   // which camera has its name on it, and the share of the way in after which it goes
@@ -31,7 +31,7 @@ const TUG_SHADE = 0.72;                          // as bright as the hangar's la
 const OVERLAY = `<span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261228-42'));
+    const response = await fetch(file('real/hangar.json?v=20261228-43'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -166,7 +166,7 @@ export async function createRealHangar(host, panel, onLost) {
 
     // ---- the view: one slow move, on its own clock so it is smooth between the recording's pictures ----
     const [endX, endY, endTheta] = data.moving[data.moving.length - 1], length = data.moving.length / data.fps;
-    const lookAt = ahead({ x: endX, y: endY }, endTheta, -END.back), { lerp } = THREE.MathUtils;
+    const lookAt = ahead(ahead({ x: endX, y: endY }, endTheta, -END.back), endTheta + Math.PI / 2, END.side), { lerp } = THREE.MathUtils;
     let clock = 0, near = 0;
     function placeCamera(dt) {
         clock += Math.max((video.currentTime - clock) * (1 - Math.exp(-dt * FOLLOW)), -dt * length / RETURN);

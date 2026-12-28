@@ -135,7 +135,7 @@ export function createSim(data) {
         S.s = end;
         S.v = 0;
         if (end < length) Object.assign(S, { phase: 'held', heldBy: S.hazard.kind });
-        else if (S.k < moves.length - 1) { select(S.k + 1); if (S.preview) S.phase = 'driving'; }
+        else if (S.k < moves.length - 1) { select(S.k + 1); if (S.preview && S.k < moves.length - 1) S.phase = 'driving'; }
         else S.phase = 'done';
     }
 
@@ -153,9 +153,11 @@ export function createSim(data) {
         contact: () => sim.blocked() && S.contactAt < Infinity ? move().center[Math.min(move().center.length - 1, Math.round(S.contactAt * perMeter()))] : null,
         /** Goes to the start of move k, with the moves before it done. */
         begin(k) { S.preview = false; select(k); },
-        /** Plays every move of the plan quickly, pauses it or goes on. The finished plan stays until begin. */
+        /** Whether the plan has been played: everything is in but the last aircraft, which waits for approval. */
+        planned: () => S.preview && S.phase === 'ready',
+        /** Plays the plan quickly up to its last move, pauses it or goes on. The finished plan stays until begin. */
         preview() {
-            if (S.preview && S.phase !== 'done') { S.phase = S.phase === 'driving' ? 'held' : 'driving'; return; }
+            if (S.preview && !sim.planned()) { S.phase = S.phase === 'driving' ? 'held' : 'driving'; return; }
             select(0);
             Object.assign(S, { preview: true, phase: 'driving' });
         },
