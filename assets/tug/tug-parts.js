@@ -1,5 +1,6 @@
 /* What the tug page's two 3D scenes draw with: colors, line and body materials, the tug and people. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
+import { mergeVertices } from '../hangar3d/lib/three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const INK = { ground: 0x071424, line: 0x9fbdd0, faint: 0x35546b, bright: 0xffffff, link: 0x6ee7c8, view: 0x5aa9ff, stop: 0xff5a5a, person: 0xffc27a };
 export const MODULE = 0.98;                    // the tug's sensor module, meters from the nose wheel
@@ -43,6 +44,27 @@ export function bodyMaterial(color, rim) {
     };
     material.customProgramCacheKey = () => `rim${rim}`;
     return material;
+}
+/** One line of an even width around a solid from any side: its back faces, pushed outward on the screen and 4 m
+    behind the solid, so none of them show inside it. For geometry from contourOf. */
+export function contourMaterial(color, opacity, screen, width = 1.6) {
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.BackSide });
+    material.onBeforeCompile = shader => {
+        shader.uniforms.screen = screen;
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 screen;')
+            .replace('#include <project_vertex>', `#include <project_vertex>
+                vec2 away = (projectionMatrix * vec4(normalMatrix * normal, 0.0)).xy * screen;
+                gl_Position.xy += away / max(length(away), 1e-6) * ${(2 * width).toFixed(2)} / screen * gl_Position.w;
+                vec4 behind = projectionMatrix * (mvPosition - vec4(0.0, 0.0, 4.0, 0.0));
+                gl_Position.z = behind.z / behind.w * gl_Position.w;`);
+    };
+    return material;
+}
+/** The solid without seams, so its contour has no gaps. */
+export function contourOf(geometry) {
+    const bare = new THREE.BufferGeometry().setAttribute('position', geometry.attributes.position).setIndex(geometry.index), solid = mergeVertices(bare, 1e-3);
+    solid.computeVertexNormals();
+    return solid;
 }
 function glsl(hex) { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; }
 /** A solid drawn as its hard edges. */

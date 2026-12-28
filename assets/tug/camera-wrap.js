@@ -75,7 +75,7 @@ const BODIES = {
         vec2 place = (vWrapPoint.xz - wrapRoom.xy) / (wrapRoom.zw - wrapRoom.xy);
         vec3 empty = texture2D(wrapFloor, vec2(place.x, 1.0 - place.y)).rgb;
         vec3 ground = mix(empty * ${SHADE}, seen.rgb, clamp(seen.a / shade, 0.0, 1.0));
-        // The recorded tug gives way to the empty floor, because another tug is drawn there.
+        // The recorded tug and its driver give way to the empty floor: flat on the floor they look like a smear.
         vec2 off = vWrapPoint.xz - wrapTug.xy, side = vec2(-wrapTug.w, wrapTug.z);
         float along = dot(off, wrapTug.zw), across = abs(dot(off, side));
         float over = smoothstep(${TUG_AREA.from}, ${TUG_AREA.from} + 0.4, along) * (1.0 - smoothstep(${TUG_AREA.to} - 0.4, ${TUG_AREA.to}, along)) * (1.0 - smoothstep(${TUG_AREA.side} - 0.3, ${TUG_AREA.side}, across));
