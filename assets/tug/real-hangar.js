@@ -7,10 +7,10 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-48';
-import { createCloseArea } from './close-area.js?v=20261228-48';
-import { ahead } from './tug-sim.js?v=20261228-48';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-48';
+import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-49';
+import { createCloseArea } from './close-area.js?v=20261228-49';
+import { ahead } from './tug-sim.js?v=20261228-49';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-49';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -31,7 +31,7 @@ const TUG_SHADE = 0.72;                          // as bright as the hangar's la
 const OVERLAY = `<span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261228-48'));
+    const response = await fetch(file('real/hangar.json?v=20261228-49'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;

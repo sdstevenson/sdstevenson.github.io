@@ -8,9 +8,9 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-48';
-import { createCloseArea } from './close-area.js?v=20261228-48';
-import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-48';
+import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-49';
+import { createCloseArea } from './close-area.js?v=20261228-49';
+import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-49';
 
 const EAVES = 7.6, RIDGE = 9.25, FRAMES = 5, DOOR_HEIGHT = 7;
 const SENSOR_REACH = [6.5, 5.5];      // meters of floor a camera's drawn view covers to each side
@@ -22,7 +22,7 @@ const LINK_POINTS = 48;
 // Camera at each story position. The first two are relative to the tug, the rest are scene meters (x, up, y).
 const RECORDED = 3, SWAP = 3.25;      // up to SWAP the hangar is shown as it was when the recorded tow began
 const VIEWS = [
-    { near: true, eye: [4.6, 2.9, 7.2], at: [0.2, 2.2, -2.4] },
+    { near: true, eye: [4.6, 2.9, 7.2], at: [0.2, 1.8, -2.4] },
     { near: true, eye: [3.9, 3.1, 5.9], at: [0.15, 1.5, -1.6] },
     { eye: [-13, 13, 76], at: [13, 2, 30], phone: { eye: [-6, 12, 74], at: [12, 2, 36] } },
     { follow: true },
@@ -315,7 +315,7 @@ export function createTugScene(container, data, sim, places) {
         // The text sits on the left (below on a phone, where the opening text is tallest), so the scene is moved the other way.
         const w = container.clientWidth, h = container.clientHeight;
         camera.zoom = narrow ? 1 : THREE.MathUtils.lerp(Math.min(1, camera.aspect / OPENING_SHAPE), 1, ease(q, 1, 2));
-        camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - (0.21 - ASIDE.wide) * ease(q, 0, 2.2)), narrow ? h * (0.285 - (0.285 - ASIDE.narrow) * ease(q, 0, 1)) : 0, w, h);
+        camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - (0.21 - ASIDE.wide) * ease(q, 0, 2.2)), narrow ? h * (0.315 - (0.315 - ASIDE.narrow) * ease(q, 0, 1)) : 0, w, h);
         const { from, target, radius } = viewOf(q);
         camera.position.copy(from);
         camera.lookAt(target);
