@@ -8,9 +8,9 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-47';
-import { createCloseArea } from './close-area.js?v=20261228-47';
-import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-47';
+import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-48';
+import { createCloseArea } from './close-area.js?v=20261228-48';
+import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-48';
 
 const EAVES = 7.6, RIDGE = 9.25, FRAMES = 5, DOOR_HEIGHT = 7;
 const SENSOR_REACH = [6.5, 5.5];      // meters of floor a camera's drawn view covers to each side

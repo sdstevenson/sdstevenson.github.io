@@ -5,7 +5,7 @@
 
 const here = import.meta.url;
 // Cache-buster for everything this file loads; bump it with the ?v= on the pages' links whenever a shared file changes.
-const V = '20261106-7';
+const V = '20261228-8';
 
 /** URL of a lean aircraft model, by SDK model id (assets/hangar3d/models/<id>.glb). */
 export const modelUrl = id => new URL(`../models/${id}.glb?v=${V}`, here).href;
