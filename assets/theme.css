@@ -24,6 +24,15 @@ html, body, .page_wrap, .page_main, .updates-page, .updates-index, .updates-inde
 .hero-c-after .sources { max-width: 900px; margin: 2rem 0 0; }
 .hero-c-after .sources_label { color: var(--soft); text-align: left; }
 
+.hero-c > .tugstory_credit { margin: 12px 0 0; text-align: center; font-size: 12px; line-height: 1.5; color: #9fbdd0; }
+.hero-c > .tugstory_credit a { color: inherit; text-decoration: underline; }
+.day-section .section-heading { margin-bottom: 2rem; }
+.day-section .moves { max-width: none; border-radius: 16px; }
+.day-section .sources { max-width: 900px; margin-top: 2rem; }
+.day-section .sources_label { color: var(--soft); }
+.section-subheading.day-more { margin: 1.5rem 0 0; }
+#updates { border-top: 1px solid var(--line); }
+
 /* ── Status labels, as on the homepage ── */
 .hero-c-status, .status-tag, .roi-development-label {
   display: inline-flex; align-items: center; gap: .65rem; padding: .45rem 1rem .45rem .8rem; border: 0; border-radius: 999px;
@@ -84,6 +93,17 @@ html, body, .page_wrap, .page_main, .updates-page, .updates-index, .updates-inde
 .fact figcaption a { color: var(--soft); }
 .fact-grid { margin-top: 0; }
 .fact-story { color: var(--soft); }
+
+/* ── Autonomous tugs: rollout steps, comparison and credit (tug/tug-story.css draws them for a light page) ── */
+.tug-steps { gap: 0 2.5rem; }
+.tug-steps li { padding: 1.25rem 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.tug-steps .when { color: var(--soft); }
+.tug-steps h3, .tug-compare th, .tug-compare td::before { color: #fff; }
+.tug-steps p, .tug-compare { color: var(--soft); }
+.tug-steps a, .tug-compare a { color: #fff; }
+.tug-compare th, .tug-compare td, .tug-compare tr { border-bottom-color: var(--line); }
+.tug-compare td:last-child, .tug-compare thead th:last-child { background: rgba(255,255,255,.06); color: #fff; }
+.hero-c-after .tugstory_credit { text-align: left; }
 
 /* ── Questions ── */
 .faq-list { max-width: none; margin: 0; }
@@ -158,7 +178,8 @@ html, body, .page_wrap, .page_main, .updates-page, .updates-index, .updates-inde
 .updates-copy { padding: 0; }
 .updates-date { align-self: flex-start; color: var(--soft); font-size: .9rem; }
 .updates-copy > p:not(.updates-category) { color: var(--soft); }
-.updates-copy h2 a:hover, .updates-link:hover { color: var(--mint); }
+.updates-copy :is(h2, h3) a:hover, .updates-link:hover { color: var(--mint); }
+.updates-copy h3, .updates-copy h3 a { color: #fff; font-weight: 700; }
 .updates-category { color: var(--soft); }
 .updates-link { min-height: 44px; margin-top: .5rem; color: #fff; }
 .story-heading { padding: 3rem 0 2rem; background: none; }

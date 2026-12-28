@@ -3,6 +3,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
   <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/about.css?v=20261027-2"/>
+  <link rel="stylesheet" href="assets/updates.css?v=20261228-2"/>
   <link rel="icon" href="./favicon/favicon.ico?v=20261027" sizes="48x48"/>
   <link rel="icon" href="./favicon/favicon.svg?v=20261027" type="image/svg+xml"/>
   <link rel="icon" href="./favicon/favicon-96x96.png?v=20261027" type="image/png" sizes="96x96"/>
@@ -40,7 +41,7 @@
       "name": "About Starlight Hangars | Hangar Planning & Automation",
       "description": "Meet Starlight Hangars and founder Samir Stevenson, building hardware and software for aircraft hangar planning and automation.",
       "inLanguage": "en-US",
-      "dateModified": "2026-12-18",
+      "dateModified": "2026-12-28",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
@@ -69,7 +70,7 @@
 <!-- starlight-shared-css:start -->
 <link rel="stylesheet" href="assets/shared.css?v=20261227-1" />
 <!-- starlight-shared-css:end -->
-<link rel="stylesheet" href="assets/theme.css?v=20261228-1" />
+<link rel="stylesheet" href="assets/theme.css?v=20261228-2" />
 </head>
 <body>
 <div class="page_wrap">
@@ -96,14 +97,11 @@
             </button>
             <div class="snav-dropdown">
               <a href="/#how-it-works" class="snav-dropdown-item">Overview</a>
+              <a href="auto-stack" class="snav-dropdown-item">Planning</a>
 
               <div class="snav-dropdown-section-label">Safety</div>
               <a href="collision-prevention" class="snav-dropdown-item">Hangar Rash Prevention</a>
               <a href="audit-log" class="snav-dropdown-item">Audit Log</a>
-
-              <div class="snav-dropdown-section-label">Planning</div>
-              <a href="calendar" class="snav-dropdown-item">Verify Schedule</a>
-              <a href="auto-stack" class="snav-dropdown-item">Auto-Stack &amp; Tow Playback</a>
 
               <div class="snav-dropdown-section-label">For aircraft owners</div>
               <a href="aircraft-owners" class="snav-dropdown-item">Owner View</a>
@@ -114,7 +112,6 @@
           </li>
           <li class="snav-item"><a href="hardware-and-infrastructure" class="snav-link snav-system-link">System &amp; Installation</a></li>
           <li class="snav-item"><a href="about" class="snav-link snav-about-link">About</a></li>
-          <li class="snav-item"><a href="updates" class="snav-link snav-updates-link">Updates</a></li>
           <li class="snav-item"><a href="savings-calculator" class="snav-link snav-roi-link">Savings Calculator</a></li>
           <li class="snav-item"><a href="#" data-open-contact class="snav-link snav-cta">Schedule a Demo</a></li>
         </ul>
@@ -136,14 +133,11 @@
           <div class="snav-mobile-platform-label">How it works</div>
           <div class="snav-mobile-sub open">
             <a href="/#how-it-works">Overview</a>
+            <a href="auto-stack">Planning</a>
 
             <div class="snav-mobile-section-label">Safety</div>
             <a href="collision-prevention">Hangar Rash Prevention</a>
             <a href="audit-log">Audit Log</a>
-
-            <div class="snav-mobile-section-label">Planning</div>
-            <a href="calendar">Verify Schedule</a>
-            <a href="auto-stack">Auto-Stack &amp; Tow Playback</a>
 
             <div class="snav-mobile-section-label">For aircraft owners</div>
             <a href="aircraft-owners">Owner View</a>
@@ -154,7 +148,6 @@
         </li>
         <li><a href="hardware-and-infrastructure" class="snav-mobile-link snav-system-link">System &amp; Installation</a></li>
         <li><a href="about" class="snav-mobile-link snav-about-link">About</a></li>
-        <li><a href="updates" class="snav-mobile-link snav-updates-link">Updates</a></li>
         <li><a href="savings-calculator" class="snav-mobile-link snav-roi-link">Savings Calculator</a></li>
       </ul>
       <a href="#" data-open-contact class="snav-mobile-cta">Schedule a Demo</a>
@@ -177,7 +170,7 @@
         <h1 class="mission_heading about_section-heading">Our Mission</h1>
         <p class="mission_paragraph u-text-body-1">
           We make hangar operations easier to plan and safer to run, working directly with operators to build tools around how their hangars actually work.<br/><br/>
-          Today, Starlight <a href="auto-stack">plans layouts and tow paths</a> around your schedule, tracks aircraft during every tow to <a href="collision-prevention">prevent hangar rash</a>, <a href="audit-log">records every move</a>, and lets <a href="aircraft-owners">owners see their aircraft</a> from anywhere. Our long-term goal is autonomous aircraft movement.
+          Today, Starlight <a href="auto-stack">plans layouts and tow paths</a> around your schedule, tracks aircraft during every tow to <a href="collision-prevention">prevent hangar rash</a>, <a href="audit-log">records every move</a>, and lets <a href="aircraft-owners">owners see their aircraft</a> from anywhere. We’re building the fully autonomous hangar, and autonomous tugs are coming in June 2027.
         </p>
       </div>
     </div>
@@ -201,6 +194,18 @@
       </div>
     </div>
   </section>
+
+    <section class="updates-list" id="updates" data-bg-type="dark" aria-labelledby="updates-title"><div class="updates-shell">
+      <h2 class="about_section-heading" id="updates-title">Updates</h2>
+      <article class="updates-feature">
+        <a class="updates-art updates-art--photo" href="aircraft-3d-scanning" aria-label="Read how we scan aircraft for 3D hangar planning"><img src="assets/updates/aircraft-3d-scanning/praetor-600-scan-timelapse-poster.jpg" width="1280" height="720" alt="Samir on a ladder scanning an Embraer Praetor 600 in a hangar" loading="lazy"/></a>
+        <div class="updates-copy"><time class="updates-date" datetime="2026-12-15">December 15, 2026</time><h3><a href="aircraft-3d-scanning">How we scan aircraft for 3D hangar planning.</a></h3><p>A timelapse of a Praetor 600 scan, how a scan becomes a verified model in the planner, and why accurate shapes mean tighter, safer stacking.</p></div>
+      </article>
+      <article class="updates-feature">
+        <a class="updates-art" href="mike-goulian-aviation-pilot-installation" aria-label="Read about the installation at Mike Goulian Aviation"><img src="assets/partners/mike-goulian-aviation.png" width="473" height="200" alt="Mike Goulian Aviation logo"/></a>
+        <div class="updates-copy"><time class="updates-date" datetime="2026-10-17">October 17, 2026</time><h3><a href="mike-goulian-aviation-pilot-installation">A new installation at Mike Goulian Aviation.</a></h3><p>Installed and in use every day. The installation, early planning results, and a walkthrough of Auto-Stack and 3D tow-path review.</p></div>
+      </article>
+    </div></section>
 
   <div class="cta-strip">
     <h2>Talk to us about your hangar</h2>
@@ -227,14 +232,12 @@
             <a href="/#how-it-works" class="starlight-footer_link">How it works</a>
             <a href="collision-prevention" class="starlight-footer_link">Hangar Rash Prevention</a>
             <a href="audit-log" class="starlight-footer_link">Audit Log</a>
-            <a href="calendar" class="starlight-footer_link">Verify Schedule</a>
-            <a href="auto-stack" class="starlight-footer_link">Auto-Stack &amp; Tow Playback</a>
+            <a href="auto-stack" class="starlight-footer_link">Planning</a>
             <a href="aircraft-owners" class="starlight-footer_link">Owner View</a>
             <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="hardware-and-infrastructure" class="starlight-footer_link">System &amp; Installation</a>
             <a href="savings-calculator" class="starlight-footer_link">Savings Calculator</a>
             <a href="about" class="starlight-footer_link">About</a>
-            <a href="updates" class="starlight-footer_link">Updates</a>
             <a href="#" data-open-contact class="starlight-footer_link">Contact</a>
             <a href="mailto:info@starlighthangars.com" class="starlight-footer_link">info@starlighthangars.com</a>
             <a href="privacy" class="starlight-footer_link">Privacy</a>

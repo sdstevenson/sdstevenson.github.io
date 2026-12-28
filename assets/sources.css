@@ -1,4 +1,4 @@
-/* "Syncs with" strip: a slow marquee of scheduling-software logos (homepage calendar slide and the Verify Schedule page) */
+/* "Syncs with" strip: a slow marquee of scheduling-software logos (homepage calendar slide and the Planning page) */
 .sources { margin-top: 1rem; }
 .showcase_panel .sources { max-width: none; margin-top: 1.25rem; padding: 0.9rem 1.25rem 0.8rem; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px rgba(7,20,36,0.08), 0 8px 24px rgba(7,20,36,0.06); }
 .sources_label { margin: 0 0 0.6rem; color: #3d5163; font-size: 0.95rem; font-weight: 600; }
@@ -24,6 +24,6 @@
   .sources_track > li:nth-child(n+6) { display: none; }
   .sources_viewport { mask-image: none; -webkit-mask-image: none; }
 }
-/* Verify Schedule page: the strip under the hero caption */
+/* Planning page: the strip under the hero caption */
 .hero-c-after .sources { max-width: 900px; margin: 1.75rem auto 0; }
 .hero-c-after .sources_label { text-align: center; }

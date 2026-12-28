@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Hangar Stacking Software: Auto-Stack &amp; Tow Playback | Starlight Hangars</title>
+  <title>Hangar Stacking &amp; Tow Planning Software | Starlight Hangars</title>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <link rel="icon" href="./favicon/favicon.ico?v=20261027" sizes="48x48"/>
   <link rel="icon" href="./favicon/favicon.svg?v=20261027" type="image/svg+xml"/>
@@ -14,15 +14,17 @@
   <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/stages.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261218-3"/>
+  <link rel="stylesheet" href="assets/moves.css?v=20261218-3"/>
+  <link rel="stylesheet" href="assets/sources.css?v=20261218-1"/>
   <style>.demo-placeholder{display:flex;align-items:center;justify-content:center;max-width:1100px;margin:0 auto;aspect-ratio:16/9;border-radius:14px;background:#EDF2F6;box-shadow:inset 0 0 0 1px rgba(7,20,36,.08);color:#5c6a7a;font-size:.9rem;font-weight:700;}.tow-loading{display:flex;align-items:center;justify-content:center;min-height:min(34rem,70vh);border-radius:14px;background:#171c24;color:#8fa0b0;font-size:.9rem;font-weight:700;}</style>
 
   <!-- Search and sharing metadata -->
-  <meta name="description" content="Plan how to stack your hangar in minutes from your schedule, then play back every tow before it happens, with a checklist for your crew."/>
+  <meta name="description" content="Plan your hangar stack around your flight schedule, play back every tow before it happens, and see how the hangar changes through the day."/>
   <link rel="canonical" href="https://starlighthangars.com/auto-stack"/>
   <meta property="og:site_name" content="Starlight Hangars"/>
   <meta property="og:locale" content="en_US"/>
-  <meta property="og:title" content="Hangar Stacking Software: Auto-Stack &amp; Tow Playback | Starlight Hangars"/>
-  <meta property="og:description" content="Plan how to stack your hangar in minutes from your schedule, then play back every tow before it happens, with a checklist for your crew."/>
+  <meta property="og:title" content="Hangar Stacking &amp; Tow Planning Software | Starlight Hangars"/>
+  <meta property="og:description" content="Plan your hangar stack around your flight schedule, play back every tow before it happens, and see how the hangar changes through the day."/>
   <meta property="og:url" content="https://starlighthangars.com/auto-stack"/>
   <meta property="og:type" content="website"/>
   <meta property="og:image" content="https://starlighthangars.com/assets/social/starlight-home.jpg"/>
@@ -30,8 +32,8 @@
   <meta property="og:image:height" content="630"/>
   <meta property="og:image:alt" content="Aircraft parked beside hangars at sunset"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="Hangar Stacking Software: Auto-Stack &amp; Tow Playback | Starlight Hangars"/>
-  <meta name="twitter:description" content="Plan how to stack your hangar in minutes from your schedule, then play back every tow before it happens, with a checklist for your crew."/>
+  <meta name="twitter:title" content="Hangar Stacking &amp; Tow Planning Software | Starlight Hangars"/>
+  <meta name="twitter:description" content="Plan your hangar stack around your flight schedule, play back every tow before it happens, and see how the hangar changes through the day."/>
   <meta name="twitter:image" content="https://starlighthangars.com/assets/social/starlight-home.jpg"/>
   <meta name="twitter:image:alt" content="Aircraft parked beside hangars at sunset"/>
   <script type="application/ld+json">
@@ -42,10 +44,10 @@
       "@type": "WebPage",
       "@id": "https://starlighthangars.com/auto-stack#webpage",
       "url": "https://starlighthangars.com/auto-stack",
-      "name": "Hangar Stacking Software: Auto-Stack & Tow Playback | Starlight Hangars",
-      "description": "Plan how to stack your hangar in minutes from your schedule, then play back every tow before it happens, with a checklist for your crew.",
+      "name": "Hangar Stacking & Tow Planning Software | Starlight Hangars",
+      "description": "Plan your hangar stack around your flight schedule, play back every tow before it happens, and see how the hangar changes through the day.",
       "inLanguage": "en-US",
-      "dateModified": "2026-12-18",
+      "dateModified": "2026-12-28",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
@@ -60,9 +62,9 @@
       "@type": "Service",
       "@id": "https://starlighthangars.com/auto-stack#service",
       "url": "https://starlighthangars.com/auto-stack",
-      "name": "Auto-Stack & Tow Playback",
+      "name": "Planning",
       "serviceType": "Hangar stacking software",
-      "description": "Plan how to stack your hangar in minutes from your schedule, then play back every tow before it happens, with a checklist for your crew.",
+      "description": "Plan your hangar stack around your flight schedule, play back every tow before it happens, and see how the hangar changes through the day.",
       "provider": {
         "@id": "https://starlighthangars.com/#organization"
       }
@@ -80,66 +82,34 @@
   "mainEntity": [
     {
       "@type": "Question",
+      "name": "Which scheduling software do you work with?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Flight Schedule Pro, AerScheduler, FlightBridge, Leon and FL3XX. Your schedule is the starting point for the hangar plan, and you can add aircraft alongside it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens when an arrival or departure time changes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Changes in your scheduling software come through to Starlight. When an inbound flight is running early or late, live ADS-B data also updates its arrival time. ADS-B covers aircraft in the air, so departure changes still come from your scheduling software."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Will it work with my aircraft and hangar?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Auto-Stack uses aircraft profiles and your hangar geometry to plan placement. We can add custom aircraft dimensions for your fleet and configure the system for your hangar."
+        "text": "Plans use each aircraft’s dimensions and your hangar’s geometry. We can add custom aircraft for your fleet and set the system up for your hangar. See how we scan aircraft."
       }
     },
     {
       "@type": "Question",
-      "name": "Does tow planning work with all aircraft types?",
+      "name": "How does it decide where aircraft go?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. The system uses aircraft-specific dimensions to calculate clearances. We maintain a growing database of aircraft types and can add custom profiles for your fleet."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How quickly can I generate a stacking plan?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "In minutes, not the hours a manual plan can take."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How does Auto-Stack decide where aircraft go?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The algorithm weighs aircraft dimensions, hangar geometry, priority, and estimated arrival times to place each aircraft for the least amount of work."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do I have to reshuffle the hangar for one departure?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Auto-Stack places aircraft leaving soon near the door and aircraft staying longer at the back, so getting one out takes fewer moves."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What if other aircraft are blocking a tow?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Planning considers all aircraft positions, determines whether other aircraft need to be moved first, and notifies the user as needed."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I review the layout before moving aircraft?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. Proposed positions are shown overlaid on a live camera view of your hangar, so you can review and adjust with confidence."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I move aircraft into the proposed positions?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Auto-Stack plans the aircraft positions. Tow playback shows the route for moving each aircraft into position, including moves needed to clear the way, so your crew can review every move before towing."
+        "text": "It weighs aircraft dimensions, hangar geometry, priority and estimated arrival times to place each aircraft for the least amount of work."
       }
     },
     {
@@ -147,23 +117,7 @@
       "name": "Is the tow path shown on a tablet during the tow?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Operators can view the planned tow on a tablet for visual guidance. Live hangar rash alerts and clearance warnings are part of the separate hangar rash prevention capability."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What happens if an obstacle appears after a plan has been generated?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "A generated plan reflects the positions and obstacles used when it was made. If conditions change, review the route before proceeding. Live obstacle alerts are part of hangar rash prevention, a separate capability."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How many aircraft can fit in my hangar?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "It depends on your hangar floor, your door, and the aircraft you keep. Auto-Stack plans the layout from your hangar’s geometry and each aircraft’s dimensions, so you see what fits and how to tow each aircraft in."
+        "text": "Yes. Operators can view the planned tow on a tablet. Live hangar rash alerts are a separate part of the system: hangar rash prevention. A plan reflects the positions and obstacles from when it was made, so review the route if something has changed."
       }
     },
     {
@@ -173,14 +127,6 @@
         "@type": "Answer",
         "text": "Yes. Upload a model of your planned hangar and test how many aircraft it can hold."
       }
-    },
-    {
-      "@type": "Question",
-      "name": "What is hangar stacking?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Arranging aircraft in a shared hangar so they all fit, and the ones leaving soon can get out without moving the rest. Auto-Stack plans it for you from your schedule."
-      }
     }
   ]
 }
@@ -189,7 +135,7 @@
 <!-- starlight-shared-css:start -->
 <link rel="stylesheet" href="assets/shared.css?v=20261227-1" />
 <!-- starlight-shared-css:end -->
-<link rel="stylesheet" href="assets/theme.css?v=20261228-1" />
+<link rel="stylesheet" href="assets/theme.css?v=20261228-2" />
 </head>
 <body>
 
@@ -214,14 +160,11 @@
             </button>
             <div class="snav-dropdown">
               <a href="/#how-it-works" class="snav-dropdown-item">Overview</a>
+              <a href="auto-stack" class="snav-dropdown-item">Planning</a>
 
               <div class="snav-dropdown-section-label">Safety</div>
               <a href="collision-prevention" class="snav-dropdown-item">Hangar Rash Prevention</a>
               <a href="audit-log" class="snav-dropdown-item">Audit Log</a>
-
-              <div class="snav-dropdown-section-label">Planning</div>
-              <a href="calendar" class="snav-dropdown-item">Verify Schedule</a>
-              <a href="auto-stack" class="snav-dropdown-item">Auto-Stack &amp; Tow Playback</a>
 
               <div class="snav-dropdown-section-label">For aircraft owners</div>
               <a href="aircraft-owners" class="snav-dropdown-item">Owner View</a>
@@ -232,7 +175,6 @@
           </li>
           <li class="snav-item"><a href="hardware-and-infrastructure" class="snav-link snav-system-link">System &amp; Installation</a></li>
           <li class="snav-item"><a href="about" class="snav-link snav-about-link">About</a></li>
-          <li class="snav-item"><a href="updates" class="snav-link snav-updates-link">Updates</a></li>
           <li class="snav-item"><a href="savings-calculator" class="snav-link snav-roi-link">Savings Calculator</a></li>
           <li class="snav-item"><a href="#" data-open-contact class="snav-link snav-cta">Schedule a Demo</a></li>
         </ul>
@@ -254,14 +196,11 @@
           <div class="snav-mobile-platform-label">How it works</div>
           <div class="snav-mobile-sub open">
             <a href="/#how-it-works">Overview</a>
+            <a href="auto-stack">Planning</a>
 
             <div class="snav-mobile-section-label">Safety</div>
             <a href="collision-prevention">Hangar Rash Prevention</a>
             <a href="audit-log">Audit Log</a>
-
-            <div class="snav-mobile-section-label">Planning</div>
-            <a href="calendar">Verify Schedule</a>
-            <a href="auto-stack">Auto-Stack &amp; Tow Playback</a>
 
             <div class="snav-mobile-section-label">For aircraft owners</div>
             <a href="aircraft-owners">Owner View</a>
@@ -272,7 +211,6 @@
         </li>
         <li><a href="hardware-and-infrastructure" class="snav-mobile-link snav-system-link">System &amp; Installation</a></li>
         <li><a href="about" class="snav-mobile-link snav-about-link">About</a></li>
-        <li><a href="updates" class="snav-mobile-link snav-updates-link">Updates</a></li>
         <li><a href="savings-calculator" class="snav-mobile-link snav-roi-link">Savings Calculator</a></li>
       </ul>
       <a href="#" data-open-contact class="snav-mobile-cta">Schedule a Demo</a>
@@ -281,111 +219,102 @@
 
   <!-- HERO -->
   <section class="hero-c" id="overview">
-    <p class="hero-c-eyebrow">Auto-Stack &amp; Tow Playback <span class="hero-c-status">Works today</span></p>
-    <h1>See exactly how to stack your hangar</h1>
-    <p class="hero-c-lead">A stacking plan in minutes, not hours, weighing aircraft priority and arrival times. Then play back every tow before it happens, with a checklist for the crew.</p>
+    <p class="hero-c-eyebrow">Planning <span class="hero-c-status">Works today</span></p>
+    <h1>Know where every aircraft goes</h1>
+    <p class="hero-c-lead">Starlight plans your hangar stack around your flight schedule. You can play back each tow before your crew moves anything.</p>
     <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="savings-calculator" class="hero-c-btn hero-c-btn--ghost">Savings Calculator</a></div>
     <div class="hero-c-peek" id="demo">
       <div id="tow-playback" class="tow" data-tow-viewer>
         <div class="tow-loading" role="status"><span>Loading tow playback…</span></div>
       </div>
     </div>
+    <p class="tugstory_credit">3D model, adapted: <a href="https://sketchfab.com/3d-models/none-279e35dcd5ae4b769bfcd482f48c84a3" target="_blank" rel="noopener">Learjet 75</a> by vikramadityavoleti, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
   </section>
 
   <section class="section-light hero-c-after">
-    <div class="section-inner"><p class="hero-c-caption">View an example stack. Ground crew can see the exact order and path to tow each aircraft to its spot.</p></div>
+    <div class="section-inner"><p class="hero-c-caption">An example stack. Your crew sees the order and path to tow each aircraft to its spot.</p></div>
   </section>
 
-  <!-- BENEFITS -->
-  <section class="section-white" id="savings">
+  <!-- DAY -->
+  <section class="section-light day-section" id="day">
     <div class="section-inner">
-      <h2 class="section-heading light">Potential Annual Benefit</h2>
-      <p class="section-subheading light" data-roi-assumptions>Estimated savings using a 40,000 sq. ft. hangar, 5% utilization boost, $3.50/sq. ft. monthly tenant rate, 4 hours spent stacking per day, $35 per labor hour, and 3 crew members.</p>
-      <div class="benefit-grid">
-        <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p>Auto-Stack: a 5% increase in hangar utilization represents a potential annual revenue increase of <span class="span_accent" data-roi-revenue>$84,000</span> under these assumptions.</p>
+      <h2 class="section-heading light">See your hangar change through the day</h2>
+      <div class="moves" data-moves data-moves-start="end">
+        <div class="moves_map">
+          <img src="assets/screens/moves/0700.jpg" alt="Hangar layout at 07:00" class="is-active" data-time="07:00"/>
+          <img src="assets/screens/moves/0715.jpg" alt="Hangar layout at 07:15" loading="lazy" data-time="07:15"/>
+          <img src="assets/screens/moves/0730.jpg" alt="Hangar layout at 07:30" loading="lazy" data-time="07:30"/>
+          <img src="assets/screens/moves/0745.jpg" alt="Hangar layout at 07:45" loading="lazy" data-time="07:45"/>
+          <img src="assets/screens/moves/0800.jpg" alt="Hangar layout at 08:00" loading="lazy" data-time="08:00"/>
+          <img src="assets/screens/moves/0815.jpg" alt="Hangar layout at 08:15" loading="lazy" data-time="08:15"/>
+          <img src="assets/screens/moves/0830.jpg" alt="Hangar layout at 08:30" loading="lazy" data-time="08:30"/>
+          <img src="assets/screens/moves/0900.jpg" alt="Hangar layout at 09:00" loading="lazy" data-time="09:00"/>
+          <img src="assets/screens/moves/1000.jpg" alt="Hangar layout at 10:00" loading="lazy" data-time="10:00"/>
+          <img src="assets/screens/moves/1100.jpg" alt="Hangar layout at 11:00" loading="lazy" data-time="11:00"/>
+          <img src="assets/screens/moves/1130.jpg" alt="Hangar layout at 11:30" loading="lazy" data-time="11:30"/>
+          <img src="assets/screens/moves/1200.jpg" alt="Hangar layout at 12:00" loading="lazy" data-time="12:00"/>
+          <img src="assets/screens/moves/1230.jpg" alt="Hangar layout at 12:30" loading="lazy" data-time="12:30"/>
+          <img src="assets/screens/moves/1300.jpg" alt="Hangar layout at 13:00" loading="lazy" data-time="13:00"/>
+          <img src="assets/screens/moves/1330.jpg" alt="Hangar layout at 13:30" loading="lazy" data-time="13:30"/>
+          <img src="assets/screens/moves/1400.jpg" alt="Hangar layout at 14:00" loading="lazy" data-time="14:00"/>
         </div>
-        <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p>Auto-Stack: potential annual labor savings of <span class="span_accent" data-roi-planning-labor>$7,665</span>, equivalent to approximately <span class="span_accent"><span data-roi-planning-hours>219</span> labor hours per year</span> under these assumptions.</p>
+        <div class="moves_side">
+          <p class="moves_head">Friday&rsquo;s moves</p>
+          <ul class="moves_list">
+            <li><button type="button" class="moves_item is-out is-active" data-index="0" aria-pressed="true"><i aria-hidden="true">&#8599;</i><span>N59JS, N70RC departs</span><em>07:00</em></button></li>
+            <li><button type="button" class="moves_item is-out" data-index="1" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N777XV departs</span><em>07:15</em></button></li>
+            <li><button type="button" class="moves_item is-out" data-index="2" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N4602S departs</span><em>07:30</em></button></li>
+            <li><button type="button" class="moves_item is-out" data-index="3" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N45LJ, N89TW departs</span><em>07:45</em></button></li>
+            <li><button type="button" class="moves_item is-out" data-index="4" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N1137J, N73619 departs</span><em>08:00</em></button></li>
+            <li><button type="button" class="moves_item is-out" data-index="5" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N853DY departs</span><em>08:15</em></button></li>
+            <li><button type="button" class="moves_item is-out" data-index="6" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N12PE, N368BL, N6502 departs</span><em>08:30</em></button></li>
+            <li><button type="button" class="moves_item is-out" data-index="7" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N208KT departs</span><em>09:00</em></button></li>
+            <li><button type="button" class="moves_item is-out" data-index="8" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N700HJ departs</span><em>10:00</em></button></li>
+            <li><button type="button" class="moves_item is-in" data-index="9" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N70RC arrives</span><em>11:00</em></button></li>
+            <li><button type="button" class="moves_item is-in" data-index="10" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N4602S arrives</span><em>11:30</em></button></li>
+            <li><button type="button" class="moves_item is-in" data-index="11" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N1137J, N73619 arrives</span><em>12:00</em></button></li>
+            <li><button type="button" class="moves_item is-in" data-index="12" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N6502 arrives</span><em>12:30</em></button></li>
+            <li><button type="button" class="moves_item is-in" data-index="13" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N45LJ arrives</span><em class="moves_adsb"><s>13:00</s> 12:40<small>20 min early &middot; ADS-B</small></em></button></li>
+            <li><button type="button" class="moves_item is-in" data-index="14" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N59JS arrives</span><em>13:30</em></button></li>
+            <li><button type="button" class="moves_item is-in" data-index="15" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N12PE arrives</span><em class="moves_adsb"><s>14:00</s> 14:20<small>20 min late &middot; ADS-B</small></em></button></li>
+          </ul>
         </div>
-        <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p>Tow playback: potential to reclaim <span class="span_accent">~<span data-roi-labor-hours="path">876</span> labor hours per year</span> (~<span data-roi-daily-hours="path">2.4</span> labor hours per day), worth <span class="span_accent" data-roi-profit="path">$30,660</span>, spent stacking and unburying aircraft, under these assumptions.</p>
-        </div>
-        <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p>Auto-Stack alone represents a potential <span class="span_accent" data-roi-profit="planning">$91,665</span> a year. Tow playback could also reduce new-hire training time with clear, repeatable tow guidance; the impact on training time has not yet been measured.</p>
+      </div>
+      <div class="sources" role="group" aria-label="Scheduling software Starlight Hangars syncs with: Flight Schedule Pro, AerScheduler, FlightBridge, Leon, FL3XX">
+        <p class="sources_label">Syncs automatically with your scheduling software</p>
+        <div class="sources_viewport" aria-hidden="true">
+          <ul class="sources_track"><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li></ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- CAPABILITIES -->
-  <section class="section-light" id="features">
+  <!-- FEATURES -->
+  <section class="section-white" id="features">
     <div class="section-inner">
-      <h2 class="section-heading light">Key Features</h2>
-      <p class="section-subheading light">From a schedule to an optimized stacking plan, and a reviewed route for every move.</p>
-      <div class="feature-grid">
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h1v5M3 9h2M2 14c0-2 4-2 4 0 0 1-4 4-4 4h4M9 6h4M9 16h4M19 20V4m-3 3 3-3 3 3"/></svg>
-          </div>
-          <h3>Priority-aware placement</h3>
-          <p>Aircraft that need to move first are placed for easy access.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
-          <h3>ETA-based scheduling</h3>
-          <p>Estimated arrival times inform where each aircraft lands in the plan.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
-          </div>
-          <h3>Generated in minutes</h3>
-          <p>Get a full stacking configuration in minutes, not hours of manual work.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-          </div>
-          <h3>See your plan in your actual hangar</h3>
-          <p>View planned aircraft positions overlaid on your live hangar camera feed.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
-          </div>
-          <h3>Tow paths for every move</h3>
-          <p>Routes account for aircraft dimensions, planned positions, and hangar obstacles.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>
-          </div>
-          <h3>Clear the way for departures</h3>
-          <p>Identify which aircraft need to move first, with a tow path for each move.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-          </div>
-          <h3>Preview before you tow</h3>
-          <p>Play back each tow on screen to understand the route before moving the aircraft.</p>
-        </div>
+      <h2 class="section-heading light">What it does</h2>
+      <div class="benefit-grid">
+        <div class="benefit-card"><p class="lead-row"><strong>Syncs with your schedule</strong><span class="sep"> — </span><span>Arrivals and departures come in from your scheduling software and stay in sync. You can add other aircraft too.</span></p></div>
+        <div class="benefit-card"><p class="lead-row"><strong>Updates arrival times</strong><span class="sep"> — </span><span>When ADS-B shows a flight running early or late, its arrival time updates and the plan adjusts.</span></p></div>
+        <div class="benefit-card"><p class="lead-row"><strong>Plans who goes where</strong><span class="sep"> — </span><span>Aircraft leaving soon go near the door and longer stays go to the back. A plan takes minutes, not hours.</span></p></div>
+        <div class="benefit-card"><p class="lead-row"><strong>Shows what&rsquo;s coming</strong><span class="sep"> — </span><span>See moves days ahead, on one timeline, and when space gets tight.</span></p></div>
+        <div class="benefit-card"><p class="lead-row"><strong>A route for every move</strong><span class="sep"> — </span><span>Routes account for aircraft dimensions and obstacles, including aircraft that have to move out of the way first. Play each tow back before you start.</span></p></div>
+        <div class="benefit-card"><p class="lead-row"><strong>The plan in your real hangar</strong><span class="sep"> — </span><span>See planned positions overlaid on your live camera view.</span></p></div>
+        <div class="benefit-card"><p class="lead-row"><strong>Check it from anywhere</strong><span class="sep"> — </span><span>Use a phone, tablet or computer, or the tablet in your hangar.</span></p></div>
       </div>
+    </div>
+  </section>
+
+  <!-- SAVINGS -->
+  <section class="section-white" id="savings">
+    <div class="section-inner">
+      <h2 class="section-heading light">What it could save in a year</h2>
+      <p class="section-subheading light" data-roi-assumptions>Estimated savings using a 40,000 sq. ft. hangar, 5% utilization boost, $3.50/sq. ft. monthly tenant rate, 4 hours spent stacking per day, $35 per labor hour, and 3 crew members.</p>
+      <div class="benefit-grid">
+        <div class="benefit-card"><p class="lead-row"><strong>Stacking plans: <span data-roi-profit="planning">$91,665</span></strong><span class="sep"> — </span><span><span data-roi-revenue>$84,000</span> in added revenue from 5% more hangar use, and <span data-roi-planning-labor>$7,665</span> in labor (about <span data-roi-planning-hours>219</span> hours).</span></p></div>
+        <div class="benefit-card"><p class="lead-row"><strong>Tow playback: <span data-roi-profit="path">$30,660</span></strong><span class="sep"> — </span><span>About <span data-roi-labor-hours="path">876</span> labor hours (<span data-roi-daily-hours="path">2.4</span> a day) that could be won back from stacking and unburying aircraft.</span></p></div>
+      </div>
+      <p class="section-subheading light day-more"><a href="savings-calculator">Try your own numbers</a></p>
     </div>
   </section>
 
@@ -393,71 +322,43 @@
   <section class="faq-section" id="faq">
     <div class="section-inner">
       <h2 class="section-heading">Frequently Asked Questions</h2>
-      <p class="section-subheading">Everything you need to know about stacking plans and tow playback.</p>
+      <p class="section-subheading">About stacking plans, your schedule and tow playback.</p>
       <div class="faq-list" id="faq-list">
         <div class="faq-item">
+          <button class="faq-question">Which scheduling software do you work with? <span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Flight Schedule Pro, AerScheduler, FlightBridge, Leon and FL3XX. Your schedule is the starting point for the hangar plan, and you can add aircraft alongside it.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">What happens when an arrival or departure time changes? <span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Changes in your scheduling software come through to Starlight. When an inbound flight is running early or late, live ADS-B data also updates its arrival time. ADS-B covers aircraft in the air, so departure changes still come from your scheduling software.</div></div>
+        </div>
+        <div class="faq-item">
           <button class="faq-question">Will it work with my aircraft and hangar? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Auto-Stack uses aircraft profiles and your hangar geometry to plan placement. We can add custom aircraft dimensions for your fleet and configure the system for your hangar.</div></div>
+          <div class="faq-answer"><div class="faq-answer-inner">Plans use each aircraft&rsquo;s dimensions and your hangar&rsquo;s geometry. We can add custom aircraft for your fleet and set the system up for your hangar. <a href="aircraft-3d-scanning">See how we scan aircraft</a>.</div></div>
         </div>
         <div class="faq-item">
-          <button class="faq-question">Does tow planning work with all aircraft types? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. The system uses aircraft-specific dimensions to calculate clearances. We maintain a growing database of aircraft types and can add custom profiles for your fleet.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">How quickly can I generate a stacking plan? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">In minutes, not the hours a manual plan can take.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">How does Auto-Stack decide where aircraft go? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">The algorithm weighs aircraft dimensions, hangar geometry, priority, and estimated arrival times to place each aircraft for the least amount of work.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">Do I have to reshuffle the hangar for one departure? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Auto-Stack places aircraft leaving soon near the door and aircraft staying longer at the back, so getting one out takes fewer moves.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">What if other aircraft are blocking a tow? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Planning considers all aircraft positions, determines whether other aircraft need to be moved first, and notifies the user as needed.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">Can I review the layout before moving aircraft? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. Proposed positions are shown overlaid on a live camera view of your hangar, so you can review and adjust with confidence.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">How do I move aircraft into the proposed positions? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Auto-Stack plans the aircraft positions. <a href="#tow-playback">Tow playback</a> shows the route for moving each aircraft into position, including moves needed to clear the way, so your crew can review every move before towing.</div></div>
+          <button class="faq-question">How does it decide where aircraft go? <span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">It weighs aircraft dimensions, hangar geometry, priority and estimated arrival times to place each aircraft for the least amount of work.</div></div>
         </div>
         <div class="faq-item">
           <button class="faq-question">Is the tow path shown on a tablet during the tow? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. Operators can view the planned tow on a tablet for visual guidance. Live hangar rash alerts and clearance warnings are part of the separate <a href="collision-prevention">hangar rash prevention</a> capability.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">What happens if an obstacle appears after a plan has been generated? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">A generated plan reflects the positions and obstacles used when it was made. If conditions change, review the route before proceeding. Live obstacle alerts are part of <a href="collision-prevention">hangar rash prevention</a>, a separate capability.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">How many aircraft can fit in my hangar? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">It depends on your hangar floor, your door, and the aircraft you keep. Auto-Stack plans the layout from your hangar&rsquo;s geometry and each aircraft&rsquo;s dimensions, so you see what fits and how to tow each aircraft in.</div></div>
+          <div class="faq-answer"><div class="faq-answer-inner">Yes. Operators can view the planned tow on a tablet. Live hangar rash alerts are a separate part of the system: <a href="collision-prevention">hangar rash prevention</a>. A plan reflects the positions and obstacles from when it was made, so review the route if something has changed.</div></div>
         </div>
         <div class="faq-item">
           <button class="faq-question">Can I test a hangar design before it is built? <span class="faq-icon">+</span></button>
           <div class="faq-answer"><div class="faq-answer-inner">Yes. Upload a model of your planned hangar and test how many aircraft it can hold.</div></div>
         </div>
-        <div class="faq-item">
-          <button class="faq-question">What is hangar stacking? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Arranging aircraft in a shared hangar so they all fit, and the ones leaving soon can get out without moving the rest. Auto-Stack plans it for you from <a href="calendar">your schedule</a>.</div></div>
-        </div>
       </div>
       <!-- starlight-updated:start -->
-<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-18">December 18, 2026</time></p>
+<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-28">December 28, 2026</time></p>
 <!-- starlight-updated:end -->
     </div>
   </section>
 
   <!-- CTA -->
   <div class="cta-strip">
-    <h2>Ready to plan smarter?</h2>
-    <p>Schedule a demo to see Auto-Stack generate your layout, with every tow played back before it happens.</p>
+    <h2>See it with your hangar</h2>
+    <p>Schedule a demo to see a plan built from a schedule, and every tow played back.</p>
     <a href="#" data-open-contact class="btn-primary">Schedule a Demo</a>
   </div>
 
@@ -478,14 +379,12 @@
             <a href="/#how-it-works" class="starlight-footer_link">How it works</a>
             <a href="collision-prevention" class="starlight-footer_link">Hangar Rash Prevention</a>
             <a href="audit-log" class="starlight-footer_link">Audit Log</a>
-            <a href="calendar" class="starlight-footer_link">Verify Schedule</a>
-            <a href="auto-stack" class="starlight-footer_link">Auto-Stack &amp; Tow Playback</a>
+            <a href="auto-stack" class="starlight-footer_link">Planning</a>
             <a href="aircraft-owners" class="starlight-footer_link">Owner View</a>
             <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="hardware-and-infrastructure" class="starlight-footer_link">System &amp; Installation</a>
             <a href="savings-calculator" class="starlight-footer_link">Savings Calculator</a>
             <a href="about" class="starlight-footer_link">About</a>
-            <a href="updates" class="starlight-footer_link">Updates</a>
             <a href="#" data-open-contact class="starlight-footer_link">Contact</a>
             <a href="mailto:info@starlighthangars.com" class="starlight-footer_link">info@starlighthangars.com</a>
             <a href="privacy" class="starlight-footer_link">Privacy</a>
@@ -497,6 +396,7 @@
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/gsap.min.js"></script>
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/ScrollTrigger.min.js"></script>
   <script src="./assets/site.js?v=20261227-1"></script>
+  <script src="./assets/moves.js?v=20261116-1"></script>
   <script>
     // FAQ accordion
     document.querySelectorAll('.faq-question').forEach(btn => {
@@ -535,7 +435,7 @@
   </script>
   <script>
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-      gsap.utils.toArray('.feature-card, .benefit-card, .stage-media').forEach((el, i) => {
+      gsap.utils.toArray('.benefit-card').forEach((el, i) => {
         gsap.from(el, { scrollTrigger: { trigger: el, start: 'top 88%' }, opacity: 0, y: 24, duration: 0.55, ease: 'power2.out', delay: (i % 4) * 0.08 });
       });
     }

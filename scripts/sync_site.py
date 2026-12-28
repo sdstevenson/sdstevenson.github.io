@@ -104,6 +104,14 @@ def updated_line(source: str) -> str:
     )
 
 
+def is_forwarding(source: str) -> bool:
+    """An old address that only sends visitors on: a meta refresh plus the canonical of the new page.
+
+    404.html also refreshes, but has no canonical, so it keeps the shared navigation and footer.
+    """
+    return bool(re.search(r'<meta\b[^>]*http-equiv="refresh"', source, re.I)) and canonical_url(source) is not None
+
+
 def generate(source: str, nav: str, footer: str) -> str:
     text = source.replace("\r\n", "\n")
 
@@ -159,6 +167,8 @@ def generate_sitemap() -> str:
     urls: dict[str, str | None] = {}
     for path in sorted(ROOT.glob("*.html")):
         source = path.read_text(encoding="utf-8")
+        if is_forwarding(source):
+            continue
         parser = CanonicalParser()
         parser.feed(source)
         modified = DATE_MODIFIED.search(source) or DATE_PUBLISHED.search(source)
@@ -190,6 +200,8 @@ def main() -> int:
     stale: list[Path] = []
     for path in sorted(ROOT.glob("*.html")):
         original = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        if is_forwarding(original):
+            continue
         generated = generate(original, nav, footer)
         if generated != original:
             stale.append(path)
