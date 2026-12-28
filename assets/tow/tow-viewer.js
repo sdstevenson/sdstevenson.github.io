@@ -105,7 +105,8 @@ function buildUi(model, interactive) {
             <p class="towv_what h3d-pill" role="status" aria-live="polite"><span data-f="what"></span><small data-f="route"></small></p>
           </div>
           ${interactive ? `<button type="button" class="towv_start h3d-cta" data-f="start">${ICONS.play}<span>Play the stack-in</span></button>
-          <p class="towv_hint h3d-hint">${window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Drag to orbit · pinch to zoom' : 'Drag to orbit · right-drag to pan · scroll to zoom'}</p>` : ''}
+          <p class="towv_hint h3d-hint">${window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Drag to turn · pinch to zoom' : 'Drag to turn · right-drag to move'}</p>
+          <div class="towv_zoom"><button type="button" class="h3d-btn" data-zoom="60" aria-label="Zoom out">&minus;</button><button type="button" class="h3d-btn" data-zoom="-60" aria-label="Zoom in">+</button></div>` : ''}
         </div>
         <div class="towv_bar">
           <div class="towv_row1">
@@ -147,6 +148,14 @@ async function mount(root, options) {
     await Promise.race([scene.ready, new Promise(resolve => setTimeout(resolve, 6000))]);
     root.replaceChildren(ui);
     scene.resize();
+    // The page keeps its scrolling: only a pinch, the wheel with Ctrl held, or the two buttons zoom.
+    const stage = ui.querySelector('.towv_scene'), canvas = stage.querySelector('canvas');
+    stage.addEventListener('wheel', event => { if (!event.ctrlKey && !event.metaKey) event.stopPropagation(); }, { capture: true });
+    canvas.style.touchAction = 'pan-y';
+    for (const button of ui.querySelectorAll('[data-zoom]')) button.addEventListener('click', () => {
+        const box = canvas.getBoundingClientRect();
+        canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: Number(button.dataset.zoom), ctrlKey: true, cancelable: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
+    });
 
     const f = name => ui.querySelector(`[data-f="${name}"]`);
     const list = ui.querySelector('.towv_list');

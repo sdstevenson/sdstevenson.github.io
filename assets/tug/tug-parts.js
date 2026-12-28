@@ -1,6 +1,5 @@
 /* What the tug page's two 3D scenes draw with: colors, line and body materials, the tug and people. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
-import { mergeVertices } from '../hangar3d/lib/three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const INK = { ground: 0x071424, line: 0x9fbdd0, faint: 0x35546b, bright: 0xffffff, link: 0x6ee7c8, view: 0x5aa9ff, stop: 0xff5a5a, person: 0xffc27a };
 export const MODULE = 0.98;                    // the tug's sensor module, meters from the nose wheel
@@ -33,38 +32,39 @@ export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 export const lineMaterial = (color, opacity = 1) => new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
 export const glow = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
 /** Ground-colored body that hides the lines behind it, with a rim of light where it curves away. */
-export function bodyMaterial(color, rim) {
+export function bodyMaterial(color, rim, fill = 0.02) {
     const material = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     material.onBeforeCompile = shader => {
         shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vN; varying vec3 vP;')
             .replace('#include <fog_vertex>', '#include <fog_vertex>\nvN = normalMatrix * normal; vP = mvPosition.xyz;');
         shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN; varying vec3 vP;')
             .replace('#include <color_fragment>', `float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vP))), 3.2) * ${rim.toFixed(2)};
-                diffuseColor.rgb = mix(${glsl(INK.ground)}, diffuse, 0.02 + rim);`);
+                diffuseColor.rgb = mix(${glsl(INK.ground)}, diffuse, ${fill.toFixed(2)} + rim);`);
     };
-    material.customProgramCacheKey = () => `rim${rim}`;
+    material.customProgramCacheKey = () => `rim${rim}-${fill}`;
     return material;
 }
-/** One line of an even width around a solid from any side: its back faces, pushed outward on the screen and 4 m
-    behind the solid, so none of them show inside it. For geometry from contourOf. */
-export function contourMaterial(color, opacity, screen, width = 1.6) {
-    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.BackSide });
+const AROUND = 16;      // copies of the aircraft, each moved a little to another side, that together make its outline
+/** One unbroken line of an even width around everything drawn with `inside` (a body material), and nothing within it. */
+export function createContour(geometry, look) {
+    const contour = new THREE.InstancedMesh(geometry, look, AROUND);
+    for (let i = 0; i < AROUND; i++) contour.setMatrixAt(i, new THREE.Matrix4());
+    contour.frustumCulled = false;
+    contour.renderOrder = 1;
+    return contour;
+}
+export function contourMaterial(inside, color, opacity, screen, width = 1.6) {
+    // The body marks its place in the picture; the contour is only drawn outside that, and only once.
+    Object.assign(inside, { stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp });
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 0, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.IncrementStencilOp });
     material.onBeforeCompile = shader => {
         shader.uniforms.screen = screen;
         shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 screen;')
             .replace('#include <project_vertex>', `#include <project_vertex>
-                vec2 away = (projectionMatrix * vec4(normalMatrix * normal, 0.0)).xy * screen;
-                gl_Position.xy += away / max(length(away), 1e-6) * ${(2 * width).toFixed(2)} / screen * gl_Position.w;
-                vec4 behind = projectionMatrix * (mvPosition - vec4(0.0, 0.0, 4.0, 0.0));
-                gl_Position.z = behind.z / behind.w * gl_Position.w;`);
+                float side = float(gl_InstanceID) * ${(2 * Math.PI / AROUND).toFixed(5)};
+                gl_Position.xy += vec2(cos(side), sin(side)) * ${(2 * width).toFixed(2)} / screen * gl_Position.w;`);
     };
     return material;
-}
-/** The solid without seams, so its contour has no gaps. */
-export function contourOf(geometry) {
-    const bare = new THREE.BufferGeometry().setAttribute('position', geometry.attributes.position).setIndex(geometry.index), solid = mergeVertices(bare, 1e-3);
-    solid.computeVertexNormals();
-    return solid;
 }
 function glsl(hex) { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; }
 /** A solid drawn as its hard edges. */

@@ -11,11 +11,13 @@ const TUG_AREA = { side: '1.2', from: '-1.0', to: '3.6' };     // meters around 
 export const OCCLUDER_LAYER = 1;      // what can stand between a camera and the floor
 
 const DECLARATIONS = count => `
-varying vec3 vWrapPoint; varying vec3 vWrapNormal;
+varying vec3 vWrapPoint; varying vec3 vWrapNormal; varying vec3 vWrapLocal;
 uniform mat4 wrapView[${count}]; uniform vec4 wrapEye[${count}];
 uniform sampler2D wrapPicture, wrapMask, wrapDepth, wrapFloor;     // wrapFloor: the empty floor from above, taken before the tow
 uniform vec4 wrapRoom;     // the part of the ground that wrapFloor shows: x and z of its corners
 uniform vec4 wrapTug;     // the nose wheel's place on the floor and the way the tug points
+uniform vec2 wrapClean;     // how far the pictures have given way to the plain model: of the aircraft, and of the floor and walls
+uniform vec3 wrapGround;     // the plain floor's color
 float wrapShade = 0.0;     // how much of a point would be in view if nothing stood in the way
 vec2 wrapCell(int i, vec2 at) {
     vec2 grid = vec2(${COLUMNS}.0, ${count / COLUMNS}.0), cell = vec2(mod(float(i), grid.x), floor(float(i) / grid.x));
@@ -64,14 +66,24 @@ vec4 wrapColor(vec3 point, vec3 normal) {
     return total > 0.0 ? vec4(sum / total, seen) : vec4(0.0);
 }`;
 
+// The SR22's plain paint, in meters from its center: white wings and tailplane, and dark glass around the cabin.
+const PAINTWORK = `#include <color_fragment>
+    vec3 spot = vWrapLocal; float wide = abs(spot.x), soft = max(fwidth(spot.y) + fwidth(spot.z), 0.004);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.49, 0.46), smoothstep(-soft, soft, wide - 0.68));
+    float back = max(1.5 - spot.y, spot.y - 1.9), side = max(back, max(-0.45 - spot.z + (spot.y - 1.5) * 0.7, spot.z - 1.28)), post = 0.05 - abs(spot.z - 0.42);
+    float glass = max(side, post), front = max(max(1.38 - spot.z, 1.55 - spot.y), max(spot.z - 2.25, 0.03 - wide));
+    glass = min(glass, front);
+    float glazed = wide < 0.68 ? 1.0 - smoothstep(-soft, soft, glass) : 0.0;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.022, 0.034), glazed);`;
+
 const BODIES = {
     aircraft: `vec3 outward = normalize(vWrapNormal); if (dot(outward, cameraPosition - vWrapPoint) < 0.0) outward = -outward;
-        vec4 seen = wrapColor(vWrapPoint, outward); gl_FragColor.rgb = mix(gl_FragColor.rgb, seen.rgb, seen.a);`,
+        vec4 seen = wrapColor(vWrapPoint, outward); gl_FragColor.rgb = mix(gl_FragColor.rgb, seen.rgb, seen.a * (1.0 - wrapClean.x));`,
     // Walls are only there where a camera sees them.
-    surface: `vec4 seen = wrapColor(vWrapPoint, normalize(vWrapNormal)); seen.a *= 1.0 - smoothstep(${WALL_FADE}, vWrapPoint.y); gl_FragColor = seen; if (seen.a < 0.01) discard;`,
+    surface: `vec4 seen = wrapColor(vWrapPoint, normalize(vWrapNormal)); seen.a *= (1.0 - smoothstep(${WALL_FADE}, vWrapPoint.y)) * (1.0 - wrapClean.y); gl_FragColor = seen; if (seen.a < 0.01) discard;`,
     // Floor that an aircraft hides from every camera is taken from a picture of the empty floor, a little darker.
     floor: `vec4 seen = wrapColor(vWrapPoint, vec3(0.0, 1.0, 0.0)); float shade = wrapShade;
-        if (shade < 0.01) discard;
+        if (shade < 0.01 && wrapClean.y < 0.01) discard;
         vec2 place = (vWrapPoint.xz - wrapRoom.xy) / (wrapRoom.zw - wrapRoom.xy);
         vec3 empty = texture2D(wrapFloor, vec2(place.x, 1.0 - place.y)).rgb;
         vec3 ground = mix(empty * ${SHADE}, seen.rgb, clamp(seen.a / shade, 0.0, 1.0));
@@ -79,7 +91,7 @@ const BODIES = {
         vec2 off = vWrapPoint.xz - wrapTug.xy, side = vec2(-wrapTug.w, wrapTug.z);
         float along = dot(off, wrapTug.zw), across = abs(dot(off, side));
         float over = smoothstep(${TUG_AREA.from}, ${TUG_AREA.from} + 0.4, along) * (1.0 - smoothstep(${TUG_AREA.to} - 0.4, ${TUG_AREA.to}, along)) * (1.0 - smoothstep(${TUG_AREA.side} - 0.3, ${TUG_AREA.side}, across));
-        gl_FragColor = vec4(mix(ground, empty, over), shade);`
+        gl_FragColor = mix(vec4(mix(ground, empty, max(over, wrapClean.x)), shade), vec4(wrapGround, 0.8), wrapClean.y);`
 };
 
 export function createCameraWrap(renderer, scene, cameras, maskUrl, floor) {
@@ -94,7 +106,7 @@ export function createCameraWrap(renderer, scene, cameras, maskUrl, floor) {
         wrapView: { value: views }, wrapEye: { value: eyes },
         wrapPicture: { value: null }, wrapMask: { value: mask }, wrapDepth: { value: depth.texture },
         wrapFloor: { value: empty }, wrapRoom: { value: new THREE.Vector4(...floor.room) },
-        wrapTug: { value: new THREE.Vector4(0, 0, 0, 1) }
+        wrapTug: { value: new THREE.Vector4(0, 0, 0, 1) }, wrapClean: { value: new THREE.Vector2(0, 0) }, wrapGround: { value: new THREE.Color(0x14263a).convertLinearToSRGB() }
     };
     const depthCamera = new THREE.Camera();
     depthCamera.layers.set(OCCLUDER_LAYER);
@@ -116,12 +128,14 @@ export function createCameraWrap(renderer, scene, cameras, maskUrl, floor) {
         install(material, kind) {
             material.onBeforeCompile = shader => {
                 Object.assign(shader.uniforms, uniforms);
-                shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWrapPoint; varying vec3 vWrapNormal;')
+                shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWrapPoint; varying vec3 vWrapNormal; varying vec3 vWrapLocal;')
                     .replace('#include <project_vertex>', `#include <project_vertex>
-                        vWrapPoint = (modelMatrix * vec4(transformed, 1.0)).xyz; vWrapNormal = mat3(modelMatrix) * normal;`);
+                        vWrapLocal = position; vWrapPoint = (modelMatrix * vec4(transformed, 1.0)).xyz; vWrapNormal = mat3(modelMatrix) * normal;`);
                 // The pictures are display colors already, so they go in after the color conversion.
                 shader.fragmentShader = shader.fragmentShader
                     .replace('#include <common>', `#include <common>\n${kind === 'aircraft' ? '#define WRAP_AIRCRAFT' : ''}\n${DECLARATIONS(cameras.length)}`)
+                    .replace('#include <color_fragment>', kind === 'aircraft' ? PAINTWORK : '#include <color_fragment>')
+                    .replace('#include <roughnessmap_fragment>', kind === 'aircraft' ? '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, glazed);' : '#include <roughnessmap_fragment>')
                     .replace('#include <dithering_fragment>', BODIES[kind]);
             };
             material.customProgramCacheKey = () => `wrap-${kind}`;

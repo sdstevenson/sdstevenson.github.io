@@ -416,7 +416,7 @@ function initStarlightTracking() {
     const hostName = host.matches('[data-tow-viewer]') ? 'tow_playback' : 'tracking_replay';
     const onCanvas = target.tagName === 'CANVAS';
     if (e.type === 'pointermove' && !(onCanvas && e.buttons)) return;
-    if (e.type === 'wheel' && !onCanvas) return;
+    if (e.type === 'wheel' && !(onCanvas && (e.ctrlKey || e.metaKey))) return;      // a plain scroll moves the page, not the 3D view
     const demoName = onCanvas ? '3d_view' : hostName;
     if (demosUsed.has(demoName)) return;
     demosUsed.add(demoName);

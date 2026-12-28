@@ -14,19 +14,19 @@
   <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <link rel="stylesheet" href="assets/stages.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
-  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261228-55"/>
-  <link rel="modulepreload" href="assets/tug/tug-story.js?v=20261228-55" fetchpriority="low"/>
-  <link rel="modulepreload" href="assets/tug/tug-sim.js?v=20261228-55" fetchpriority="low"/>
-  <link rel="modulepreload" href="assets/tug/tug-scene.js?v=20261228-55" fetchpriority="low"/>
-  <link rel="modulepreload" href="assets/tug/tug-parts.js?v=20261228-55" fetchpriority="low"/>
-  <link rel="modulepreload" href="assets/tug/story-stops.js?v=20261228-55" fetchpriority="low"/>
-  <link rel="modulepreload" href="assets/tug/close-area.js?v=20261228-55" fetchpriority="low"/>
+  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261228-56"/>
+  <link rel="modulepreload" href="assets/tug/tug-story.js?v=20261228-56" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-sim.js?v=20261228-56" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-scene.js?v=20261228-56" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-parts.js?v=20261228-56" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/story-stops.js?v=20261228-56" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/close-area.js?v=20261228-56" fetchpriority="low"/>
   <link rel="modulepreload" href="assets/hangar3d/lib/three/build/three.module.min.js" fetchpriority="low"/>
   <link rel="modulepreload" href="assets/hangar3d/lib/three/build/three.core.min.js" fetchpriority="low"/>
   <link rel="modulepreload" href="assets/hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js" fetchpriority="low"/>
   <link rel="modulepreload" href="assets/hangar3d/lib/three/examples/jsm/utils/BufferGeometryUtils.js" fetchpriority="low"/>
   <link rel="modulepreload" href="assets/hangar3d/js/HangarGeometry.js" fetchpriority="low"/>
-  <link rel="preload" as="fetch" crossorigin href="assets/tug/moves.json?v=20261228-55" fetchpriority="low"/>
+  <link rel="preload" as="fetch" crossorigin href="assets/tug/moves.json?v=20261228-56" fetchpriority="low"/>
 
   <!-- Search and sharing metadata -->
   <meta name="description" content="An add-on that lets the tug you already own tow aircraft on its own. In development for June 2027. Your crew approves each move, and the tug is designed to brake for people."/>
@@ -235,9 +235,9 @@
     <div class="tugstory_steps">
       <div class="tugstory_step" data-view-step="tug"><div>
         <p class="hero-c-eyebrow">Autonomous Tugs <span class="hero-c-status hero-c-status--coming">Coming June 2027</span></p>
-        <h1>A tug that can tow and park aircraft on its own</h1>
+        <h1>A tug that can <br/>tow and park <br/>on its own</h1>
         <p>An add-on for the tug you already have.</p>
-        <div class="hero-c-actions"><a href="#demo" class="hero-c-btn hero-c-btn--primary">Try a move</a><a href="#" data-open-contact class="hero-c-btn hero-c-btn--ghost">Schedule a Demo</a></div>
+        <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="#rollout" class="hero-c-btn hero-c-btn--ghost">See the timeline</a></div>
       </div></div>
       <div class="tugstory_step" data-view-step="sense"><div>
         <p class="tugstory_tag">Coming June 2027</p>
@@ -247,34 +247,9 @@
       <div class="tugstory_step" data-view-step="link"><div>
         <p class="tugstory_tag">Coming June 2027</p>
         <h2>It gets its path from the hangar</h2>
-      </div></div>
-      <div class="tugstory_step" data-view-step="cameras" id="system"><div>
-        <p class="tugstory_tag is-now">Works today</p>
-        <h2>Cameras see your entire hangar</h2>
-        <p>Stop hangar rash: speakers and lights warn the crew when a wing gets too close.</p>
-        <div class="tugstory_site" data-real-panel><button type="button" class="tugstory_play" data-play></button><img src="assets/partners/mike-goulian-aviation-256.webp" alt="Mike Goulian Aviation" width="473" height="200"/></div>
-      </div></div>
-      <div class="tugstory_step" data-view-step="plan" id="plan"><div>
-        <p class="tugstory_tag is-now">Works today</p>
-        <h2>Plans where every aircraft parks</h2>
-        <p>Based on your schedule: the first aircraft to fly goes in last, so nothing is in its way.</p>
-        <div class="tugstory_day"><button type="button" class="tugstory_play" data-f="play"></button><div><p>Tomorrow&rsquo;s departures</p><ol data-f="flights"></ol></div></div>
-      </div></div>
-      <div class="tugstory_step" data-view-step="run" id="demo"><div>
-        <div class="tugstory_controls">
-        <p class="tugstory_tag">Coming June 2027</p>
-        <h2>Fully automated ground handling</h2>
-        <p>See what it would look like in your hangar. This is a simulation.</p>
-        <p class="tugstory_status" role="status" data-f="title"></p>
-        <div class="tugstory_buttons"><button type="button" data-f="main"></button><button type="button" data-f="person"></button><button type="button" data-f="ladder"></button></div>
-        </div>
+        <p>Ceiling cameras show the Starlight computer where every aircraft is. The computer sends the tug its path.</p>
       </div></div>
     </div>
-  </section>
-
-  <section class="section-light hero-c-after">
-    <div class="section-inner"><p class="hero-c-caption">The hangar and the recorded tow are real, and nothing touched. Yellow and red mark the closest points. The aircraft are 3D models, and the tug is left out of the recorded tow. The parking plan, its flight times and the last tow are simulated.</p>
-      </div>
   </section>
 
   <!-- ROLLOUT -->
@@ -407,7 +382,7 @@
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/gsap.min.js"></script>
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/ScrollTrigger.min.js"></script>
   <script src="./assets/site.js?v=20261227-1"></script>
-  <script type="module" src="./assets/tug/tug-story.js?v=20261228-55"></script>
+  <script type="module" src="./assets/tug/tug-story.js?v=20261228-56"></script>
   <script>
     // FAQ accordion
     document.querySelectorAll('.faq-question').forEach(btn => {

@@ -255,7 +255,7 @@
   (function () {
     var mount = document.querySelector('[data-tow-viewer]');
     var load = function () {
-      return import('./assets/tow/tow-viewer.js?v=20261228-8').then(function (m) { return m.mountTowViewer(mount); });
+      return import('./assets/tow/tow-viewer.js?v=20261228-9').then(function (m) { return m.mountTowViewer(mount); });
     };
     if (matchMedia('(max-width: 639px)').matches || (navigator.connection && navigator.connection.saveData)) {
       mount.classList.add('is-tap');
