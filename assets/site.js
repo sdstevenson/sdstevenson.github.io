@@ -133,13 +133,15 @@ function initRoiDefaults() {
     if (value !== undefined) element.textContent = formatRoiNumber(value / defaults.wagePerHour / 365, 1);
   });
   document.querySelectorAll('[data-roi-assumptions]').forEach((element) => {
-    element.textContent =
-      `Estimated savings using a ${formatRoiNumber(defaults.hangarSqft, 0)} sq. ft. hangar, ` +
-      `${formatRoiNumber(defaults.utilizationBoost)}% utilization boost, ` +
-      `${formatRoiRate(defaults.tenantRate)}/sq. ft. monthly tenant rate, ` +
+    const labor =
       `${formatRoiNumber(defaults.hoursPerDay)} hours spent stacking per day, ` +
       `${formatRoiDollars(defaults.wagePerHour)} per labor hour, and ` +
       `${formatRoiNumber(defaults.peoplePerStack, 0)} crew members.`;
+    // A page that only shows labor savings leaves out the hangar's size and rent.
+    element.textContent = element.dataset.roiAssumptions === 'labor' ? `Estimated savings using ${labor}` :
+      `Estimated savings using a ${formatRoiNumber(defaults.hangarSqft, 0)} sq. ft. hangar, ` +
+      `${formatRoiNumber(defaults.utilizationBoost)}% utilization boost, ` +
+      `${formatRoiRate(defaults.tenantRate)}/sq. ft. monthly tenant rate, ${labor}`;
   });
 }
 

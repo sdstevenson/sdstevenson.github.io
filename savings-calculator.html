@@ -317,14 +317,14 @@
           <div class="roi-result-sub">Potential annual benefit, before system costs</div>
           <div class="roi-breakdown-list">
             <div class="roi-breakdown-item">
-              <span class="roi-breakdown-label">Auto-Stack</span>
+              <span class="roi-breakdown-label">Planning</span>
               <div class="roi-breakdown-line">
                 <span class="roi-breakdown-val" id="digitalTwinSaving">$0</span>
                 <span class="roi-breakdown-formula" id="digitalTwinFormula"></span>
               </div>
             </div>
             <div class="roi-breakdown-item">
-              <span class="roi-breakdown-label">Tow Paths</span>
+              <span class="roi-breakdown-label">Tow playback</span>
               <div class="roi-breakdown-line">
                 <span class="roi-breakdown-val" id="towPathSaving">$0</span>
                 <span class="roi-breakdown-formula" id="towPathFormula"></span>
@@ -443,7 +443,7 @@
             </svg>
           </div>
           <h3>Potential Labor Savings</h3>
-          <p>The annual stacking labor baseline = crew count × hourly wage × stacking hours per day × 365. It is split by fixed shares. Today&rsquo;s figure has Auto-Stack 5% and Tow Paths 20%. Hangar Rash Prevention, 30%, is shown on its own, for once it is proven at your site. Autonomous Tugs, 45%, is shown on its own, from June 2027.</p>
+          <p>The annual stacking labor baseline = crew count × hourly wage × stacking hours per day × 365. It is split by fixed shares. Today&rsquo;s figure has Planning 5% and Tow playback 20%. Hangar Rash Prevention, 30%, is shown on its own, for once it is proven at your site. Autonomous Tugs, 45%, is shown on its own, from June 2027.</p>
         </div>
 
         <div class="feature-card">
@@ -463,7 +463,7 @@
 
   <!-- CTA -->
   <div class="cta-strip">
-    <h2>Ready to see Starlight Hangars in action?</h2>
+    <h2>See it in your hangar</h2>
     <p>Schedule a demo to review your hangar assumptions and see the available planning features.</p>
     <a href="#" data-open-contact class="btn-primary">Schedule a Demo</a>
   </div>
@@ -501,7 +501,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="./assets/site.js?v=20261227-1"></script>
+  <script src="./assets/site.js?v=20261228-1"></script>
   <script>
     // ── ROI Calculator ──────────────────────────────────────────────
     function fmtDollars(n) {
@@ -531,7 +531,7 @@
 
       const labor = fmtDollars(results.annualLabor);
       const set = (id, text) => { document.getElementById(id).textContent = text; };
-      // Today's figure is Auto-Stack plus Tow Paths. The later ones are shown on their own, never added in.
+      // Today's figure is Planning plus Tow playback. The later ones are shown on their own, never added in.
       set('roi-value', fmtDollars(results.planning + results.towPathPlanning));
       set('digitalTwinSaving', fmtDollars(results.planning));
       set('towPathSaving', fmtDollars(results.towPathPlanning));
@@ -631,7 +631,7 @@
           type: 'ROI report request',
           email,
           message:
-            `Today, with planning and tow playback: ${roiValue} (Auto-Stack: ${digitalTwinSaving}, Tow Paths: ${towPathSaving}). ` +
+            `Today, with planning and tow playback: ${roiValue} (Planning: ${digitalTwinSaving}, Tow playback: ${towPathSaving}). ` +
             `Once hangar rash prevention is proven at your site: ${collisionPlanningSaving}. ` +
             `From June 2027, with autonomous tugs: ${autonomousTugsSaving}.\n` +
             `Inputs: ${sqft} sq ft, ${boost}% boost, $${tenant}/sq ft/mo, ${people} people, $${wage}/hr, ${hours} hrs/day`,
