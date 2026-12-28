@@ -46,7 +46,7 @@ function loadCss() {
         if (existing) return resolve();
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = `${CSS_URL}?v=20261106-9`;
+        link.href = `${CSS_URL}?v=20261228-8`;
         link.onload = link.onerror = () => resolve();
         document.head.append(link);
     });
