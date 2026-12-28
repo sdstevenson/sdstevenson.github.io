@@ -8,9 +8,9 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-49';
-import { createCloseArea } from './close-area.js?v=20261228-49';
-import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-49';
+import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, contourMaterial, createContour, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-58';
+import { createCloseArea } from './close-area.js?v=20261228-58';
+import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-58';
 
 const EAVES = 7.6, RIDGE = 9.25, FRAMES = 5, DOOR_HEIGHT = 7;
 const SENSOR_REACH = [6.5, 5.5];      // meters of floor a camera's drawn view covers to each side
@@ -18,13 +18,14 @@ const LASER_RANGE = 8, LASER_RAYS = 240;
 const LEG_APART = 0.11, LEG = 0.07;    // a person's legs, as the laser finds them
 const TOW_SHARE = 0.65, TOW_DISTANCE = 42;  // the last view looks this far from the planned spot (0) to the tow (1), from so many meters
 const CLOSE = 1;                      // meters; aircraft closer than this in the last tow are marked yellow
-const LINK_POINTS = 48;
+const LINK_POINTS = 48, LINK_DOTS = 3, LINK_TIME = 2600;      // milliseconds a dot takes along its line
 // Camera at each story position. The first two are relative to the tug, the rest are scene meters (x, up, y).
+// The tug page, the one that shows the tug's link to the hangar, opens closer to the tug.
 const RECORDED = 3, SWAP = 3.25;      // up to SWAP the hangar is shown as it was when the recorded tow began
 const VIEWS = [
-    { near: true, eye: [4.6, 2.9, 7.2], at: [0.2, 1.8, -2.4] },
-    { near: true, eye: [3.9, 3.1, 5.9], at: [0.15, 1.5, -1.6] },
-    { eye: [-13, 13, 76], at: [13, 2, 30], phone: { eye: [-6, 12, 74], at: [12, 2, 36] } },
+    { near: true, eye: [4.6, 2.9, 7.2], at: [0.2, 1.8, -2.4], close: { eye: [2.7, 1.5, 3.5], at: [0.1, 0.85, -0.7] } },
+    { near: true, eye: [3.9, 3.1, 5.9], at: [0.15, 1.5, -1.6], close: { eye: [2.6, 2.3, 4.1], at: [0.1, 0.8, -0.8] } },
+    { eye: [3, 17, 76], at: [9.5, 1, 31], phone: { eye: [4, 20, 88], at: [10.5, -5.5, 30] } },
     { follow: true },
     { eye: [9.7, 66, 27], at: [10.6, 0, 8.5] },
     { follow: true }
@@ -34,10 +35,12 @@ const PHONE_AWAY = [1.6, 1.6, 1.6, 1, 1.5];      // how much farther away a phon
 
 const ease = (value, from, to) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
 
-export function createTugScene(container, data, sim, places) {
+const breathe = () => new Promise(resolve => setTimeout(resolve));     // lets the page respond between large pieces of work
+
+export async function createTugScene(container, data, sim, places) {
     const { site, hangar, opening } = data;
     const x0 = hangar.x, x1 = hangar.x + hangar.w, z0 = hangar.y, z1 = hangar.y + hangar.h;
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(INK.ground);
     container.append(renderer.domElement);
@@ -103,7 +106,9 @@ export function createTugScene(container, data, sim, places) {
 
     // ---- data link ----
     const curve = (a, b, lift) => new THREE.QuadraticBezierCurve3(a.clone(), a.clone().lerp(b, 0.5).setY(Math.max(a.y, b.y) + lift), b.clone());
-    function createLink(from, lift) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /** A line to the computer; `back` when the data comes from the computer instead. */
+    function createLink(from, lift, back = false) {
         const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: LINK_POINTS + 1 }, () => v3(0, 0, 0))), lineMaterial(INK.link, 0));
         line.frustumCulled = false;
         scene.add(line);
@@ -116,12 +121,33 @@ export function createTugScene(container, data, sim, places) {
             array.needsUpdate = true;
         };
         place(from);
-        return { place, show(opacity) { line.visible = opacity > 0.01; line.material.opacity = opacity * 0.8; } };
+        // Dots travel the way the data goes.
+        const dots = new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({ length: LINK_DOTS }, () => v3(0, 0, 0))), new THREE.PointsMaterial({ color: INK.bright, size: 5 * renderer.getPixelRatio(), sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false }));
+        dots.material.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif (length(gl_PointCoord - 0.5) > 0.5) discard;'); };
+        dots.frustumCulled = false;
+        scene.add(dots);
+        return {
+            place,
+            show(opacity) {
+                line.visible = opacity > 0.01;
+                line.material.opacity = opacity * 0.8;
+                dots.visible = line.visible && !still;
+                if (!dots.visible) return;
+                const array = dots.geometry.attributes.position, now = performance.now() / LINK_TIME;
+                for (let i = 0; i < LINK_DOTS; i++) { const f = (now + i / LINK_DOTS) % 1; path.getPoint(back ? 1 - f : f, point); array.setXYZ(i, point.x, point.y, point.z); }
+                array.needsUpdate = true;
+                dots.material.opacity = opacity;
+            }
+        };
     }
-    const tugLink = createLink(v3(0, 0, 0), 5), sensorLinks = cameras.map(at => createLink(at, 0.6));
+    const tugLink = createLink(v3(0, 0, 0), 5, true), sensorLinks = cameras.map(at => createLink(at, 0.6));
 
     // ---- tug ----
-    const { tug, lamp, lampBody } = createTug(), { tug: openingTug } = createTug(tugPaint(renderer));
+    await breathe();
+    const { tug, lamp, lampBody } = createTug();
+    await breathe();
+    const { tug: openingTug } = createTug(tugPaint(renderer));
+    await breathe();
     const sun = new THREE.DirectionalLight(0xffffff, 1.4);      // only the solid tug is lit; everything else is drawn
     sun.position.set(-6, 12, 9);
     scene.add(tug, openingTug, sun);
@@ -211,8 +237,10 @@ export function createTugScene(container, data, sim, places) {
     }
 
     // ---- aircraft ----
-    const parkedLook = { body: bodyMaterial(INK.line, 0.3), line: lineMaterial(INK.bright, 0.5) };
-    const activeLook = { body: bodyMaterial(INK.line, 0.32), line: lineMaterial(INK.bright, 0.85) };
+    const screen = { value: new THREE.Vector2(1, 1) };
+    // Parked aircraft are plain shapes; only the one being towed has an outline.
+    const parkedBody = bodyMaterial(INK.line, 0.4, 0.2), activeBody = bodyMaterial(INK.line, 0.32);
+    const activeLine = lineMaterial(INK.bright, 0.85), activeContour = contourMaterial(activeBody, INK.bright, 0.95, screen);
     const towed = new THREE.Color(INK.link), spotEdge = lineMaterial(INK.view, 0), spotFill = glow(INK.view, 0), contactLook = lineMaterial(INK.stop, 0);
     const aircraft = new Map(), loader = new GLTFLoader();
     /** The aircraft's cross-section at the height of the tug's laser: its wheels and struts, as line segments. */
@@ -230,6 +258,7 @@ export function createTugScene(container, data, sim, places) {
     }
     async function loadModel(id) {
         const gltf = await loader.loadAsync(new URL(data.types[id].model ?? `../hangar3d/models/${id}.glb`, import.meta.url).href), parts = [];
+        await breathe();
         gltf.scene.updateMatrixWorld(true);
         gltf.scene.traverse(node => {
             if (!node.isMesh) return;
@@ -255,7 +284,7 @@ export function createTugScene(container, data, sim, places) {
     openingTug.rotation.y = Math.PI + theta;
     openingTug.updateMatrixWorld();
     const jetReady = loadModel(opening.type).then(parts => {
-        for (const { geometry, edges } of parts) jet.add(new THREE.Mesh(geometry, activeLook.body), new THREE.LineSegments(edges, activeLook.line));
+        for (const { geometry, edges } of parts) jet.add(new THREE.Mesh(geometry, activeBody), new THREE.LineSegments(edges, activeLine), createContour(geometry, activeContour));
         applyAircraftPose(jet, jetPose);
         jetSlice = parts.flatMap(part => part.slice);
     });
@@ -267,7 +296,12 @@ export function createTugScene(container, data, sim, places) {
         const id = data.planes[tail];
         if (!models.has(id)) models.set(id, loadModel(id));
         const parts = await models.get(id), root = new THREE.Group();
-        for (const { geometry, edges } of parts) root.add(new THREE.Mesh(geometry, parkedLook.body), new THREE.LineSegments(edges, parkedLook.line));
+        // From this far away every edge would be a tangle of lines.
+        for (const { geometry } of parts) {
+            const outline = createContour(geometry, activeContour);
+            outline.visible = false;
+            root.add(new THREE.Mesh(geometry, parkedBody), outline);
+        }
         aircraft.set(tail, root);
         slices.set(tail, parts.flatMap(part => part.slice));
         scene.add(root);
@@ -290,17 +324,20 @@ export function createTugScene(container, data, sim, places) {
         root.visible = !!pose;
         if (!pose) return;
         applyAircraftPose(root, pose);
-        const look = active ? activeLook : parkedLook;
-        for (const part of root.children) part.material = part.isMesh ? look.body : look.line;
+        for (const part of root.children) {
+            if (part.material === activeContour) part.visible = active;
+            else part.material = active ? activeBody : parkedBody;
+        }
     }
     /** What the laser can meet of an aircraft, if it is close enough to matter. */
     const reachable = (slice, pose, from) => Math.hypot(pose.x - from.x, pose.y - from.y) > LASER_RANGE + 10 ? []
         : slice.map(([a, b]) => [onPlan(pose, a), onPlan(pose, b)]);
 
     // ---- camera ----
+    const tugPage = places.includes(2), tugOnly = !places.includes(RECORDED);
     let narrow = false, position = 0;
     const viewAt = i => {
-        const view = VIEWS[i], { near, eye, at } = narrow && view.phone ? { ...view, ...view.phone } : view;
+        const view = VIEWS[i], { near, eye, at } = { ...view, ...(tugPage && view.close), ...(narrow && view.phone) };
         if (i === RECORDED) return recorded.from ? { from: recorded.from.clone(), target: recorded.target.clone() } : towView(mid, (z0 + z1) / 2, camera.aspect, WATCH.whole);
         if (view.follow) {
             const { center } = sim.move(), p = center[sim.sample()], spot = center[center.length - 1];
@@ -308,12 +345,13 @@ export function createTugScene(container, data, sim, places) {
         }
         const toScene = p => near ? openingTug.localToWorld(v3(...p)) : v3(...p);
         const target = toScene(at), from = toScene(eye);
-        if (narrow) from.sub(target).multiplyScalar(PHONE_AWAY[i]).add(target);
+        if (narrow) from.sub(target).multiplyScalar(PHONE_AWAY[i] * (tugPage && view.close ? 1.25 : 1)).add(target);
         return { from, target };
     };
     function placeCamera(q) {
         // The text sits on the left (below on a phone, where the opening text is tallest), so the scene is moved the other way.
         const w = container.clientWidth, h = container.clientHeight;
+        screen.value.set(w, h);
         camera.zoom = narrow ? 1 : THREE.MathUtils.lerp(Math.min(1, camera.aspect / OPENING_SHAPE), 1, ease(q, 1, 2));
         camera.setViewOffset(w, h, narrow ? 0 : -w * (0.21 - (0.21 - ASIDE.wide) * ease(q, 0, 2.2)), narrow ? h * (0.315 - (0.315 - ASIDE.narrow) * ease(q, 0, 1)) : 0, w, h);
         const { from, target, radius } = viewOf(q);
@@ -367,7 +405,7 @@ export function createTugScene(container, data, sim, places) {
             const done = !asRecorded && state.phase === 'done', blocked = !asRecorded && sim.blocked(), outside = q < RECORDED - 0.1;
             const pose = asRecorded ? recorded : done ? null : move.center[i];
             const tugPose = asRecorded ? { ...ahead(recorded, recorded.theta, move.type.g), theta: recorded.tug } : move.tug[i];
-            tug.visible = !done;
+            tug.visible = !done && !(tugOnly && asRecorded);
             tug.position.set(tugPose.x, 0, tugPose.y);
             tug.rotation.y = Math.PI + tugPose.theta;
             tug.updateMatrixWorld();
@@ -380,7 +418,7 @@ export function createTugScene(container, data, sim, places) {
             const standing = [];      // the aircraft that are parked now
             if (asRecorded) all.forEach(({ tail }, k) => {
                 const at = recordedParked[k] ?? (k === recordedParked.length ? recorded : null);
-                placeAircraft(tail, at, at === recorded);
+                placeAircraft(tail, at, at === recorded && !tugOnly);      // the tug page tells of one tow, so nothing else moves there
                 if (at) meets(tail, at);
             });
             else for (const p of sim.parked) { placeAircraft(p.tail, p, false); meets(p.tail, p); standing.push(p); }
@@ -425,19 +463,21 @@ export function createTugScene(container, data, sim, places) {
             hits.material.opacity = laser;
             for (const m of [rayLines.material, hits.material]) m.color.setHex(blocked ? INK.stop : INK.link);
 
-            const link = done ? 0 : ease(q, 1.4, 1.95) * (1 - wholePlan), sensors = ease(q, 2.35, 2.95);
+            const link = done ? 0 : ease(q, 1.4, 1.95) * (1 - wholePlan), sensors = tugOnly ? ease(q, 1.4, 1.95) : ease(q, 2.35, 2.95);
             tugLink.place(tugPoint(MODULE, 0.46, shownTug()));
             tugLink.show(link);
             for (const s of sensorLinks) s.show(sensors * 0.7 * (1 - wholePlan));
             const view = sensors * (1 - wholePlan);
             for (const v of views) {
                 v.box.visible = wholePlan < 0.5;
-                v.material.uniforms.strength.value = view;
+                v.material.uniforms.strength.value = view * (tugOnly ? 0.55 : 1);
                 v.lines.material.opacity = view * 0.5;
             }
 
             // In the plan the aircraft being towed is the only green one.
-            activeLook.line.color.setHex(INK.bright).lerp(towed, wholePlan);
+            activeContour.color.setHex(INK.bright).lerp(towed, wholePlan);
+            activeLine.color.copy(activeContour.color);
+            activeLine.opacity = 0.85 - 0.45 * ease(q, 1, 2);      // seen from far away, full lines would run together
             computer.visible = wholePlan < 0.5;
             corridor.visible = !asRecorded && !done && wholePlan > 0.01;
             if (corridor.visible) paintPaths(state.k, i, q > 4.25 || state.phase !== 'ready');

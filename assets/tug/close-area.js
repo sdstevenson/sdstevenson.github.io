@@ -16,10 +16,12 @@ function distanceMap(outline) {
         let best = Infinity, inside = false, [ax, ay] = outline[outline.length - 1];
         for (const [bx, by] of outline) {
             const dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-            best = Math.min(best, Math.hypot(x - ax - dx * t, y - ay - dy * t));
+            const ex = x - ax - dx * t, ey = y - ay - dy * t, d = ex * ex + ey * ey;
+            if (d < best) best = d;
             if ((ay > y) !== (by > y) && x < dx * (y - ay) / dy + ax) inside = !inside;
             [ax, ay] = [bx, by];
         }
+        best = Math.sqrt(best);      // squares above: Math.hypot for every point of every outline segment is slow
         map[j * size + i] = THREE.DataUtils.toHalfFloat(inside ? -best : best);
     }
     const texture = new THREE.DataTexture(map, size, size, THREE.RedFormat, THREE.HalfFloatType);

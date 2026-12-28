@@ -11,7 +11,7 @@
   <link rel="manifest" href="./favicon/site.webmanifest?v=20261027"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/styles.css?v=20261228-1"/>
+  <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <style>
     /* ── ROI CALCULATOR CARD ── */
     .roi-section { background: var(--light-bg); padding: 5rem 2rem; }
@@ -33,8 +33,10 @@
       margin-bottom: 2rem;
       display: flex; flex-direction: column; gap: 1.25rem;
     }
-    .roi-result-top { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: start; }
     .roi-result-item { display: flex; flex-direction: column; gap: 0.2rem; }
+    .roi-result-item--minor { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+    .roi-result-item .roi-development-label { align-self: flex-start; }
+    .roi-result-item .roi-breakdown-list { margin-top: 0.9rem; }
     .roi-result-label { font-size: 0.875rem; font-weight: 600; color: rgba(255,255,255,0.7); }
     .roi-result-value { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; color: #fff; line-height: 1; }
     .roi-result-item--minor .roi-result-label { color: rgba(255,255,255,0.55); }
@@ -58,7 +60,6 @@
     .roi-breakdown-label { font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.55); }
     .roi-breakdown-val { font-size: 1.125rem; font-weight: 700; color: #B7CAD6; }
     .roi-breakdown-formula { font-size: 0.75rem; color: rgba(255,255,255,0.45); font-weight: 500; }
-    @media (max-width: 720px) { .roi-result-top { grid-template-columns: 1fr; } }
 
     /* Section divider inside card */
     .roi-divider { border: none; border-top: 1px solid var(--card-border); margin: 1.75rem 0; }
@@ -127,8 +128,6 @@
     @media (max-width: 900px) { .how-calc-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px) { .how-calc-grid { grid-template-columns: 1fr; } }
     .roi-inputs { min-width: 0; }
-    .roi-result-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .roi-result-top > .roi-result-item:first-child { grid-column: 1 / -1; }
     .roi-row { grid-template-columns: 88px minmax(0, 1fr); }
     @media (min-width: 1000px) {
       .roi-card { max-width: 1200px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
@@ -138,7 +137,6 @@
     }
     @media (max-width: 600px) {
       .roi-result { padding: 1.5rem; }
-      .roi-result-top { grid-template-columns: 1fr; }
     }
 
     /* ── Match the rest of the site ── */
@@ -212,6 +210,7 @@
 <!-- starlight-shared-css:start -->
 <link rel="stylesheet" href="assets/shared.css?v=20261228-1" />
 <!-- starlight-shared-css:end -->
+<link rel="stylesheet" href="assets/theme.css?v=20261228-3" />
 </head>
 <body>
 
@@ -237,14 +236,11 @@
             </button>
             <div class="snav-dropdown">
               <a href="/#how-it-works" class="snav-dropdown-item">Overview</a>
+              <a href="auto-stack" class="snav-dropdown-item">Planning</a>
 
               <div class="snav-dropdown-section-label">Safety</div>
               <a href="collision-prevention" class="snav-dropdown-item">Hangar Rash Prevention</a>
               <a href="audit-log" class="snav-dropdown-item">Audit Log</a>
-
-              <div class="snav-dropdown-section-label">Planning</div>
-              <a href="calendar" class="snav-dropdown-item">Verify Schedule</a>
-              <a href="auto-stack" class="snav-dropdown-item">Auto-Stack &amp; Tow Playback</a>
 
               <div class="snav-dropdown-section-label">For aircraft owners</div>
               <a href="aircraft-owners" class="snav-dropdown-item">Owner View</a>
@@ -255,7 +251,6 @@
           </li>
           <li class="snav-item"><a href="hardware-and-infrastructure" class="snav-link snav-system-link">System &amp; Installation</a></li>
           <li class="snav-item"><a href="about" class="snav-link snav-about-link">About</a></li>
-          <li class="snav-item"><a href="updates" class="snav-link snav-updates-link">Updates</a></li>
           <li class="snav-item"><a href="savings-calculator" class="snav-link snav-roi-link">Savings Calculator</a></li>
           <li class="snav-item"><a href="#" data-open-contact class="snav-link snav-cta">Schedule a Demo</a></li>
         </ul>
@@ -277,14 +272,11 @@
           <div class="snav-mobile-platform-label">How it works</div>
           <div class="snav-mobile-sub open">
             <a href="/#how-it-works">Overview</a>
+            <a href="auto-stack">Planning</a>
 
             <div class="snav-mobile-section-label">Safety</div>
             <a href="collision-prevention">Hangar Rash Prevention</a>
             <a href="audit-log">Audit Log</a>
-
-            <div class="snav-mobile-section-label">Planning</div>
-            <a href="calendar">Verify Schedule</a>
-            <a href="auto-stack">Auto-Stack &amp; Tow Playback</a>
 
             <div class="snav-mobile-section-label">For aircraft owners</div>
             <a href="aircraft-owners">Owner View</a>
@@ -295,7 +287,6 @@
         </li>
         <li><a href="hardware-and-infrastructure" class="snav-mobile-link snav-system-link">System &amp; Installation</a></li>
         <li><a href="about" class="snav-mobile-link snav-about-link">About</a></li>
-        <li><a href="updates" class="snav-mobile-link snav-updates-link">Updates</a></li>
         <li><a href="savings-calculator" class="snav-mobile-link snav-roi-link">Savings Calculator</a></li>
       </ul>
       <a href="#" data-open-contact class="snav-mobile-cta">Schedule a Demo</a>
@@ -320,54 +311,40 @@
 
       <!-- Result banner -->
       <div class="roi-result">
-        <div class="roi-result-top">
-          <div class="roi-result-item">
-            <div class="roi-result-label">Potential Annual Benefit</div>
-            <div class="roi-result-value" id="roi-value">$0</div>
-            <div class="roi-result-sub">Before system costs</div>
-          </div>
-          <div class="roi-result-item roi-result-item--minor">
-            <div class="roi-result-label">Potential Labor Savings</div>
-            <div class="roi-result-value" id="laborSaving">$0</div>
-            <div class="roi-result-sub">Potential annual labor savings</div>
-          </div>
-          <div class="roi-result-item roi-result-item--minor">
-            <div class="roi-result-label">Potential Revenue Gain</div>
-            <div class="roi-result-value" id="revenueGain">$0</div>
-            <div class="roi-result-sub">Annual revenue gain</div>
-          </div>
-        </div>
-        <div class="roi-breakdown-list">
-          <div class="roi-breakdown-item">
-            <span class="roi-breakdown-label">Auto-Stack</span>
-            <div class="roi-breakdown-line">
-              <span class="roi-breakdown-val" id="digitalTwinSaving">$0</span>
-              <span class="roi-breakdown-formula" id="digitalTwinFormula">Revenue + 5% of annual stacking labor</span>
+        <div class="roi-result-item">
+          <div class="roi-result-label">Today, with planning and tow playback</div>
+          <div class="roi-result-value" id="roi-value">$0</div>
+          <div class="roi-result-sub">Potential annual benefit, before system costs</div>
+          <div class="roi-breakdown-list">
+            <div class="roi-breakdown-item">
+              <span class="roi-breakdown-label">Planning</span>
+              <div class="roi-breakdown-line">
+                <span class="roi-breakdown-val" id="digitalTwinSaving">$0</span>
+                <span class="roi-breakdown-formula" id="digitalTwinFormula"></span>
+              </div>
             </div>
-          </div>
-          <div class="roi-breakdown-item">
-            <span class="roi-breakdown-label">Tow Paths</span>
-            <div class="roi-breakdown-line">
-              <span class="roi-breakdown-val" id="towPathSaving">$0</span>
-              <span class="roi-breakdown-formula" id="towPathFormula">20% of annual stacking labor</span>
-            </div>
-          </div>
-          <div class="roi-breakdown-item">
-            <span class="roi-breakdown-label">Hangar Rash Prevention</span>
-            <div class="roi-breakdown-line">
-              <span class="roi-breakdown-val" id="collisionPlanningSaving">$0</span>
-              <span class="roi-breakdown-formula" id="collisionPlanningFormula">30% of annual stacking labor</span>
-            </div>
-          </div>
-          <div class="roi-breakdown-item">
-            <span class="roi-breakdown-label">Autonomous Tugs <span class="roi-development-label roi-development-label--dev">In development</span></span>
-            <div class="roi-breakdown-line">
-              <span class="roi-breakdown-val" id="autonomousTugsSaving">$0</span>
-              <span class="roi-breakdown-formula" id="autonomousTugsFormula">45% of annual stacking labor</span>
+            <div class="roi-breakdown-item">
+              <span class="roi-breakdown-label">Tow playback</span>
+              <div class="roi-breakdown-line">
+                <span class="roi-breakdown-val" id="towPathSaving">$0</span>
+                <span class="roi-breakdown-formula" id="towPathFormula"></span>
+              </div>
             </div>
           </div>
         </div>
-        <div class="roi-result-sub">The full-system scenario allocates 100% of entered stacking labor across the four categories. This is an illustrative assumption, not validated savings. Fewer people per tow comes after the collision prevention is proven, not on day one. Potential revenue is counted once.</div>
+        <div class="roi-result-item roi-result-item--minor">
+          <div class="roi-result-label">Once hangar rash prevention is proven at your site</div>
+          <div class="roi-result-value" id="collisionPlanningSaving">$0</div>
+          <div class="roi-result-sub" id="collisionPlanningFormula"></div>
+          <div class="roi-result-sub">It could let you use fewer people per tow.</div>
+        </div>
+        <div class="roi-result-item roi-result-item--minor">
+          <div class="roi-result-label">From June 2027, with autonomous tugs</div>
+          <span class="roi-development-label roi-development-label--dev">Coming June 2027</span>
+          <div class="roi-result-value" id="autonomousTugsSaving">$0</div>
+          <div class="roi-result-sub" id="autonomousTugsFormula"></div>
+        </div>
+        <div class="roi-result-sub">These are estimates based on assumptions, not validated savings.</div>
       </div>
 
       <div class="roi-inputs">
@@ -444,7 +421,7 @@
   <section class="section-dark">
     <div class="section-inner">
       <h2 class="section-heading">How We Calculate Your Savings</h2>
-      <p class="section-subheading">Our estimates are based on two measurable, real-world impact areas.</p>
+      <p class="section-subheading">Each amount comes from your inputs.</p>
       <div class="how-calc-grid">
 
         <div class="feature-card">
@@ -455,7 +432,7 @@
             </svg>
           </div>
           <h3>Potential Annual Revenue</h3>
-          <p>Revenue = hangar area × utilization boost % × monthly tenant rate × 12.</p>
+          <p>Revenue = hangar area × utilization boost % × monthly tenant rate × 12. It is counted once, in today&rsquo;s figure.</p>
         </div>
 
         <div class="feature-card">
@@ -466,7 +443,7 @@
             </svg>
           </div>
           <h3>Potential Labor Savings</h3>
-          <p>The annual stacking labor baseline = crew count × hourly wage × stacking hours per day × 365. It is allocated by fixed shares: Auto-Stack 5%, Tow Paths 20%, Hangar Rash Prevention 30%, and Autonomous Tugs 45%.</p>
+          <p>The annual stacking labor baseline = crew count × hourly wage × stacking hours per day × 365. It is split by fixed shares. Today&rsquo;s figure has Planning 5% and Tow playback 20%. Hangar Rash Prevention, 30%, is shown on its own, for once it is proven at your site. Autonomous Tugs, 45%, is shown on its own, from June 2027.</p>
         </div>
 
         <div class="feature-card">
@@ -486,7 +463,7 @@
 
   <!-- CTA -->
   <div class="cta-strip">
-    <h2>Ready to see Starlight Hangars in action?</h2>
+    <h2>See it in your hangar</h2>
     <p>Schedule a demo to review your hangar assumptions and see the available planning features.</p>
     <a href="#" data-open-contact class="btn-primary">Schedule a Demo</a>
   </div>
@@ -508,14 +485,12 @@
             <a href="/#how-it-works" class="starlight-footer_link">How it works</a>
             <a href="collision-prevention" class="starlight-footer_link">Hangar Rash Prevention</a>
             <a href="audit-log" class="starlight-footer_link">Audit Log</a>
-            <a href="calendar" class="starlight-footer_link">Verify Schedule</a>
-            <a href="auto-stack" class="starlight-footer_link">Auto-Stack &amp; Tow Playback</a>
+            <a href="auto-stack" class="starlight-footer_link">Planning</a>
             <a href="aircraft-owners" class="starlight-footer_link">Owner View</a>
             <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="hardware-and-infrastructure" class="starlight-footer_link">System &amp; Installation</a>
             <a href="savings-calculator" class="starlight-footer_link">Savings Calculator</a>
             <a href="about" class="starlight-footer_link">About</a>
-            <a href="updates" class="starlight-footer_link">Updates</a>
             <a href="#" data-open-contact class="starlight-footer_link">Contact</a>
             <a href="mailto:info@starlighthangars.com" class="starlight-footer_link">info@starlighthangars.com</a>
             <a href="privacy" class="starlight-footer_link">Privacy</a>
@@ -526,7 +501,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="./assets/site.js?v=20261227-1"></script>
+  <script src="./assets/site.js?v=20261228-1"></script>
   <script>
     // ── ROI Calculator ──────────────────────────────────────────────
     function fmtDollars(n) {
@@ -554,21 +529,18 @@
         hoursPerDay,
       });
 
-      document.getElementById('roi-value').textContent = fmtDollars(results.total);
-      document.getElementById('digitalTwinSaving').textContent = fmtDollars(results.planning);
-      document.getElementById('collisionPlanningSaving').textContent = fmtDollars(results.collisionPrevention);
-      document.getElementById('towPathSaving').textContent = fmtDollars(results.towPathPlanning);
-      document.getElementById('autonomousTugsSaving').textContent = fmtDollars(results.autonomousTugs);
-      document.getElementById('laborSaving').textContent = fmtDollars(results.annualLabor);
-      document.getElementById('revenueGain').textContent = fmtDollars(results.annualRevenue);
-      document.getElementById('digitalTwinFormula').textContent =
-        `${fmtDollars(results.annualRevenue)} revenue + 5% of ${fmtDollars(results.annualLabor)} annual stacking labor`;
-      document.getElementById('collisionPlanningFormula').textContent =
-        `30% of ${fmtDollars(results.annualLabor)} annual stacking labor`;
-      document.getElementById('towPathFormula').textContent =
-        `20% of ${fmtDollars(results.annualLabor)} annual stacking labor`;
-      document.getElementById('autonomousTugsFormula').textContent =
-        `45% of ${fmtDollars(results.annualLabor)} annual stacking labor`;
+      const labor = fmtDollars(results.annualLabor);
+      const set = (id, text) => { document.getElementById(id).textContent = text; };
+      // Today's figure is Planning plus Tow playback. The later ones are shown on their own, never added in.
+      set('roi-value', fmtDollars(results.planning + results.towPathPlanning));
+      set('digitalTwinSaving', fmtDollars(results.planning));
+      set('towPathSaving', fmtDollars(results.towPathPlanning));
+      set('collisionPlanningSaving', fmtDollars(results.collisionPrevention));
+      set('autonomousTugsSaving', fmtDollars(results.autonomousTugs));
+      set('digitalTwinFormula', `${fmtDollars(results.annualRevenue)} revenue + 5% of ${labor} annual stacking labor`);
+      set('towPathFormula', `20% of ${labor} annual stacking labor`);
+      set('collisionPlanningFormula', `30% of ${labor} annual stacking labor`);
+      set('autonomousTugsFormula', `45% of ${labor} annual stacking labor`);
     }
 
     // Sync slider ↔ number input pairs
@@ -643,8 +615,6 @@
       const collisionPlanningSaving = document.getElementById('collisionPlanningSaving').textContent;
       const towPathSaving = document.getElementById('towPathSaving').textContent;
       const autonomousTugsSaving = document.getElementById('autonomousTugsSaving').textContent;
-      const laborSaving = document.getElementById('laborSaving').textContent;
-      const revenueGain = document.getElementById('revenueGain').textContent;
       const sqft   = getVal('hangarSqft');
       const boost  = getVal('utilBoost');
       const tenant = getVal('tenantRate');
@@ -661,8 +631,9 @@
           type: 'ROI report request',
           email,
           message:
-            `Potential annual benefit: ${roiValue}, Auto-Stack: ${digitalTwinSaving}, Hangar Rash Prevention: ${collisionPlanningSaving}, Tow Paths: ${towPathSaving}, Autonomous Tugs: ${autonomousTugsSaving}, Full-system labor: ${laborSaving}, Potential annual revenue: ${revenueGain}
-` +
+            `Today, with planning and tow playback: ${roiValue} (Planning: ${digitalTwinSaving}, Tow playback: ${towPathSaving}). ` +
+            `Once hangar rash prevention is proven at your site: ${collisionPlanningSaving}. ` +
+            `From June 2027, with autonomous tugs: ${autonomousTugsSaving}.\n` +
             `Inputs: ${sqft} sq ft, ${boost}% boost, $${tenant}/sq ft/mo, ${people} people, $${wage}/hr, ${hours} hrs/day`,
           hangar: `${sqft} sq ft`,
           plan: new URLSearchParams(window.location.search).get('plan') || '',

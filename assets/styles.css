@@ -7,6 +7,8 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 /* ── CSS VARIABLES ── */
+/* Stands in until Inter arrives, sized like it so the lines do not rewrap and move the page. */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107%; ascent-override: 90.5%; descent-override: 22.5%; line-gap-override: 0%; }
 :root {
   --navy: #071424;
   --navy-mid: #0E2336;
@@ -24,7 +26,7 @@
   --card-border: rgba(7,20,36,0.1);
   --navy-glass: rgba(7,20,36,0.97);
   --text-light-muted: rgba(255,255,255,0.6);
-  --font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font: Inter, 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ── BASE ── */

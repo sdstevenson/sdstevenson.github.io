@@ -11,7 +11,7 @@
   <link rel="manifest" href="./favicon/site.webmanifest?v=20261027"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/styles.css?v=20261228-1"/>
+  <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <link rel="stylesheet" href="assets/stages.css?v=20261226-1"/>
 
   <!-- Search and sharing metadata -->
@@ -86,30 +86,6 @@
     },
     {
       "@type": "Question",
-      "name": "What does a move playback show?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Exactly where each aircraft moved and how it moved, from start to finish. If an incident happens, you can play it back alongside the camera footage and see exactly what happened."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I show an owner what happened to their aircraft?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Find the move in the audit log, replay it with its video, and export the event to share with the owner or your insurer."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I share recordings with my insurer?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. You can export events to share with your insurer as supporting information for a review."
-      }
-    },
-    {
-      "@type": "Question",
       "name": "What counts as a close call?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -126,18 +102,10 @@
     },
     {
       "@type": "Question",
-      "name": "Who can I share my hangar safety score with?",
+      "name": "Can I share recordings with my insurer?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Anyone you choose. Share it with your insurer to support a review, or with current and prospective customers to show them how safely your hangar operates."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I export recorded events?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. Recorded video events are easy to export for sharing and review."
+        "text": "Yes. You can export events to share with your insurer as supporting information for a review."
       }
     },
     {
@@ -146,14 +114,6 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "You choose how long recorded events are retained."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I review events from anywhere?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. Events and playbacks can be reviewed from anywhere, on a phone, tablet, or computer. Aircraft owners can also replay the moves of their own aircraft with Owner View."
       }
     }
   ]
@@ -164,6 +124,7 @@
 <link rel="stylesheet" href="assets/shared.css?v=20261228-1" />
 <!-- starlight-shared-css:end -->
   <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
+<link rel="stylesheet" href="assets/theme.css?v=20261228-3" />
 </head>
 <body>
 
@@ -188,14 +149,11 @@
             </button>
             <div class="snav-dropdown">
               <a href="/#how-it-works" class="snav-dropdown-item">Overview</a>
+              <a href="auto-stack" class="snav-dropdown-item">Planning</a>
 
               <div class="snav-dropdown-section-label">Safety</div>
               <a href="collision-prevention" class="snav-dropdown-item">Hangar Rash Prevention</a>
               <a href="audit-log" class="snav-dropdown-item">Audit Log</a>
-
-              <div class="snav-dropdown-section-label">Planning</div>
-              <a href="calendar" class="snav-dropdown-item">Verify Schedule</a>
-              <a href="auto-stack" class="snav-dropdown-item">Auto-Stack &amp; Tow Playback</a>
 
               <div class="snav-dropdown-section-label">For aircraft owners</div>
               <a href="aircraft-owners" class="snav-dropdown-item">Owner View</a>
@@ -206,7 +164,6 @@
           </li>
           <li class="snav-item"><a href="hardware-and-infrastructure" class="snav-link snav-system-link">System &amp; Installation</a></li>
           <li class="snav-item"><a href="about" class="snav-link snav-about-link">About</a></li>
-          <li class="snav-item"><a href="updates" class="snav-link snav-updates-link">Updates</a></li>
           <li class="snav-item"><a href="savings-calculator" class="snav-link snav-roi-link">Savings Calculator</a></li>
           <li class="snav-item"><a href="#" data-open-contact class="snav-link snav-cta">Schedule a Demo</a></li>
         </ul>
@@ -228,14 +185,11 @@
           <div class="snav-mobile-platform-label">How it works</div>
           <div class="snav-mobile-sub open">
             <a href="/#how-it-works">Overview</a>
+            <a href="auto-stack">Planning</a>
 
             <div class="snav-mobile-section-label">Safety</div>
             <a href="collision-prevention">Hangar Rash Prevention</a>
             <a href="audit-log">Audit Log</a>
-
-            <div class="snav-mobile-section-label">Planning</div>
-            <a href="calendar">Verify Schedule</a>
-            <a href="auto-stack">Auto-Stack &amp; Tow Playback</a>
 
             <div class="snav-mobile-section-label">For aircraft owners</div>
             <a href="aircraft-owners">Owner View</a>
@@ -246,7 +200,6 @@
         </li>
         <li><a href="hardware-and-infrastructure" class="snav-mobile-link snav-system-link">System &amp; Installation</a></li>
         <li><a href="about" class="snav-mobile-link snav-about-link">About</a></li>
-        <li><a href="updates" class="snav-mobile-link snav-updates-link">Updates</a></li>
         <li><a href="savings-calculator" class="snav-mobile-link snav-roi-link">Savings Calculator</a></li>
       </ul>
       <a href="#" data-open-contact class="snav-mobile-cta">Schedule a Demo</a>
@@ -255,9 +208,9 @@
 
   <!-- HERO -->
   <section class="hero-c" id="overview">
-    <p class="hero-c-eyebrow">Audit Log <span class="hero-c-status">Available now</span></p>
-    <h1>See where your hangar is risky, and fix it</h1>
-    <p class="hero-c-lead">Starlight tracks every tow and rates it by how close the aircraft came to something and how fast it was moving. Find the risky tows, then replay any tow with its video.</p>
+    <p class="hero-c-eyebrow">Audit Log <span class="hero-c-status">Works today</span></p>
+    <h1>Prove the safety of your hangar</h1>
+    <p class="hero-c-lead">Starlight keeps a record of every tow: the video, how close the aircraft came to something, and how fast it was moving. Find the risky ones and replay them with your crew.</p>
     <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="savings-calculator" class="hero-c-btn hero-c-btn--ghost">Savings Calculator</a></div>
     <div class="hero-c-peek" id="demo">
       <figure class="stage-media" data-stage="tow-replay">
@@ -276,7 +229,7 @@
   <section class="section-light" id="footage">
     <div class="section-inner">
       <h2 class="section-heading light">Video from every camera</h2>
-      <p class="section-subheading light">Footage is tagged as motion or an aircraft moving, and every move is saved as a playback, so you can review any event in your hangar from anywhere.</p>
+      <p class="section-subheading light">Footage is tagged as motion or an aircraft moving, so you can find the event you want.</p>
       <figure class="stage-media" data-stage="6-audit-log">
         <div class="stage-media-slot">
           <img src="assets/screens/6-audit-log.webp" width="1600" height="1129" loading="lazy" alt="Starlight audit log: footage from seven hangar cameras beside a list of recorded events" />
@@ -285,81 +238,34 @@
     </div>
   </section>
 
-  <!-- BENEFITS -->
-  <section class="section-white" id="why">
-    <div class="section-inner">
-      <h2 class="section-heading light">Why it matters</h2>
-      <p class="section-subheading light">A complete record of every move, for reviews, owners, and insurers.</p>
-      <div class="benefit-grid">
-        <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p><strong>Know exactly what happened</strong> — If an incident happens, replay the move and see where each aircraft went and how it got there.</p>
-        </div>
-        <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p><strong>Share events easily</strong> — Export events for internal reviews or discussions with your insurer.</p>
-        </div>
-        <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p><strong>Keep the history you need</strong> — Choose how long your recorded events are retained.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CAPABILITIES -->
+  <!-- WHAT YOU GET -->
   <section class="section-light" id="features">
     <div class="section-inner">
-      <h2 class="section-heading light">Key Features</h2>
-      <p class="section-subheading light">Record, replay, export, and retain every move in your hangar.</p>
+      <h2 class="section-heading light">What you get</h2>
       <div class="feature-grid">
         <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
           <h3>A playback of every move</h3>
-          <p>Every aircraft move is stored as a playback showing exactly where each aircraft moved and how it moved.</p>
+          <p>See where each aircraft went and how it got there. If something happens, replay it with its video.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 10 4 4 6-8"/></svg>
-          </div>
-          <h3>Recorded on motion and aircraft moves</h3>
-          <p>Video is recorded automatically when motion is detected or an aircraft is moved. You can also start a recording manually.</p>
+          <h3>Recorded automatically</h3>
+          <p>Video is recorded when motion is detected or an aircraft is moved. You can also start a recording yourself.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-          </div>
-          <h3>Easy event exports</h3>
-          <p>Export recorded events to share with the people who need them.</p>
+          <h3>Easy exports</h3>
+          <p>Export events for internal reviews, owners, or your insurer.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></svg>
-          </div>
-          <h3>User-chosen retention</h3>
-          <p>Retain recorded events for as long as you choose.</p>
+          <h3>You choose how long</h3>
+          <p>Recorded events are kept for as long as you choose.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-          </div>
+          <h3>A safety score</h3>
+          <p><a href="collision-prevention">Close calls</a> are tracked and build a safety score for your hangar that you can share with insurers and customers.</p>
+        </div>
+        <div class="feature-card">
           <h3>Review from anywhere</h3>
-          <p>Review events and playbacks from anywhere, on a phone, tablet, or computer.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-          </div>
-          <h3>Prove your safety</h3>
-          <p><a href="collision-prevention">Close calls</a> are tracked and build a safety score for your hangar that you can share with insurers and customers, giving owners one more reason to sign with you.</p>
+          <p>Watch events and playbacks on a phone, tablet, or computer.</p>
         </div>
       </div>
     </div>
@@ -368,24 +274,12 @@
   <!-- FAQ -->
   <section class="faq-section" id="faq">
     <div class="section-inner">
-      <h2 class="section-heading" style="text-align:center; margin-bottom:0.5rem;">Frequently Asked Questions</h2>
-      <p class="section-subheading" style="max-width:560px; margin:0 auto 3rem; text-align:center;">Answers about move playback, video recording, exports, and retention.</p>
+      <h2 class="section-heading">Frequently Asked Questions</h2>
+      <p class="section-subheading">Recording, close calls, the safety score and sharing.</p>
       <div class="faq-list" id="faq-list">
         <div class="faq-item">
           <button class="faq-question">What triggers a recording? <span class="faq-icon">+</span></button>
           <div class="faq-answer"><div class="faq-answer-inner">Video is recorded automatically when motion is detected or an aircraft is moved, and a user can also record an event manually. Every aircraft move is also stored as a playback.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">What does a move playback show? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Exactly where each aircraft moved and how it moved, from start to finish. If an incident happens, you can play it back alongside the camera footage and see exactly what happened.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">How do I show an owner what happened to their aircraft? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Find the move in the audit log, replay it with its video, and export the event to share with the owner or your insurer.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">Can I share recordings with my insurer? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. You can export events to share with your insurer as supporting information for a review.</div></div>
         </div>
         <div class="faq-item">
           <button class="faq-question">What counts as a close call? <span class="faq-icon">+</span></button>
@@ -396,20 +290,12 @@
           <div class="faq-answer"><div class="faq-answer-inner">Every tow is rated on a combination of towing speed, how close the aircraft came to obstacles, and how attentive the crew was. Your hangar&rsquo;s safety score is built from those tow ratings.</div></div>
         </div>
         <div class="faq-item">
-          <button class="faq-question">Who can I share my hangar safety score with? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Anyone you choose. Share it with your insurer to support a review, or with current and prospective customers to show them how safely your hangar operates.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">Can I export recorded events? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. Recorded video events are easy to export for sharing and review.</div></div>
+          <button class="faq-question">Can I share recordings with my insurer? <span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Yes. You can export events to share with your insurer as supporting information for a review.</div></div>
         </div>
         <div class="faq-item">
           <button class="faq-question">How long are recordings retained? <span class="faq-icon">+</span></button>
           <div class="faq-answer"><div class="faq-answer-inner">You choose how long recorded events are retained.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">Can I review events from anywhere? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. Events and playbacks can be reviewed from anywhere, on a phone, tablet, or computer. Aircraft owners can also replay the moves of their own aircraft with <a href="aircraft-owners">Owner View</a>.</div></div>
         </div>
       </div>
       <!-- starlight-updated:start -->
@@ -420,7 +306,7 @@
 
   <!-- CTA -->
   <div class="cta-strip">
-    <h2>See your hangar history in action.</h2>
+    <h2>See it in your hangar</h2>
     <p>Schedule a demo to see move playback, video events, and exports.</p>
     <a href="#" data-open-contact class="btn-primary">Schedule a Demo</a>
   </div>
@@ -442,14 +328,12 @@
             <a href="/#how-it-works" class="starlight-footer_link">How it works</a>
             <a href="collision-prevention" class="starlight-footer_link">Hangar Rash Prevention</a>
             <a href="audit-log" class="starlight-footer_link">Audit Log</a>
-            <a href="calendar" class="starlight-footer_link">Verify Schedule</a>
-            <a href="auto-stack" class="starlight-footer_link">Auto-Stack &amp; Tow Playback</a>
+            <a href="auto-stack" class="starlight-footer_link">Planning</a>
             <a href="aircraft-owners" class="starlight-footer_link">Owner View</a>
             <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="hardware-and-infrastructure" class="starlight-footer_link">System &amp; Installation</a>
             <a href="savings-calculator" class="starlight-footer_link">Savings Calculator</a>
             <a href="about" class="starlight-footer_link">About</a>
-            <a href="updates" class="starlight-footer_link">Updates</a>
             <a href="#" data-open-contact class="starlight-footer_link">Contact</a>
             <a href="mailto:info@starlighthangars.com" class="starlight-footer_link">info@starlighthangars.com</a>
             <a href="privacy" class="starlight-footer_link">Privacy</a>
@@ -460,7 +344,7 @@
 
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/gsap.min.js"></script>
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/ScrollTrigger.min.js"></script>
-  <script src="./assets/site.js?v=20261227-1"></script>
+  <script src="./assets/site.js?v=20261228-1"></script>
   <script>
     // FAQ accordion
     document.querySelectorAll('.faq-question').forEach(btn => {

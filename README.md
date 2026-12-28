@@ -2,13 +2,13 @@ Starlight Hangars website
 
 ## Updates
 
-`updates.html` lists the updates. Each post is a static HTML page. Use `mike-goulian-aviation-pilot-installation.html` as the example; styling is shared in `assets/updates.css`.
+The "Updates" section of `about.html` lists the updates (`updates.html` only forwards there). Each post is a static HTML page. Use `mike-goulian-aviation-pilot-installation.html` as the example; styling is shared in `assets/updates.css`.
 
 1. **Create the article.** Copy the example to a descriptive filename such as `new-installation.html`. Keep `data-nav-section="updates"` on the body and the existing stylesheet/script references. Replace the headline, introduction, sections, and author. Add the confirmed publication date to the visible byline and `BlogPosting.datePublished` when publishing; use `dateModified` for later revisions.
 2. **Add the evidence.** Explain what happened, what was tested, and what comes next. Identify software-validated layouts separately from results physically demonstrated in a hangar. Keep scenario assumptions alongside any capacity or performance claim.
 3. **Add photos or recordings.** Store article media in `assets/updates/<article-name>/`. Use a small selection of compressed photos with meaningful alt text and captions. For a 3D example, start with a still and a short MP4 screen recording with playback controls, a poster image, and no autoplay. Preserve original logo proportions/colors. Describe what each layout or tow-path view demonstrates.
 4. **Update the sharing information.** Change the page title, description, canonical URL, Open Graph fields, Twitter fields, and `BlogPosting` JSON-LD together. The canonical URL is `https://starlighthangars.com/<filename>`. Keep the headline, author, dates, and image consistent with the visible article. Add a 1200 × 630 share image in `assets/social/` and reference its public URL.
-5. **List the article.** Add its title, image, link, short description, and publication date to `updates.html`, newest first. Put the date in a `<time class="updates-date" datetime="YYYY-MM-DD">` element at the top of the text side, followed by the title and description. Add the same URL/title to that page’s `ItemList` JSON-LD and keep list positions in order. A new post does not require changing the homepage.
+5. **List the article.** Add its title, image, link, short description, and publication date to the `id="updates"` section of `about.html`, newest first. Put the date in a `<time class="updates-date" datetime="YYYY-MM-DD">` element at the top of the text side, followed by the title and description. A new post does not require changing the homepage.
 6. **Add an update to a published post.** Leave the original text as it was and add a dated note at the top of the article, inside `<div class="updates-shell story-intro">` and before `<article>`:
    ```html
    <aside class="story-update" aria-label="Update">
@@ -28,7 +28,7 @@ The "Schedule a Demo" modal (any `data-open-contact` link) and the Savings Calcu
 
 Google Analytics 4 is loaded by the "VISITOR TRACKING" section of `assets/site.js` (`STARLIGHT_GA4_ID`), only on starlighthangars.com, so pages need no analytics snippet and local previews send nothing. That section also sends the site's events (demo form opened, confirmed lead, calculator, videos, demos, email and outbound links); off production it logs each one to the console as `[analytics]` instead. Events never include what a visitor typed. The same section records each visit's landing page, referrer and `utm_*` tags and sends them with every lead; `leads.gs` stores them in the columns after "Page" and adds a readable Source. Add new lead columns only at the end of `FIELDS`.
 
-For local review, run `python scripts/dev_server.py` from the repository root and open `http://127.0.0.1:55015/`. It serves the site like `python -m http.server`, but also maps extensionless links such as `/calendar` to `calendar.html` (as the live site does) and disables caching. If that server is already running, refresh the page.
+For local review, run `python scripts/dev_server.py` from the repository root and open `http://127.0.0.1:55015/`. It serves the site like `python -m http.server`, but also maps extensionless links such as `/about` to `about.html` (as the live site does) and disables caching. If that server is already running, refresh the page.
 
 SEO fields belong in each page's `<head>`: keep one canonical, a unique title/description, sharing metadata, and JSON-LD that matches the visible page. The homepage defines the company/site identities; About defines Samir's bio identity. Articles link their author to `about.html#samir-stevenson`, use an actual article photo in `BlogPosting.image`, and reference the company as publisher. Use factual content and internal links; no separate AI-only page is required.
 

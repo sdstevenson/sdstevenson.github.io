@@ -32,23 +32,45 @@ export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 export const lineMaterial = (color, opacity = 1) => new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
 export const glow = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
 /** Ground-colored body that hides the lines behind it, with a rim of light where it curves away. */
-export function bodyMaterial(color, rim) {
+export function bodyMaterial(color, rim, fill = 0.02) {
     const material = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     material.onBeforeCompile = shader => {
         shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vN; varying vec3 vP;')
             .replace('#include <fog_vertex>', '#include <fog_vertex>\nvN = normalMatrix * normal; vP = mvPosition.xyz;');
         shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN; varying vec3 vP;')
             .replace('#include <color_fragment>', `float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vP))), 3.2) * ${rim.toFixed(2)};
-                diffuseColor.rgb = mix(${glsl(INK.ground)}, diffuse, 0.02 + rim);`);
+                diffuseColor.rgb = mix(${glsl(INK.ground)}, diffuse, ${fill.toFixed(2)} + rim);`);
     };
-    material.customProgramCacheKey = () => `rim${rim}`;
+    material.customProgramCacheKey = () => `rim${rim}-${fill}`;
+    return material;
+}
+const AROUND = 16;      // copies of the aircraft, each moved a little to another side, that together make its outline
+/** One unbroken line of an even width around everything drawn with `inside` (a body material), and nothing within it. */
+export function createContour(geometry, look) {
+    const contour = new THREE.InstancedMesh(geometry, look, AROUND);
+    for (let i = 0; i < AROUND; i++) contour.setMatrixAt(i, new THREE.Matrix4());
+    contour.frustumCulled = false;
+    contour.renderOrder = 1;
+    return contour;
+}
+export function contourMaterial(inside, color, opacity, screen, width = 1.6) {
+    // The body marks its place in the picture; the contour is only drawn outside that, and only once.
+    Object.assign(inside, { stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp });
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 0, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.IncrementStencilOp });
+    material.onBeforeCompile = shader => {
+        shader.uniforms.screen = screen;
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 screen;')
+            .replace('#include <project_vertex>', `#include <project_vertex>
+                float side = float(gl_InstanceID) * ${(2 * Math.PI / AROUND).toFixed(5)};
+                gl_Position.xy += vec2(cos(side), sin(side)) * ${(2 * width).toFixed(2)} / screen * gl_Position.w;`);
+    };
     return material;
 }
 function glsl(hex) { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; }
 /** A solid drawn as its hard edges. */
-export function drawn(geometry, body, line, angle = 25) {
+export function drawn(geometry, body, line, angle = 25, edges = new THREE.EdgesGeometry(geometry, angle)) {
     const group = new THREE.Group();
-    group.add(new THREE.Mesh(geometry, body), new THREE.LineSegments(new THREE.EdgesGeometry(geometry, angle), line));
+    group.add(new THREE.Mesh(geometry, body), new THREE.LineSegments(edges, line));
     return group;
 }
 
@@ -91,13 +113,15 @@ export function tugPaint(renderer) {
 const DRAWN = () => ({ body: bodyMaterial(INK.line, 0.3), trim: bodyMaterial(INK.line, 0.3), rubber: bodyMaterial(INK.line, 0.12), metal: bodyMaterial(INK.line, 0.3), module: bodyMaterial(INK.line, 0.3),
     stop: bodyMaterial(INK.stop, 1), lamp: bodyMaterial(INK.link, 1), head: bodyMaterial(INK.line, 0.3), edge: 1 });
 
+const tugEdges = [];      // every tug is built of the same parts in the same order, so their edges are found once
 /** A made-up low tug of a realistic size, on purpose unlike any make: nose wheel at the origin, front pointing away from the aircraft (+z). */
 export function createTug(paint = DRAWN()) {
     const { body, trim, rubber, metal, edge } = paint;
     const tugLine = lineMaterial(INK.bright, edge), detail = lineMaterial(INK.line, 0.7 * edge), lamp = lineMaterial(INK.link), lampBody = paint.lamp, green = lineMaterial(INK.link, edge < 1 ? 0.5 : 1);
     const tug = new THREE.Group();
+    let part = 0;
     const add = (geometry, x, y, z, material = body, line = detail) => {
-        const item = drawn(geometry, material, line);
+        const item = drawn(geometry, material, line, 25, tugEdges[part++] ??= new THREE.EdgesGeometry(geometry, 25));
         item.position.set(x, y, z);
         tug.add(item);
         return item;
@@ -137,7 +161,11 @@ export function createTug(paint = DRAWN()) {
     for (const { x, z, radius, width } of [DRIVE, STEER]) for (const s of [-1, 1]) {
         add(tire(radius, width), s * x, radius, z, rubber);
         // Tread grooves.
-        for (const o of [-0.17, 0, 0.17]) add(new THREE.TorusGeometry(radius - 0.001, 0.004, 6, 48).rotateY(Math.PI / 2), s * x + o * width, radius, z, trim, lineMaterial(INK.line, 0));
+        for (const o of [-0.17, 0, 0.17]) {
+            const groove = new THREE.Mesh(new THREE.TorusGeometry(radius - 0.001, 0.004, 6, 48).rotateY(Math.PI / 2), trim);
+            groove.position.set(s * x + o * width, radius, z);
+            tug.add(groove);
+        }
         across(add(new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width * 0.8, 36), s * x, radius, z, metal, tugLine));
         across(add(new THREE.CylinderGeometry(radius * 0.2, radius * 0.24, width * 1.02, 24), s * x, radius, z, trim));
         for (let i = 0; i < 5; i++) {

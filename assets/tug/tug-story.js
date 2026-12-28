@@ -1,12 +1,12 @@
 /* The autonomous tug story: scrolling pulls the camera back from the tug to the whole hangar, then the visitor runs a move.
    Markup: [data-tug-story] with .tugstory_stage (holds the fallback image) and one .tugstory_step per step.
    data-view-step on a step names what the scene shows there, so each page picks its own steps and words. */
-import { createSim } from './tug-sim.js?v=20261228-49';
-import { createTugScene } from './tug-scene.js?v=20261228-49';
-import { createPace, showAction } from './tug-parts.js?v=20261228-49';
-import { holdAtSteps } from './story-stops.js?v=20261228-49';
+import { createSim } from './tug-sim.js?v=20261228-58';
+import { createTugScene } from './tug-scene.js?v=20261228-58';
+import { createPace, showAction } from './tug-parts.js?v=20261228-58';
+import { holdAtSteps } from './story-stops.js?v=20261228-58';
 
-const DATA = new URL('./moves.json?v=20261228-49', import.meta.url);
+const DATA = new URL('./moves.json?v=20261228-58', import.meta.url);
 const LABEL_ROOM = 160;     // a label closer than this to the right edge is written to the left of its line
 /** What a step can show, with its place in the scene's list of views. */
 const PLACES = { tug: 0, sense: 1, link: 2, cameras: 3, plan: 4, run: 5 };
@@ -14,11 +14,12 @@ const { plan: PLAN, cameras: REAL } = PLACES;   // at "cameras" the drawing give
 const REAL_AFTER = 1200;    // milliseconds after the story is ready before the real hangar is fetched, if the visitor has not scrolled yet
 const CATCH_UP = { far: 3, near: 5 };      // how quickly the picture follows the page, per second; slower on the long way from the tug to the whole hangar
 const ramp = (value, from, to) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
-/** Written in the picture. The last two belong to the "link" step and are left out of a story without it. */
+/** Written in the picture. The first belongs to the "sense" step and the rest to the "link" step; a story without that step leaves them out. */
 const LABELS = [
-    { anchor: 'module', text: 'Added sensor module', from: 0.4, to: 1.3 },
-    { anchor: 'tug', text: 'Tug', from: 1.6, to: 2.4 },
-    { anchor: 'computer', text: 'Starlight computer', from: 1.6, to: 2.4 }
+    { step: 'sense', anchor: 'module', text: 'Added sensor module', from: 0.4, to: 1.3 },
+    { step: 'link', anchor: 'tug', text: 'Tug', from: 1.6, to: 2.4 },
+    { step: 'link', anchor: 'computer', text: 'Starlight computer', from: 1.6, to: 2.4 },
+    { step: 'link', anchor: 'camera', text: 'Ceiling cameras', from: 1.6, to: 2.4, kind: 'is-roomy' }
 ];
 
 /** [tone, title, main button] for the simulation's current state. */
@@ -66,7 +67,7 @@ async function mount(root) {
     view.className = 'tugstory_view';
     view.setAttribute('aria-hidden', 'true');
     stage.append(view);
-    const scene = createTugScene(view, data, sim, places);
+    const scene = await createTugScene(view, data, sim, places);
     const addLabel = (label, kind = '') => {
         const node = document.createElement('span');
         node.className = `tugstory_label ${kind}`;
@@ -76,7 +77,7 @@ async function mount(root) {
     };
     const isPlanned = k => sim.state.preview && (k < sim.state.k || sim.planned());
     const labels = [
-        ...LABELS.filter(({ to }) => to < PLACES.link || places.includes(PLACES.link)).map(label => addLabel(label)),
+        ...LABELS.filter(({ step }) => places.includes(PLACES[step])).map(label => addLabel(label, label.kind)),
         ...sim.moves.map((_, k) => addLabel({ anchor: `spot${k}`, text: 'Planned spot', from: 4.5, to: 9, when: () => k === sim.state.k && sim.state.phase === 'ready' })),
         // In the plan every filled spot says when its aircraft flies, and at the end so does the one still waiting to be filled.
         ...sim.moves.map(({ out }, k) => addLabel({ anchor: `spot${k}`, text: `${out}<small>departure</small>`, from: 3.7, to: 4.3, when: () => isPlanned(k) }, 'is-time')),
@@ -84,12 +85,13 @@ async function mount(root) {
         addLabel({ anchor: 'contact', text: 'Person', from: 4.5, to: 9, when: () => sim.state.hazard?.kind === 'person' })
     ];
     await scene.ready;
-    const renderControls = mountControls(root.querySelector('.tugstory_controls'), sim);
+    // A story without the plan or the last tow has no buttons for them.
+    const controls = root.querySelector('.tugstory_controls'), renderControls = controls ? mountControls(controls, sim) : () => {};
     const play = root.querySelector('[data-f="play"]');
-    play.addEventListener('click', () => sim.preview());
+    play?.addEventListener('click', () => sim.preview());
     // The day's flights, first one first; each is marked once its spot is shown. The last aircraft in is the first one out.
     const flights = sim.moves.map(({ out }, k) => ({ k, node: Object.assign(document.createElement('li'), { textContent: out }) })).reverse();
-    root.querySelector('[data-f="flights"]').append(...flights.map(({ node }) => node));
+    root.querySelector('[data-f="flights"]')?.append(...flights.map(({ node }) => node));
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Until the real hangar is ready the drawn one stays. A phone that cannot show it in 3D gets a picture of it.
@@ -98,14 +100,14 @@ async function mount(root) {
     const realStill = Object.assign(document.createElement('img'), { className: 'realhangar_still', alt: '' });
     let real = null, asked = false, arrived = 0;
     const showStill = lost => {
-        if (lost) realStill.src = new URL('./real/still.jpg?v=20261228-49', import.meta.url).href;
+        if (lost) realStill.src = new URL('./real/still.jpg?v=20261228-58', import.meta.url).href;
         for (const node of [realView, realPanel]) node.classList.toggle('is-still', lost);
     };
     /** Fades from the drawn hangar into the real one and back. Returns whether the drawing is fully covered. */
     function drawReal(q, now, dt) {
         if (!asked && realPanel && (q > 0.05 || now > liveAt + REAL_AFTER)) {
             asked = true;
-            import('./real-hangar.js?v=20261228-49').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
+            import('./real-hangar.js?v=20261228-58').then(module => module.createRealHangar(realView, realPanel, showStill)).then(made => { real = made; realView.append(realStill); })
                 .catch(error => {
                     console.warn('3D hangar unavailable:', error);
                     realView.replaceChildren(realStill);
@@ -141,14 +143,14 @@ async function mount(root) {
     }
 
     let q = storyPosition(), speed = 0, last = 0, visible = true, raf = 0, played = false, running = false, liveAt = Infinity;
-    const pace = createPace();
+    const pace = createPace(), pullBack = places.includes(PLACES.sense) ? PLACES.sense : PLACES.tug;      // the step the long way out starts from
     function frame(now) {
         const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));      // a first frame can be stamped before it was asked for
         last = now;
         const goal = storyPosition();
         if (still) q = goal;
         else {
-            const rate = q > PLACES.sense && q < REAL ? CATCH_UP.far : CATCH_UP.near;
+            const rate = q > pullBack && q < REAL ? CATCH_UP.far : CATCH_UP.near;
             const off = q - goal, push = (speed + rate * off) * dt, fade = Math.exp(-rate * dt);      // a damped spring: starts and stops softly
             q = goal + (off + push) * fade;
             speed = (speed - rate * push) * fade;
@@ -164,7 +166,7 @@ async function mount(root) {
         // Nothing drives while the view is still travelling.
         if (Math.abs(goal - q) < 0.02) sim.advance(dt);
         renderControls();
-        showAction(play, sim.planned() ? 'again' : sim.state.preview && sim.state.phase === 'driving' ? 'pause' : 'play');
+        if (play) showAction(play, sim.planned() ? 'again' : sim.state.preview && sim.state.phase === 'driving' ? 'pause' : 'play');
         for (const { k, node } of flights) node.classList.toggle('is-planned', isPlanned(k));
         if (real?.now) scene.record(real.now());
         const covered = drawReal(q, now, dt);

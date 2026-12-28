@@ -39,8 +39,7 @@
   max-width: 1100px; margin: 3rem auto 0; position: relative; z-index: 3; text-align: left;
 }
 .hero-c-peek .stage-media-slot { border: 0; box-shadow: 0 18px 48px rgba(7,20,36,0.22), 0 0 0 1px rgba(183,202,214,0.18); }
-.hero-c-peek .tow, .hero-c-peek .tv { box-shadow: 0 18px 48px rgba(7,20,36,0.22), 0 0 0 1px rgba(183,202,214,0.18); border-radius: 14px; }
-.hero-c-peek .moves { box-shadow: 0 18px 48px rgba(7,20,36,0.22), 0 0 0 1px rgba(183,202,214,0.18); }
+.hero-c-peek .tow { box-shadow: 0 18px 48px rgba(7,20,36,0.22), 0 0 0 1px rgba(183,202,214,0.18); border-radius: 14px; }
 .section-light.hero-c-after { background: var(--navy); padding-top: 1.5rem; padding-bottom: 3.5rem; }
 .hero-c-caption { max-width: 44rem; margin: 0 auto; text-align: center; font-size: 0.9rem; line-height: 1.6; color: var(--blue-faint); }
 
