@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>About Starlight Hangars | Hangar Planning &amp; Automation</title><meta content="width=device-width, initial-scale=1" name="viewport"/>
   <link rel="preconnect" href="https://cdn.prod.website-files.com"/>
   <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
-  <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/about.css?v=20261027-2"/>
+  <link rel="preload" as="image" href="assets/about-sunset.webp" imagesrcset="assets/about-sunset-1000.webp 1000w, assets/about-sunset.webp 2000w" imagesizes="(max-width: 700px) 100vh, 132vw" fetchpriority="high"/>
+  <link rel="stylesheet" href="assets/styles.css?v=20261228-1"/>
+  <link rel="stylesheet" href="assets/about.css?v=20261228-1"/>
   <link rel="stylesheet" href="assets/updates.css?v=20261228-2"/>
   <link rel="icon" href="./favicon/favicon.ico?v=20261027" sizes="48x48"/>
   <link rel="icon" href="./favicon/favicon.svg?v=20261027" type="image/svg+xml"/>
@@ -68,9 +69,9 @@
 }
   </script>
 <!-- starlight-shared-css:start -->
-<link rel="stylesheet" href="assets/shared.css?v=20261227-1" />
+<link rel="stylesheet" href="assets/shared.css?v=20261228-1" />
 <!-- starlight-shared-css:end -->
-<link rel="stylesheet" href="assets/theme.css?v=20261228-2" />
+<link rel="stylesheet" href="assets/theme.css?v=20261228-3" />
 </head>
 <body>
 <div class="page_wrap">
@@ -158,21 +159,15 @@
 <main class="page_main">
 
   <!-- ─── 1. OUR MISSION ─── -->
-  <section data-bg-type="dark" class="mission_page_wrap">
-    <div class="mission_layout">
-      <div class="mission_asset">
-          <svg class="brand_mark mission_logo" viewBox="0 0 400 400" role="img" aria-label="Starlight Hangars logo" xmlns="http://www.w3.org/2000/svg">
-            <path class="brand_mark_outer" d="M 200,30 C 200,95 245,150 315,150 C 245,150 200,205 200,270 C 200,205 155,150 85,150 C 155,150 200,95 200,30 Z"/>
-            <path class="brand_mark_inner" d="M 200,115 C 200,138 215,150 235,150 C 215,150 200,162 200,185 C 200,162 185,150 165,150 C 185,150 200,138 200,115 Z"/>
-          </svg>
-      </div>
-      <div class="mission_contain">
-        <h1 class="mission_heading about_section-heading">Our Mission</h1>
-        <p class="mission_paragraph u-text-body-1">
-          We make hangar operations easier to plan and safer to run, working directly with operators to build tools around how their hangars actually work.<br/><br/>
+  <section data-bg-type="dark" class="about_hero">
+    <picture><img src="assets/about-sunset.webp" srcset="assets/about-sunset-1000.webp 1000w, assets/about-sunset.webp 2000w" sizes="(max-width: 700px) 100vh, 132vw" width="2000" height="1500" fetchpriority="high" alt="A business jet and its wing on the ramp at sunset, under a pink and blue sky, with hangars and a control tower behind"/></picture>
+    <div class="about_hero_text">
+      <h1>Our Mission</h1>
+      <p>
+        We make hangar operations easier to plan and safer to run, working directly with operators to build tools around how their hangars actually work.<br/><br/>
           Today, Starlight <a href="auto-stack">plans layouts and tow paths</a> around your schedule, tracks aircraft during every tow to <a href="collision-prevention">prevent hangar rash</a>, <a href="audit-log">records every move</a>, and lets <a href="aircraft-owners">owners see their aircraft</a> from anywhere. We’re building the fully autonomous hangar, and autonomous tugs are coming in June 2027.
-        </p>
-      </div>
+      </p>
+      <a href="#" data-open-contact class="btn-primary">Schedule a Demo</a>
     </div>
   </section>
 

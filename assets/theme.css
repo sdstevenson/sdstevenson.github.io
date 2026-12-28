@@ -46,11 +46,11 @@ html, body, .page_wrap, .page_main, .updates-page, .updates-index, .updates-inde
 /* ── Buttons ── */
 .btn-primary, .hero-c-btn, .roi-submit, .updates-cta .hero_button {
   display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; padding: .9rem 1.6rem;
-  border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-size: .95rem; font-weight: 700;
+  border: 0; border-radius: 999px; background: #F2F5F8; color: #071424; font-size: .95rem; font-weight: 700;
 }
-.btn-primary:hover, .hero-c-btn--primary:hover, .roi-submit:hover, .updates-cta .hero_button:hover { background: var(--blue-dark); color: #fff; transform: none; }
-.hero-c-btn--ghost { background: none; }
-.hero-c-btn--ghost:hover { background: none; }
+.btn-primary:hover, .hero-c-btn--primary:hover, .roi-submit:hover, .updates-cta .hero_button:hover { background: #fff; color: #071424; transform: none; }
+.hero-c-btn--ghost { background: none; color: #fff; }
+.hero-c-btn--ghost:hover { background: none; color: #fff; }
 
 /* ── Sections ── */
 .section-light, .section-white, .section-dark, .faq-section, .roi-section { padding: var(--gap) var(--pad); border-top: 1px solid var(--line); background: none; }
@@ -156,12 +156,9 @@ html, body, .page_wrap, .page_main, .updates-page, .updates-index, .updates-inde
 .how-calc-grid .feature-card p { grid-column: 2; }
 
 /* ── About ── */
-.mission_page_wrap, .story_wrap { background: none !important; }
-.mission_page_wrap { padding: calc(var(--site-nav-h, 86px) + 4rem) var(--pad) var(--gap); }
-.story_wrap { border-top: 1px solid var(--line); }
+.story_wrap { background: none !important; }
 .story_layout { max-width: none !important; padding: var(--gap) var(--pad) !important; }
-.mission_layout, .team_profile_grid { max-width: none; margin: 0; }
-.mission_contain .mission_paragraph { max-width: 70ch; color: var(--soft) !important; }
+.team_profile_grid { max-width: none; margin: 0; }
 .about_section-heading { padding-bottom: 1rem; border-bottom-color: var(--line); color: #fff !important; font-size: clamp(2rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.08; letter-spacing: -.03em; }
 .team_copy .team_name { color: #fff !important; }
 .team_position, .team_description { max-width: 70ch; color: var(--soft) !important; }
@@ -211,7 +208,7 @@ html, body, .page_wrap, .page_main, .updates-page, .updates-index, .updates-inde
   .feature-card h3, .section-light .feature-card h3, .benefit-card strong:first-child, .fact-story h3 { font-size: 1.3rem; }
   .fact .fact-num { grid-row: auto; }
   .fact p:not(.fact-num), .fact figcaption, .how-calc-grid .feature-card p { grid-column: 1; }
-  .hero-c, .detail-hero, .mission_page_wrap { padding-top: calc(var(--site-nav-h, 86px) + 2.5rem); }
+  .hero-c, .detail-hero { padding-top: calc(var(--site-nav-h, 86px) + 2.5rem); }
 }
 @media (max-width: 600px) {
   .hero-c h1, .detail-hero h1, .story-heading h1 { font-size: 2.3rem; }
