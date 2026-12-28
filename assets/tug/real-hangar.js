@@ -7,10 +7,10 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-44';
-import { createCloseArea } from './close-area.js?v=20261228-44';
-import { ahead } from './tug-sim.js?v=20261228-44';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-44';
+import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-45';
+import { createCloseArea } from './close-area.js?v=20261228-45';
+import { ahead } from './tug-sim.js?v=20261228-45';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-45';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -31,7 +31,7 @@ const TUG_SHADE = 0.72;                          // as bright as the hangar's la
 const OVERLAY = `<span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261228-44'));
+    const response = await fetch(file('real/hangar.json?v=20261228-45'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,7 +109,7 @@ export async function createRealHangar(host, panel, onLost) {
     const mover = aircraft[aircraft.length - 1];
 
     // ---- ceiling cameras, and what each one sees ----
-    const boxBody = new THREE.MeshBasicMaterial({ color: INK.view, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), boxLine = lineMaterial(INK.bright);
+    const boxBody = new THREE.MeshBasicMaterial({ color: INK.view, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), boxLine = lineMaterial(INK.bright);
     const eyes = data.cameras.map(({ at }) => v3(...at));
     const haze = { value: HAZE.whole }, edgeLook = lineMaterial(INK.view, 0);
     const boxes = eyes.map((eye, i) => {
@@ -179,7 +179,9 @@ export async function createRealHangar(host, panel, onLost) {
         camera.updateMatrixWorld();
         haze.value = lerp(HAZE.whole, HAZE.near, near);
         edgeLook.opacity = 0.16 * haze.value;
-        for (const box of boxes) box.scale.setScalar(lerp(CAMERA_SIZE.whole, CAMERA_SIZE.near, near));
+        // The cameras fade away on the way in, so nothing covers the close parts.
+        boxBody.opacity = boxLine.opacity = 1 - near;
+        for (const box of boxes) { box.visible = near < 0.99; box.scale.setScalar(lerp(CAMERA_SIZE.whole, CAMERA_SIZE.near, near)); }
     }
 
     // ---- what is shown ----
