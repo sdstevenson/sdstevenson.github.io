@@ -1,0 +1,188 @@
+/* Autonomous tug page: the scroll story, the rollout steps and the comparison table. Colours come from styles.css. */
+/* The site hides sideways overflow on body, which would also stop the scene from staying in place while the text scrolls. */
+body { overflow-x: clip; }
+.tugstory { position: relative; background: #071424; color: #fff; --stage-h: calc(100svh - var(--site-nav-h, 88px)); }
+.tugstory_stage { position: sticky; top: var(--site-nav-h, 88px); height: var(--stage-h); overflow: hidden; }
+/* The opening picture is the 3D view's own first frame, placed as the 3D view places it, so nothing jumps when that takes over. */
+.tugstory_poster img { position: absolute; top: 50%; left: 71%; width: auto; max-width: none; height: min(100%, 58.8vw); transform: translate(-71%, -50%); transition: opacity .3s .5s; }
+.is-live .tugstory_poster img { opacity: 0; }
+.tugstory_view { position: absolute; z-index: 0; inset: 0; opacity: 0; transition: opacity .5s; }
+.is-live .tugstory_view { opacity: 1; }
+.tugstory_view canvas { display: block; width: 100%; height: 100%; }
+.tugstory_stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(7,20,36,.94) 0, rgba(7,20,36,.92) 35%, rgba(7,20,36,0) 54%); }
+.tugstory_label { position: absolute; left: 0; top: 0; z-index: 1; opacity: 0; transition: opacity .35s; font-size: .85rem; font-weight: 600; white-space: nowrap; color: #fff; }
+.tugstory_label.is-shown { opacity: 1; }
+.tugstory_label::before { content: ""; position: absolute; left: 0; bottom: 0; width: 1px; height: 2.6rem; background: #6ee7c8; }
+.tugstory_label b { position: absolute; font-weight: 600; left: .55rem; padding: .3rem .5rem; border-radius: 6px; background: rgba(7,20,36,.85); }
+.tugstory_label.is-left b { left: auto; right: .55rem; }
+.tugstory_label { margin-top: -2.6rem; height: 2.6rem; line-height: 1; text-shadow: 0 0 6px #071424, 0 0 12px #071424; }
+.tugstory_steps { position: relative; z-index: 2; margin-top: calc(-1 * var(--stage-h)); pointer-events: none; }
+.tugstory_step { display: flex; align-items: center; min-height: var(--stage-h); padding: 0 clamp(1.25rem, 6vw, 6rem); }
+/* Links and snapping bring a step to rest just under the menu. The site gives everything with an id a larger margin. */
+.tugstory .tugstory_step { scroll-margin-top: var(--site-nav-h, 88px); }
+/* With a finger, the browser itself stops a flick at the next step; story-stops.js does the rest. */
+@media (hover: none) and (pointer: coarse) {
+  html:has(.tugstory.is-live) { scroll-snap-type: y proximity; }
+  .tugstory_step { scroll-snap-align: start; scroll-snap-stop: always; }
+}
+.tugstory_step > div { width: min(28rem, 34vw); pointer-events: auto; }
+.tugstory_step:first-child > div { width: min(34rem, 100%); }
+.tugstory_step:first-child > div > p { max-width: 25rem; }
+.tugstory h1 { margin: .9rem 0 1.1rem; font-size: clamp(2.5rem, 5vw, 4.4rem); font-weight: 800; line-height: 1.04; letter-spacing: -.03em; color: #fff; }
+.tugstory h2 { margin: 0 0 .8rem; font-size: clamp(1.9rem, 2.7vw, 2.6rem); font-weight: 800; line-height: 1.12; text-wrap: balance; letter-spacing: -.02em; color: #fff; }
+.tugstory p { margin: 0; font-size: 1.1rem; line-height: 1.6; text-wrap: pretty; color: #b7cad6; }
+.tugstory .hero-c-eyebrow { justify-content: flex-start; }
+.tugstory .hero-c-actions { justify-content: flex-start; margin-top: 1.8rem; }
+
+/* What each part of the system does, beside the picture of it. */
+.tugstory_points { display: grid; gap: .9rem; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+.tugstory_points li { padding-left: 1rem; border-left: 2px solid #6ee7c8; font-size: 1.05rem; line-height: 1.5; text-wrap: pretty; color: #b7cad6; }
+.tugstory_points strong { font-weight: 700; color: #fff; }
+
+/* A flight time, written on the aircraft it belongs to. */
+.tugstory_label.is-time::before { display: none; }
+.tugstory_label.is-time small { display: block; font-size: .7em; font-weight: 600; }
+.tugstory_label.is-time b { left: 0; right: auto; top: 1.7rem; transform: translateX(-50%); background: #6ee7c8; color: #071424; font-weight: 700; text-shadow: none; }
+.tugstory_label.is-hit::before { background: #ff5a5a; }
+.tugstory_label.is-hit b { background: rgba(150,20,30,.9); }
+
+.tugstory_controls h2 { margin-bottom: .5rem; }
+.tugstory .tugstory_status { margin: 1.2rem 0 .8rem; font-weight: 700; color: #fff; }
+/* The one control of a moving picture: pause, play or play again. */
+.tugstory_play { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-top: 1rem; padding: 0; border: 0; border-radius: 50%; background: rgba(159,189,208,.16); color: #fff; cursor: pointer; }
+.tugstory_play:hover { background: rgba(159,189,208,.3); }
+.tugstory_play:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
+.tugstory_play svg { width: 1.4rem; height: 1.4rem; }
+/* Whose hangar it is, next to the recording's button. */
+.tugstory_site { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.2rem; }
+.tugstory_site .tugstory_play { flex: none; margin: 0; }
+.tugstory_site img { width: 8rem; height: auto; }
+.tugstory_day { display: flex; align-items: center; gap: 1.1rem; margin-top: 1.4rem; }
+.tugstory_day .tugstory_play { flex: none; margin: 0; }
+.tugstory .tugstory_day p { font-size: .9rem; font-weight: 600; }
+.tugstory_day ol { display: flex; gap: .45rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+.tugstory_day li { padding: .3rem .6rem; border-radius: 6px; background: rgba(159,189,208,.16); font-size: .95rem; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; color: #b7cad6; transition: background .3s, color .3s; }
+.tugstory_day li.is-planned { background: #6ee7c8; color: #071424; }
+.tugstory_buttons { display: flex; flex-wrap: wrap; gap: .7rem; }
+.tugstory_buttons button { flex: 1 1 11rem; min-height: 3.1rem; padding: .7rem 1.2rem; border: 0; border-radius: 999px; background: #F2F5F8; color: #071424; font: inherit; font-weight: 700; cursor: pointer; }
+.tugstory_buttons button:first-child:hover:not(:disabled) { background: #fff; }
+.tugstory_buttons button + button { background: rgba(7,20,36,.7); color: #fff; box-shadow: inset 0 0 0 1.5px #5d7d93; }
+[data-phase="driving"] .tugstory_buttons button:first-child,
+[data-phase="driving"] .tugstory_buttons button:first-child:hover:not(:disabled) { background: #c81e1e; color: #fff; }
+.tugstory_buttons [data-f="main"] { flex-basis: 100%; }
+.tugstory_buttons button:disabled { opacity: .4; cursor: not-allowed; }
+.tugstory_buttons button:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
+@media (max-width: 639px), (max-width: 1099px) and (max-aspect-ratio: 1/1) {
+  /* The text brings its own background, so the picture never runs through it. */
+  .tugstory_stage::after { display: none; }
+  .tugstory_step > div { position: relative; width: min(28rem, 100%); }
+  .tugstory_step > div::before { content: ""; position: absolute; z-index: -1; inset: -3.5rem -100vw -2rem; pointer-events: none; background: linear-gradient(transparent, rgba(7,20,36,.94) 3.2rem); }
+  .tugstory_step:not(:last-child) > div::before { bottom: -6rem; }
+  .tugstory_poster img { left: 50%; height: 100%; transform: translate(-50%, -50%); }
+  .realhangar_still { width: 100%; top: 25%; }
+  .tugstory_step { align-items: flex-end; padding-bottom: 2rem; }
+  .tugstory p { font-size: 1rem; }
+  .tugstory h2 { margin-bottom: .5rem; font-size: 1.65rem; }
+  .tugstory :is(h2, p) { text-wrap: balance; }
+  .tugstory_points { gap: .55rem; margin-top: .7rem; }
+  .tugstory_points li { padding-left: .75rem; font-size: .92rem; line-height: 1.4; }
+  .tugstory_controls h2 { font-size: 1.45rem; }
+  .tugstory_buttons button { flex: 1 1 0; min-height: 2.75rem; padding: .5rem; font-size: .95rem; }
+}
+/* Without WebGL the page keeps the story text and the picture, and drops the controls that would do nothing. */
+.tugstory:not(.is-live) :is(.tugstory_controls, .tugstory_day, .tugstory_play) { visibility: hidden; }
+
+.tugstory a:not([class]) { color: #6ee7c8; white-space: nowrap; }
+
+.tugstory .tugstory_tag { display: flex; align-items: center; gap: .65rem; width: fit-content; margin-bottom: 1rem; padding: .45rem 1rem .45rem .8rem; border-radius: 999px; background: rgba(245,194,107,.16); font-size: 1.15rem; font-weight: 700; line-height: 1.3; color: #f5c26b; }
+.tugstory_tag::before { content: ""; width: .8rem; height: .8rem; border-radius: 50%; box-shadow: inset 0 0 0 3px currentColor; }
+.tugstory .tugstory_tag.is-now { background: #1a3f48; color: #6ee7c8; }
+.tugstory_tag.is-now::before { background: currentColor; }
+
+/* The real hangar, faded in over the drawing at the "cameras" step. */
+.realhangar_view { position: absolute; inset: 0; opacity: 0; background: #071424; pointer-events: none; }
+.realhangar_view canvas { display: block; width: 100%; height: 100%; }
+/* Shown only when the 3D view cannot be. */
+.realhangar_still { position: absolute; right: 0; top: 50%; width: 62%; transform: translateY(-50%); }
+.realhangar_view:not(.is-still) .realhangar_still, .realhangar_view.is-still > :not(.realhangar_still), .is-still [data-play] { display: none; }
+/* In the page, because some phones stop a video that is not. */
+.realhangar_video { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
+.realhangar_view .tugstory_label { pointer-events: none; }
+.realhangar_view:not(.is-shown) .tugstory_label { opacity: 0; }
+@media (max-width: 639px), (max-width: 1099px) and (max-aspect-ratio: 1/1) {
+  .tugstory .tugstory_tag { margin-bottom: .5rem; padding: .3rem .8rem .3rem .6rem; font-size: 1rem; }
+  .realhangar_view .tugstory_label { font-size: .75rem; }
+  .tugstory_label.is-roomy { display: none; }      /* it would cover the cameras */
+  .tugstory_day, .tugstory_site { margin-top: .8rem; }
+  .tugstory_site img { width: 6.5rem; }
+  .tugstory_label.is-time b { padding: .2rem .35rem; font-size: .72rem; }
+}
+
+/* A tablet or phone on its side: the text stays beside the picture, in a narrower column. */
+@media (min-width: 640px) and (max-width: 1099px) and (min-aspect-ratio: 1/1) {
+  .tugstory_step { padding: 0 1.75rem; }
+  .tugstory_step > div { width: 35vw; }
+  .tugstory_step:first-child > div { width: 43%; }
+  .tugstory_day { gap: .7rem; }
+  .tugstory_day ol { gap: .3rem; }
+  .tugstory_day li { padding: .3rem .4rem; font-size: .8rem; }
+  .tugstory .hero-c-actions { gap: .5rem; }
+  .tugstory .hero-c-btn { padding: .8rem clamp(.65rem, 1.6vw, 1.4rem); font-size: clamp(.78rem, 1.5vw, .95rem); }
+  .tugstory .home_installed { gap: .7rem; font-size: .8rem; }
+  .tugstory .home_installed img { width: 60px; }
+  .tugstory h1 { font-size: clamp(1.6rem, 4vw, 2.8rem); text-wrap: balance; }
+  .tugstory h2 { font-size: clamp(1.3rem, 2.7vw, 1.8rem); }
+  .tugstory p { font-size: 1rem; }
+  .tugstory_points { gap: .5rem; margin-top: .7rem; }
+  .tugstory_points li { font-size: .9rem; line-height: 1.4; }
+  .tugstory .tugstory_tag { margin-bottom: .6rem; font-size: 1rem; }
+}
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .tugstory h1 { font-size: 1.6rem; }
+  .tugstory p, .tugstory .home_under { font-size: .88rem; line-height: 1.35; }
+  .tugstory .hero-c-actions, .tugstory .home_installed { margin-top: .7rem; }
+  .tugstory h2 { margin-bottom: .3rem; }
+  .tugstory_points { gap: .3rem; margin-top: .4rem; }
+  .tugstory_points li { font-size: .78rem; line-height: 1.3; }
+  .tugstory .tugstory_tag { margin-bottom: .35rem; padding: .2rem .6rem .2rem .5rem; font-size: .8rem; }
+  .tugstory .tugstory_status { margin: .5rem 0 .4rem; }
+  .tugstory_buttons button { min-height: 2.75rem; padding: .4rem; }
+  .tugstory_play { margin-top: .5rem; }
+  .tugstory_day, .tugstory_site { margin-top: .5rem; gap: .7rem; }
+  .tugstory_site img { width: 6rem; }
+  .tugstory_day li { padding: .2rem .35rem; font-size: .8rem; }
+}
+
+/* Short phones: tighter text, so the picture keeps its share of the screen. */
+@media (max-width: 700px) and (max-height: 720px) {
+  .tugstory .tugstory_tag { margin-bottom: .35rem; font-size: .85rem; }
+  .tugstory_step:not(:first-child) h2 { margin-bottom: .3rem; font-size: 1.3rem; }
+  .tugstory_step:not(:first-child) p:not(.tugstory_tag) { font-size: .88rem; line-height: 1.35; text-wrap: pretty; }
+  .tugstory_step { padding-bottom: 1rem; }
+  .tugstory_points { gap: .4rem; }
+  .tugstory_points li { font-size: .84rem; line-height: 1.35; }
+}
+
+.tug-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+.tug-steps li { padding: 1.6rem; border-radius: 14px; background: #fff; border: 1px solid var(--card-border); }
+.tug-steps .when { font-size: .9rem; font-weight: 700; color: var(--blue-dark); }
+.tug-steps h3 { margin: .35rem 0 .6rem; font-size: 1.2rem; font-weight: 800; color: var(--navy); }
+.tug-steps p { margin: 0; font-size: .95rem; line-height: 1.65; color: var(--muted); }
+.tug-steps a, .tug-compare a { color: var(--blue-dark); text-decoration: underline; }
+
+.tug-compare { width: 100%; margin-top: 2.5rem; border-collapse: collapse; font-size: .97rem; line-height: 1.5; color: var(--muted); }
+.tug-compare th, .tug-compare td { padding: 1rem; border-bottom: 1px solid var(--card-border); text-align: left; vertical-align: top; }
+.tug-compare th { font-weight: 700; color: var(--navy); }
+.tug-compare td:last-child, .tug-compare thead th:last-child { background: var(--light-bg); color: var(--navy); font-weight: 600; }
+
+@media (max-width: 860px) {
+  .tug-steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .tug-compare thead { display: none; }
+  .tug-compare tr { display: block; padding: 1rem 0; border-bottom: 1px solid var(--card-border); }
+  .tug-compare th, .tug-compare td { display: block; padding: .35rem .75rem; border: 0; }
+  .tug-compare td::before { content: attr(data-l) ": "; font-weight: 700; color: var(--navy); }
+}
+
+.tugstory_credit { margin: 12px 0 0; text-align: center; font-size: 12px; line-height: 1.5; color: #9fbdd0; }

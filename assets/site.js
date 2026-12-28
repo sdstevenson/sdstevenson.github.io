@@ -133,13 +133,15 @@ function initRoiDefaults() {
     if (value !== undefined) element.textContent = formatRoiNumber(value / defaults.wagePerHour / 365, 1);
   });
   document.querySelectorAll('[data-roi-assumptions]').forEach((element) => {
-    element.textContent =
-      `Estimated savings using a ${formatRoiNumber(defaults.hangarSqft, 0)} sq. ft. hangar, ` +
-      `${formatRoiNumber(defaults.utilizationBoost)}% utilization boost, ` +
-      `${formatRoiRate(defaults.tenantRate)}/sq. ft. monthly tenant rate, ` +
+    const labor =
       `${formatRoiNumber(defaults.hoursPerDay)} hours spent stacking per day, ` +
       `${formatRoiDollars(defaults.wagePerHour)} per labor hour, and ` +
       `${formatRoiNumber(defaults.peoplePerStack, 0)} crew members.`;
+    // A page that only shows labor savings leaves out the hangar's size and rent.
+    element.textContent = element.dataset.roiAssumptions === 'labor' ? `Estimated savings using ${labor}` :
+      `Estimated savings using a ${formatRoiNumber(defaults.hangarSqft, 0)} sq. ft. hangar, ` +
+      `${formatRoiNumber(defaults.utilizationBoost)}% utilization boost, ` +
+      `${formatRoiRate(defaults.tenantRate)}/sq. ft. monthly tenant rate, ${labor}`;
   });
 }
 
@@ -179,6 +181,8 @@ function initSharedNavBehavior(navHeader) {
   }
   function closeMobileMenu() {
     if (!mobile) return;
+    // The closed menu is hidden, so hand keyboard focus back to the menu button.
+    if (hamburger && mobile.contains(document.activeElement)) hamburger.focus({ preventScroll: true });
     mobile.classList.remove('open');
     if (mobileOverlay) mobileOverlay.classList.remove('open');
     document.body.classList.remove('scroll-locked');
@@ -187,8 +191,9 @@ function initSharedNavBehavior(navHeader) {
   if (closeBtn)      closeBtn.addEventListener('click', closeMobileMenu);
   if (mobileOverlay) mobileOverlay.addEventListener('click', closeMobileMenu);
 
-  // Close mobile menu when a contact CTA is clicked
+  // Close mobile menu when a link or contact CTA is clicked (a link can point at the page you are on)
   if (mobile) {
+    mobile.querySelectorAll('a:not([data-open-contact])').forEach(el => el.addEventListener('click', closeMobileMenu));
     mobile.querySelectorAll('[data-open-contact]').forEach(el =>
       el.addEventListener('click', (e) => { e.preventDefault(); closeMobileMenu(); })
     );
@@ -237,12 +242,9 @@ function initSharedNavBehavior(navHeader) {
       document.querySelectorAll('.snav-roi-link').forEach(a => a.classList.add('snav-active'));
     }
 
-    // The Updates index and all article pages share one navigation section.
+    // Update articles belong to About, where the list of updates is.
     if (document.body.dataset.navSection === 'updates') {
-      document.querySelectorAll('.snav-updates-link').forEach(a => {
-        a.classList.add('snav-active');
-        a.setAttribute('aria-current', filename === 'updates' ? 'page' : 'true');
-      });
+      document.querySelectorAll('.snav-about-link').forEach(a => a.classList.add('snav-active'));
     }
 
     // System & Installation page
@@ -416,7 +418,7 @@ function initStarlightTracking() {
     const hostName = host.matches('[data-tow-viewer]') ? 'tow_playback' : 'tracking_replay';
     const onCanvas = target.tagName === 'CANVAS';
     if (e.type === 'pointermove' && !(onCanvas && e.buttons)) return;
-    if (e.type === 'wheel' && !onCanvas) return;
+    if (e.type === 'wheel' && !(onCanvas && (e.ctrlKey || e.metaKey))) return;      // a plain scroll moves the page, not the 3D view
     const demoName = onCanvas ? '3d_view' : hostName;
     if (demosUsed.has(demoName)) return;
     demosUsed.add(demoName);

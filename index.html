@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Hangar Stacking &amp; Planning Software for FBOs | Starlight Hangars</title>
+  <title>Hangar Safety &amp; Planning Software for FBOs | Starlight Hangars</title>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <link rel="icon" href="./favicon/favicon.ico?v=20261027" sizes="48x48"/>
   <link rel="icon" href="./favicon/favicon.svg?v=20261027" type="image/svg+xml"/>
@@ -12,21 +12,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
   <link rel="dns-prefetch" href="https://www.googletagmanager.com"/>
-  <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/stages.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/moves.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/index.css?v=20261218-3"/>
+  <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
+  <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
+  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261228-58"/>
+  <link rel="modulepreload" href="assets/tug/tug-story.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-sim.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-scene.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-parts.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/story-stops.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/close-area.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/build/three.module.min.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/build/three.core.min.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/examples/jsm/utils/BufferGeometryUtils.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/js/HangarGeometry.js" fetchpriority="low"/>
+  <link rel="preload" as="fetch" crossorigin href="assets/tug/moves.json?v=20261228-58" fetchpriority="low"/>
+  <link rel="stylesheet" href="assets/index.css?v=20261228-1"/>
   <link rel="stylesheet" href="assets/sources.css?v=20261218-1"/>
-  <link rel="stylesheet" href="assets/owners.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/partners.css?v=20261218-3"/>
 
   <!-- Search and sharing metadata -->
-  <meta name="description" content="Plan where every aircraft goes around arrivals and departures, spend less time stacking, and prevent hangar rash during every tow."/>
+  <meta name="description" content="Track every aircraft in 3D, warn your crew before a collision, plan the hangar around your schedule, and let owners see their plane."/>
   <link rel="canonical" href="https://starlighthangars.com/"/>
   <meta property="og:site_name" content="Starlight Hangars"/>
   <meta property="og:locale" content="en_US"/>
-  <meta property="og:title" content="Hangar Stacking &amp; Planning Software for FBOs | Starlight Hangars"/>
-  <meta property="og:description" content="Plan where every aircraft goes around arrivals and departures, spend less time stacking, and prevent hangar rash during every tow."/>
+  <meta property="og:title" content="Hangar Safety &amp; Planning Software for FBOs | Starlight Hangars"/>
+  <meta property="og:description" content="Track every aircraft in 3D, warn your crew before a collision, plan the hangar around your schedule, and let owners see their plane."/>
   <meta property="og:url" content="https://starlighthangars.com/"/>
   <meta property="og:type" content="website"/>
   <meta property="og:image" content="https://starlighthangars.com/assets/social/starlight-home.jpg"/>
@@ -34,8 +44,8 @@
   <meta property="og:image:height" content="630"/>
   <meta property="og:image:alt" content="Aircraft parked beside hangars at sunset"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="Hangar Stacking &amp; Planning Software for FBOs | Starlight Hangars"/>
-  <meta name="twitter:description" content="Plan where every aircraft goes around arrivals and departures, spend less time stacking, and prevent hangar rash during every tow."/>
+  <meta name="twitter:title" content="Hangar Safety &amp; Planning Software for FBOs | Starlight Hangars"/>
+  <meta name="twitter:description" content="Track every aircraft in 3D, warn your crew before a collision, plan the hangar around your schedule, and let owners see their plane."/>
   <meta name="twitter:image" content="https://starlighthangars.com/assets/social/starlight-home.jpg"/>
   <meta name="twitter:image:alt" content="Aircraft parked beside hangars at sunset"/>
   <script type="application/ld+json">
@@ -46,10 +56,10 @@
       "@type": "WebPage",
       "@id": "https://starlighthangars.com/#webpage",
       "url": "https://starlighthangars.com/",
-      "name": "Hangar Stacking & Planning Software for FBOs | Starlight Hangars",
-      "description": "Plan where every aircraft goes around arrivals and departures, spend less time stacking, and prevent hangar rash during every tow.",
+      "name": "Hangar Safety & Planning Software for FBOs | Starlight Hangars",
+      "description": "Track every aircraft in 3D, warn your crew before a collision, plan the hangar around your schedule, and let owners see their plane.",
       "inLanguage": "en-US",
-      "dateModified": "2026-12-17",
+      "dateModified": "2026-12-28",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
@@ -93,7 +103,7 @@
 }
   </script>
 <!-- starlight-shared-css:start -->
-<link rel="stylesheet" href="assets/shared.css?v=20261218-3" />
+<link rel="stylesheet" href="assets/shared.css?v=20261228-1" />
 <!-- starlight-shared-css:end -->
 </head>
 <body>
@@ -119,24 +129,21 @@
             </button>
             <div class="snav-dropdown">
               <a href="/#how-it-works" class="snav-dropdown-item">Overview</a>
+              <a href="auto-stack" class="snav-dropdown-item">Planning</a>
 
-              <div class="snav-dropdown-section-label">Your day</div>
-              <a href="calendar" class="snav-dropdown-item">Verify Schedule</a>
-              <a href="auto-stack" class="snav-dropdown-item">Auto-Stack &amp; Tow Playback</a>
+              <div class="snav-dropdown-section-label">Safety</div>
               <a href="collision-prevention" class="snav-dropdown-item">Hangar Rash Prevention</a>
-              <a href="tug-integration" class="snav-dropdown-item">Autonomous Tugs</a>
-
-              <div class="snav-dropdown-section-label">Record</div>
               <a href="audit-log" class="snav-dropdown-item">Audit Log</a>
 
-              <div class="snav-dropdown-section-label">From your point of view</div>
+              <div class="snav-dropdown-section-label">For aircraft owners</div>
               <a href="aircraft-owners" class="snav-dropdown-item">Owner View</a>
-              <a href="audit-log" class="snav-dropdown-item">Insurer View</a>
+
+              <div class="snav-dropdown-section-label">In development</div>
+              <a href="tug-integration" class="snav-dropdown-item">Autonomous Tugs</a>
             </div>
           </li>
           <li class="snav-item"><a href="hardware-and-infrastructure" class="snav-link snav-system-link">System &amp; Installation</a></li>
           <li class="snav-item"><a href="about" class="snav-link snav-about-link">About</a></li>
-          <li class="snav-item"><a href="updates" class="snav-link snav-updates-link">Updates</a></li>
           <li class="snav-item"><a href="savings-calculator" class="snav-link snav-roi-link">Savings Calculator</a></li>
           <li class="snav-item"><a href="#" data-open-contact class="snav-link snav-cta">Schedule a Demo</a></li>
         </ul>
@@ -158,308 +165,104 @@
           <div class="snav-mobile-platform-label">How it works</div>
           <div class="snav-mobile-sub open">
             <a href="/#how-it-works">Overview</a>
+            <a href="auto-stack">Planning</a>
 
-            <div class="snav-mobile-section-label">Your day</div>
-            <a href="calendar">Verify Schedule</a>
-            <a href="auto-stack">Auto-Stack &amp; Tow Playback</a>
+            <div class="snav-mobile-section-label">Safety</div>
             <a href="collision-prevention">Hangar Rash Prevention</a>
-            <a href="tug-integration">Autonomous Tugs</a>
-
-            <div class="snav-mobile-section-label">Record</div>
             <a href="audit-log">Audit Log</a>
 
-            <div class="snav-mobile-section-label">From your point of view</div>
+            <div class="snav-mobile-section-label">For aircraft owners</div>
             <a href="aircraft-owners">Owner View</a>
-            <a href="audit-log">Insurer View</a>
+
+            <div class="snav-mobile-section-label">In development</div>
+            <a href="tug-integration">Autonomous Tugs</a>
           </div>
         </li>
         <li><a href="hardware-and-infrastructure" class="snav-mobile-link snav-system-link">System &amp; Installation</a></li>
         <li><a href="about" class="snav-mobile-link snav-about-link">About</a></li>
-        <li><a href="updates" class="snav-mobile-link snav-updates-link">Updates</a></li>
         <li><a href="savings-calculator" class="snav-mobile-link snav-roi-link">Savings Calculator</a></li>
       </ul>
       <a href="#" data-open-contact class="snav-mobile-cta">Schedule a Demo</a>
     </div></header>
 <!-- starlight-shared-nav:end -->
   <main id="smooth-content" class="page_main">
-    <section class="hero_wrap" data-bg-type="dark">
-      <div class="hero_content">
-        <h1 class="hero_title">Spend less time stacking aircraft. Make more of your hangar space.</h1>
-        <p class="hero_subtitle">Plan around every arrival and departure, grow your hangar’s revenue, and show owners their aircraft is safe.</p>
-        <div class="hero_actions"><a href="#" data-open-contact class="hero_button hero_button-primary">Schedule a Demo</a><a href="#how-it-works" class="hero_button hero_button-secondary">See How It Works</a></div>
-        <section class="partner_band" id="partners" aria-labelledby="partners-title">
-          <h2 class="partner_band-title" id="partners-title">Our partners</h2>
-          <a class="partner_band-logo" href="https://mikegoulianaviation.com/" target="_blank" rel="noopener noreferrer">
-            <img src="assets/partners/mike-goulian-aviation.png" alt="Mike Goulian Aviation" width="473" height="200"/>
-          </a>
-          <div class="partner_band-copy">
-            <strong>Mike Goulian Aviation</strong>
-            <p>Starlight Hangars is installed<br/>and in use.</p>
-            <a class="partner_band-link" href="mike-goulian-aviation-pilot-installation">Read the update <span aria-hidden="true">↗</span></a>
+    <!-- The interactive hangar story. Its files are in assets/tug/ and are shared with the tug page. -->
+    <a class="home_skip" href="#replay">Skip the story</a>
+    <section class="tugstory" id="overview" data-tug-story>
+      <div class="tugstory_stage"><picture class="tugstory_poster"><source media="(max-width: 639px), (max-width: 1099px) and (max-aspect-ratio: 1/1)" srcset="assets/tug/poster-phone.jpg"/><img src="assets/tug/poster.jpg" alt="Drawing of a small tug holding the nose wheel of a business jet" /></picture></div>
+      <div class="tugstory_steps">
+        <div class="tugstory_step" data-view-step="tug"><div>
+          <h1>Prevent hangar collisions before they happen.</h1>
+          <p class="home_under">And we&rsquo;re building the fully autonomous hangar.</p>
+          <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="#how-it-works" class="hero-c-btn hero-c-btn--ghost">See how it works</a></div>
+          <a class="home_installed" href="mike-goulian-aviation-pilot-installation"><img src="assets/partners/mike-goulian-aviation-256.webp" alt="" width="473" height="200"/><span><strong>Installed and in use every day</strong> Mike Goulian Aviation, Plymouth, MA</span></a>
+        </div></div>
+        <div class="tugstory_step" data-view-step="sense"><div>
+          <p class="tugstory_tag">Coming June 2027</p>
+          <h2>Sensors mount on the tug you already have</h2>
+          <p>One added module lets the tug steer itself and sees what&rsquo;s around it.</p>
+        </div></div>
+        <div class="tugstory_step" data-view-step="cameras" id="how-it-works"><div>
+          <p class="tugstory_tag is-now home_real">Works today</p>
+          <h2>Cameras see your entire hangar</h2>
+          <p>Stop hangar rash: speakers and lights warn the crew when a wing gets too close.</p>
+          <div class="tugstory_site" data-real-panel><button type="button" class="tugstory_play" data-play></button><img src="assets/partners/mike-goulian-aviation-256.webp" alt="Mike Goulian Aviation" width="473" height="200"/></div>
+        </div></div>
+        <div class="tugstory_step" data-view-step="plan" id="plan"><div>
+          <p class="tugstory_tag is-now">Works today</p>
+          <h2>Plan your hangar ahead of time</h2>
+          <p>Starlight works out where to park each aircraft, based on when it flies next.</p>
+          <div class="tugstory_day"><button type="button" class="tugstory_play" data-f="play"></button><div><p>Tomorrow&rsquo;s departures</p><ol data-f="flights"></ol></div></div>
+        </div></div>
+        <div class="tugstory_step" data-view-step="run" id="demo"><div>
+          <div class="tugstory_controls">
+          <p class="tugstory_tag">Coming June 2027</p>
+          <h2>Fully automated ground handling</h2>
+          <p>See what it would look like in your hangar. This is a simulation.</p>
+          <p class="tugstory_status" role="status" data-f="title"></p>
+          <div class="tugstory_buttons"><button type="button" data-f="main"></button></div>
           </div>
-        </section>
+        </div></div>
       </div>
-      <a href="#how-it-works" class="hero_scroll" aria-label="Scroll to how it works"><span>Explore</span><svg class="hero_scroll_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
     </section>
 
-    <!-- YOUR DAY, COMPACT — six steps in one tabbed viewer. Tabs/auto-advance swap the
-         screen and copy; every slide and link goes to that step's own page. -->
-    <section class="showcase_wrap" id="how-it-works" data-bg-type="light">
+    <p class="tugstory_credit">The hangar and the recorded tow are real, and nothing touched. Yellow and red mark the closest points. The aircraft are 3D models, and the tug is left out of the recorded tow. The parking plan, its flight times and the last tow are simulated.</p>
+
+    <ul class="home_facts">
+      <li><h3>Non-invasive install</h3><p>It’s quick and requires no permanent modifications to your hangar.</p></li>
+      <li><h3>Nothing on the aircraft</h3><p>Everything is mounted in your hangar.</p></li>
+      <li><h3>In use every day</h3><p>Installed at Mike Goulian Aviation in Plymouth, MA.</p></li>
+    </ul>
+
+    <section class="home_views" id="replay">
+      <a class="home_view" href="audit-log">
+        <span class="home_shot"><img src="assets/screens/tow-replay.webp" width="1428" height="651" loading="lazy" alt="Tow replay in Starlight: ceiling camera video of a Cirrus SR22 on a tow, rated low risk because it never came close to anything"/></span>
+        <h2>A record of <span>every tow <i aria-hidden="true">&rarr;</i></span></h2>
+      </a>
+      <a class="home_view" href="aircraft-owners">
+        <span class="home_shot"><img src="assets/screens/owner-view-home.webp" width="1130" height="515" loading="lazy" alt="Owner View in Starlight at Mike Goulian Aviation: the last tow on the hangar plan beside the camera video, where the aircraft is parked now, and its next departure. The tail number is blurred."/></span>
+        <h2>Owners see their own <span>aircraft <i aria-hidden="true">&rarr;</i></span></h2>
+      </a>
+    </section>
+
+    <section class="home_features" id="features" data-bg-type="dark">
       <div class="home_container">
-        <div class="section_intro">
-          <h2 class="section_heading">Your morning, simplified.</h2>
-          <p>Verify the schedule. Starlight handles the layout, the moves, and the tow paths.</p>
-        </div>
-
-        <div class="showcase is-paused" data-showcase style="--showcase-dur: 8s">
-          <div class="showcase_tabs" role="tablist" aria-label="Your day with Starlight">
-      <button type="button" role="tab" class="showcase_tab" id="tab-1" aria-controls="panel-1" aria-selected="true" tabindex="0" data-frame="Schedule &amp; layout">
-        <span class="showcase_num">01</span>
-        <span class="showcase_tab_text"><span class="showcase_moment">Start of day</span><span class="showcase_tab_title">Verify and view your schedule</span></span>
-        <span class="showcase_progress" aria-hidden="true"></span>
-      </button>
-      <button type="button" role="tab" class="showcase_tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1" data-frame="Tow playback">
-        <span class="showcase_num">02</span>
-        <span class="showcase_tab_text"><span class="showcase_moment">Throughout the day</span><span class="showcase_tab_title">View exact stacks and tows</span></span>
-        <span class="showcase_progress" aria-hidden="true"></span>
-      </button>
-      <button type="button" role="tab" class="showcase_tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1" data-frame="Hangar rash prevention">
-        <span class="showcase_num">03</span>
-        <span class="showcase_tab_text"><span class="showcase_moment">During the tow</span><span class="showcase_tab_title">Hangar rash prevention</span></span>
-        <span class="showcase_progress" aria-hidden="true"></span>
-      </button>
-      <button type="button" role="tab" class="showcase_tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1" data-frame="Autonomous tugs">
-        <span class="showcase_num">04</span>
-        <span class="showcase_tab_text"><span class="showcase_moment">Coming next</span><span class="showcase_tab_title">Autonomous tugs</span><span class="showcase_tab_status showcase_tab_status-dev">In development · June 2027</span></span>
-        <span class="showcase_progress" aria-hidden="true"></span>
-      </button>
-      <button type="button" role="tab" class="showcase_tab" id="tab-5" aria-controls="panel-5" aria-selected="false" tabindex="-1" data-frame="Audit log">
-        <span class="showcase_num">05</span>
-        <span class="showcase_tab_text"><span class="showcase_moment">After the fact</span><span class="showcase_tab_title">Audit log &amp; move playback</span></span>
-        <span class="showcase_progress" aria-hidden="true"></span>
-      </button>
-      <button type="button" role="tab" class="showcase_tab" id="tab-6" aria-controls="panel-6" aria-selected="false" tabindex="-1" data-frame="Owner view">
-        <span class="showcase_num">06</span>
-        <span class="showcase_tab_text"><span class="showcase_moment">Anytime, anywhere</span><span class="showcase_tab_title">A live view for owners</span></span>
-        <span class="showcase_progress" aria-hidden="true"></span>
-      </button>
-          </div>
-
-          <div class="showcase_stage">
-            <div class="screen_frame">
-              <div class="screen_frame_bar"><i></i><i></i><i></i><strong data-frame-title>Schedule &amp; layout</strong></div>
-              <div class="showcase_screen">
-          <div class="showcase_slide showcase_slide-calendar is-active" data-slide>
-              <div class="moves" data-moves role="group" aria-label="Friday's moves: select one to see the hangar layout after it">
-                <div class="moves_map">
-                  <img src="assets/screens/moves/0700.jpg" alt="Hangar layout at 07:00" class="is-active" data-time="07:00"/>
-                  <img src="assets/screens/moves/0715.jpg" alt="Hangar layout at 07:15" loading="lazy" data-time="07:15"/>
-                  <img src="assets/screens/moves/0730.jpg" alt="Hangar layout at 07:30" loading="lazy" data-time="07:30"/>
-                  <img src="assets/screens/moves/0745.jpg" alt="Hangar layout at 07:45" loading="lazy" data-time="07:45"/>
-                  <img src="assets/screens/moves/0800.jpg" alt="Hangar layout at 08:00" loading="lazy" data-time="08:00"/>
-                  <img src="assets/screens/moves/0815.jpg" alt="Hangar layout at 08:15" loading="lazy" data-time="08:15"/>
-                  <img src="assets/screens/moves/0830.jpg" alt="Hangar layout at 08:30" loading="lazy" data-time="08:30"/>
-                  <img src="assets/screens/moves/0900.jpg" alt="Hangar layout at 09:00" loading="lazy" data-time="09:00"/>
-                  <img src="assets/screens/moves/1000.jpg" alt="Hangar layout at 10:00" loading="lazy" data-time="10:00"/>
-                  <img src="assets/screens/moves/1100.jpg" alt="Hangar layout at 11:00" loading="lazy" data-time="11:00"/>
-                  <img src="assets/screens/moves/1130.jpg" alt="Hangar layout at 11:30" loading="lazy" data-time="11:30"/>
-                  <img src="assets/screens/moves/1200.jpg" alt="Hangar layout at 12:00" loading="lazy" data-time="12:00"/>
-                  <img src="assets/screens/moves/1230.jpg" alt="Hangar layout at 12:30" loading="lazy" data-time="12:30"/>
-                  <img src="assets/screens/moves/1300.jpg" alt="Hangar layout at 13:00" loading="lazy" data-time="13:00"/>
-                  <img src="assets/screens/moves/1330.jpg" alt="Hangar layout at 13:30" loading="lazy" data-time="13:30"/>
-                  <img src="assets/screens/moves/1400.jpg" alt="Hangar layout at 14:00" loading="lazy" data-time="14:00"/>
-                </div>
-                <div class="moves_side">
-                  <p class="moves_head">Friday&rsquo;s moves</p>
-                  <ul class="moves_list">
-                    <li><button type="button" class="moves_item is-out is-active" data-index="0" aria-pressed="true"><i aria-hidden="true">&#8599;</i><span>N59JS, N70RC departs</span><em>07:00</em></button></li>
-                    <li><button type="button" class="moves_item is-out" data-index="1" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N777XV departs</span><em>07:15</em></button></li>
-                    <li><button type="button" class="moves_item is-out" data-index="2" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N4602S departs</span><em>07:30</em></button></li>
-                    <li><button type="button" class="moves_item is-out" data-index="3" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N45LJ, N89TW departs</span><em>07:45</em></button></li>
-                    <li><button type="button" class="moves_item is-out" data-index="4" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N1137J, N73619 departs</span><em>08:00</em></button></li>
-                    <li><button type="button" class="moves_item is-out" data-index="5" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N853DY departs</span><em>08:15</em></button></li>
-                    <li><button type="button" class="moves_item is-out" data-index="6" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N12PE, N368BL, N6502 departs</span><em>08:30</em></button></li>
-                    <li><button type="button" class="moves_item is-out" data-index="7" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N208KT departs</span><em>09:00</em></button></li>
-                    <li><button type="button" class="moves_item is-out" data-index="8" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N700HJ departs</span><em>10:00</em></button></li>
-                    <li><button type="button" class="moves_item is-in" data-index="9" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N70RC arrives</span><em>11:00</em></button></li>
-                    <li><button type="button" class="moves_item is-in" data-index="10" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N4602S arrives</span><em>11:30</em></button></li>
-                    <li><button type="button" class="moves_item is-in" data-index="11" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N1137J, N73619 arrives</span><em>12:00</em></button></li>
-                    <li><button type="button" class="moves_item is-in" data-index="12" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N6502 arrives</span><em>12:30</em></button></li>
-                    <li><button type="button" class="moves_item is-in" data-index="13" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N45LJ arrives</span><em class="moves_time-updated" title="Updated by ADS-B: 20 min early">12:40</em></button></li>
-                    <li><button type="button" class="moves_item is-in" data-index="14" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N59JS arrives</span><em>13:30</em></button></li>
-                    <li><button type="button" class="moves_item is-in" data-index="15" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N12PE arrives</span><em class="moves_time-updated" title="Updated by ADS-B: 20 min late">14:20</em></button></li>
-                  </ul>
-                </div>
-              </div>
-                    <a class="showcase_cue" href="calendar">Explore the calendar &rarr;</a>
-          </div>
-          <a class="showcase_slide showcase_slide-tow" data-slide href="auto-stack#tow-playback" aria-label="Explore tow playback: aircraft towed into the hangar one by one, with the crew checklist ticking along">
-            <div class="showcase_tow" data-tow-preview aria-hidden="true">
-              <img src="assets/screens/2-tow-stack-poster.jpg" alt="" loading="lazy"/>
-            </div>
-            <span class="showcase_cue">Click for details →</span>
-          </a>
-          <a class="showcase_slide" data-slide href="collision-prevention" aria-label="Explore hangar rash prevention">
-            <video src="assets/screens/4-hangar-rash.mp4" poster="assets/screens/4-hangar-rash-poster.jpg" muted loop playsinline preload="none"></video>
-            <span class="showcase_cue">Click for details →</span>
-          </a>
-          <a class="showcase_slide showcase_slide-contain" data-slide href="tug-integration" aria-label="Explore autonomous tugs">
-            <img src="assets/screens/5-autonomous-tugs.png" loading="lazy" alt="Concept image for autonomous tug integration"/>
-            <span class="showcase_cue">Click for details →</span>
-          </a>
-          <a class="showcase_slide showcase_slide-contain showcase_slide-shot" data-slide href="audit-log" aria-label="Explore the audit log">
-            <img src="assets/screens/tow-stats.webp" width="1818" height="899" loading="lazy" alt="Starlight tow stats for the last 30 days: how many tows were high risk, distance towed at high risk, the share of tows fully tracked, figures on towing speed while close to something, and one tow's camera video beside a list of recent tows rated by risk"/>
-            <span class="showcase_cue">Click for details &rarr;</span>
-          </a>
-          <a class="showcase_slide showcase_slide-owner" data-slide href="aircraft-owners" aria-label="Explore Owner View: an owner sees where their aircraft is parked, a notification that it was moved, and its move history">
-            <div class="owner-demo" aria-hidden="true">
-              <div class="owner-slide-map">
-                <div class="owner-phone-head"><p class="owner-phone-tail">N59JS</p><p class="owner-phone-type">Cirrus SR22</p><span class="owner-phone-state">In the hangar &middot; Row 3</span></div>
-                <svg class="owner-map" viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <symbol id="owner-ac-home" viewBox="0 0 40 40"><path d="M20 2C21.4 2 22.2 3.4 22.2 5.4V15L38 22V25.4L22.2 21.6V30L27 33.4V36.2L20 34.4L13 36.2V33.4L17.8 30V21.6L2 25.4V22L17.8 15V5.4C17.8 3.4 18.6 2 20 2Z"/></symbol>
-              </defs>
-              <path d="M14 158V12H226V158" fill="none" stroke="#5c6a7a" stroke-width="2"/>
-              <path d="M14 158H44M196 158H226" stroke="#5c6a7a" stroke-width="2"/>
-              <text x="120" y="166" fill="#8696a6" font-size="7" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif" letter-spacing="1.5">HANGAR DOOR</text>
-              <g fill="#5c6a7a">
-                <use href="#owner-ac-home" x="30" y="20" width="44" height="44" transform="rotate(180 52 42)"/>
-                <use href="#owner-ac-home" x="98" y="18" width="44" height="44" transform="rotate(180 120 40)"/>
-                <use href="#owner-ac-home" x="166" y="20" width="44" height="44" transform="rotate(180 188 42)"/>
-                <use href="#owner-ac-home" x="132" y="66" width="42" height="42" transform="rotate(180 153 87)"/>
-                <use href="#owner-ac-home" x="40" y="108" width="40" height="40" transform="rotate(180 60 128)"/>
-                <use href="#owner-ac-home" x="160" y="110" width="40" height="40" transform="rotate(180 180 130)"/>
-              </g>
-              <path d="M88 108C92 124 104 132 112 140" fill="none" stroke="#B7CAD6" stroke-width="1.6" stroke-dasharray="3 3"/>
-              <circle cx="66" cy="87" r="27" fill="#4F7186" fill-opacity="0.28"/>
-              <use href="#owner-ac-home" x="46" y="67" width="40" height="40" fill="#8fc0e0" transform="rotate(180 66 87)"/>
-              <rect x="44" y="59" width="44" height="13" rx="6.5" fill="#fff"/>
-              <text x="66" y="68.5" fill="#071424" font-size="8" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">N59JS</text>
-            </svg>
-              </div>
-              <div class="owner-side">
-                <div class="owner-toast">
-                  <span class="owner-toast-icon"><svg viewBox="75 25 250 250" xmlns="http://www.w3.org/2000/svg"><path d="M200 30C200 95 245 150 315 150C245 150 200 205 200 270C200 205 155 150 85 150C155 150 200 95 200 30Z" fill="#fff"/><path d="M200 115C200 138 215 150 235 150C215 150 200 162 200 185C200 162 185 150 165 150C185 150 200 138 200 115Z" fill="#071424"/></svg></span>
-                  <p><strong>N59JS was moved <span>13:34</span></strong>Towed into the hangar and parked in Row 3.</p>
-                </div>
-                <div class="owner-history">
-                  <p class="owner-phone-label">Move history</p>
-                  <ol>
-                    <li class="is-next"><time>Sat 08:20</time><span>To the front for departure</span><em class="owner-tag">Planned</em></li>
-                    <li><time>13:34</time><span>Towed in to Row 3</span><b class="owner-play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>Playback</b></li>
-                    <li><time>06:48</time><span>Brought out for departure</span><b class="owner-play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>Playback</b></li>
-                    <li><time>Thu 16:10</time><span>Moved to make room</span><b class="owner-play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>Playback</b></li>
-                  </ol>
-                </div>
-              </div>
-            </div>
-            <span class="showcase_cue">Click for details &rarr;</span>
-          </a>
-              </div>
-            </div>
-          </div>
-
-          <div class="showcase_panels">
-      <div role="tabpanel" class="showcase_panel" id="panel-1" aria-labelledby="tab-1">
-        <div class="showcase_panel_head"><h3>Verify your schedule and see your hangar layout throughout the day</h3></div>
-        <p>Confirm today’s arrivals and departures, pulled in from the scheduling software you already use. Starlight works out the best layout and moves days ahead, and when live ADS-B data shows a flight running early or late, the schedule and plan update to match.</p>
-        <ul class="showcase_chips"><li>Synchronizes automatically with your scheduling software</li><li>Arrival times updated by live ADS-B</li><li>Layout built based on your schedule</li><li>Every move listed, in order</li></ul>
-        <div class="sources" role="group" aria-label="Scheduling software Starlight Hangars syncs with: Flight Schedule Pro, AerScheduler, FlightBridge, Leon, FL3XX">
-            <p class="sources_label">Syncs automatically with your scheduling software</p>
-            <div class="sources_viewport" aria-hidden="true">
-              <ul class="sources_track"><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li></ul>
-            </div>
-          </div>
-        <div class="showcase_links"><a href="calendar">How the calendar works →</a><a class="quiet" href="auto-stack">How Auto-Stack works</a></div>
+        <h2 class="section_heading">Explore all features</h2>
+        <h3 class="home_now">Works today</h3>
+        <ul>
+          <li><a href="collision-prevention"><strong>Hangar Rash Prevention</strong><span>Warns the crew when a wing gets too close</span></a></li>
+          <li><a href="auto-stack"><strong>Planning</strong><span>Plans where each aircraft parks around your flight schedule</span></a></li>
+          <li><a href="audit-log"><strong>Audit Log</strong><span>Keeps a video and playback of every tow</span></a></li>
+          <li><a href="aircraft-owners"><strong>Owner View</strong><span>Lets owners check on their aircraft from anywhere</span></a></li>
+          <li><a href="hardware-and-infrastructure"><strong>System &amp; Installation</strong><span>Ceiling cameras and a tablet, with a quick, non-invasive install</span></a></li>
+        </ul>
+        <h3 class="home_next">Coming in 2027</h3>
+        <ul>
+          <li><a href="collision-prevention"><strong>Automatic Braking</strong><span>Stops the tug when something is too close</span><em>End of February</em></a></li>
+          <li><a href="tug-integration"><strong>Autonomous Tugs</strong><span>Drives the tow after you approve it</span><em>June</em></a></li>
+        </ul>
+        <div class="closing_links"><a href="#" data-open-contact class="hero_button hero_button-primary">Schedule a Demo</a><a href="savings-calculator">Estimate your savings &rarr;</a></div>
       </div>
-      <div role="tabpanel" class="showcase_panel" id="panel-2" aria-labelledby="tab-2" hidden>
-        <div class="showcase_panel_head"><h3>See exactly how to stack your hangar</h3></div>
-        <p>Starlight builds your hangar layout in minutes, not hours, then shows exactly how to tow each aircraft into place. Layouts and tow paths are optimized to maximize hangar space and minimize time spent towing, placing aircraft leaving soon at the front of the hangar and aircraft staying for a while at the back.</p>
-        <ul class="showcase_chips"><li>Stacking plans in minutes</li><li>A reviewed tow path for every aircraft</li><li>Optimized for space and time</li></ul>
-        <div class="showcase_links"><a href="auto-stack#tow-playback">How tow playback works →</a><a class="quiet" href="auto-stack">How Auto-Stack works</a></div>
-      </div>
-      <div role="tabpanel" class="showcase_panel" id="panel-3" aria-labelledby="tab-3" hidden>
-        <div class="showcase_panel_head"><h3>An extra set of eyes on every tow</h3></div>
-        <p>As aircraft are towed into the hangar, Starlight tracks them and alerts the crew through hangar speakers and lights when clearances get too tight. You set the thresholds, so it only goes off when it matters.</p>
-        <ul class="showcase_chips"><li>Live aircraft tracking</li><li>Alerts only when needed</li><li>Speakers and lights in the hangar</li><li>Nothing mounted on the aircraft</li></ul>
-        <div class="showcase_links"><a href="collision-prevention">How hangar rash prevention works →</a></div>
-      </div>
-      <div role="tabpanel" class="showcase_panel showcase_panel-next" id="panel-4" aria-labelledby="tab-4" hidden>
-        <div class="showcase_panel_head"><h3>Let autonomous tugs do the towing</h3><span class="status_pill status_pill-next">In development · June 2027</span></div>
-        <p>Retrofit the tugs you already own and hand them the approved plan, so the same reviewed paths get driven fully autonomously. When your crew tows manually, an automatic brake stops the tug before the aircraft makes contact.</p>
-        <ul class="showcase_chips"><li>Fully autonomous moves from the same crew plan</li><li>Automatic braking during manual towing</li><li>Fewer people needed per move</li></ul>
-        <div class="showcase_links"><a href="tug-integration">How autonomous tugs work →</a></div>
-      </div>
-      <div role="tabpanel" class="showcase_panel" id="panel-5" aria-labelledby="tab-5" hidden>
-        <div class="showcase_panel_head"><h3>Replay any move, exactly as it happened</h3></div>
-        <p>Every tow is tracked. See which tows came too close to something and how fast they were going, replay any tow with its video, and fix the cause.</p>
-        <ul class="showcase_chips"><li>A playback of every move</li><li>Close calls tracked</li><li>Towing speed while close</li></ul>
-        <div class="showcase_links"><a href="audit-log">How the audit log works →</a></div>
-      </div>
-      <div role="tabpanel" class="showcase_panel" id="panel-6" aria-labelledby="tab-6" hidden>
-        <div class="showcase_panel_head"><h3>Give owners a live view of their aircraft</h3></div>
-        <p>Aircraft owners can see where their aircraft is in your hangar, get notified when it moves, replay every past move, and see what&rsquo;s planned next. Peace of mind for them, and one more reason to stay or sign with you.</p>
-        <ul class="showcase_chips"><li>Live location in the hangar</li><li>Notified when it moves</li><li>Past and planned moves</li><li>Only their own aircraft</li></ul>
-        <div class="showcase_links"><a href="aircraft-owners">How Owner View works →</a></div>
-      </div>
-          </div>
-        </div>
-
-        <div class="day_cta">
-          <p>See it with your own hangar and schedule.</p>
-          <a href="#" data-open-contact class="hero_button hero_button-primary">Schedule a Demo</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- OUTCOMES — restated after the walkthrough, before the ROI block. -->
-    <section class="outcomes_wrap" id="outcomes" data-bg-type="dark">
-      <div class="home_container">
-        <div class="section_intro section_intro-light">
-          <h2 class="section_heading">Made for the work you do every day.</h2>
-        </div>
-        <div class="outcomes_grid">
-          <article class="outcome_card">
-            <div class="outcome_card-heading"><span class="outcome_card-number">01</span></div>
-            <h3>Spend less time stacking</h3>
-            <p>Schedule-aware layouts help crews reduce unnecessary aircraft moves and repeated full-hangar shuffles.</p>
-          </article>
-          <article class="outcome_card">
-            <div class="outcome_card-heading"><span class="outcome_card-number">02</span></div>
-            <h3>Fit more aircraft safely</h3>
-            <p>Better placement makes more of the available floor space usable for additional aircraft and potential rental revenue.</p>
-          </article>
-          <article class="outcome_card">
-            <div class="outcome_card-heading"><span class="outcome_card-number">03</span></div>
-            <h3>Reduce hangar rash risk</h3>
-            <p>Aircraft tracking and proximity alerts help crews reduce hangar rash risk while aircraft move. Alerts only go off when it matters, and nothing is ever mounted on the aircraft.</p>
-          </article>
-          <article class="outcome_card">
-            <div class="outcome_card-heading"><span class="outcome_card-number">04</span><span class="status_pill status_pill-next-dark">In development</span></div>
-            <h3>Free your staff for higher-value work</h3>
-            <p>Autonomous tugs can reduce the manual towing and coordination required from your crew.</p>
-          </article>
-          <article class="outcome_card">
-            <div class="outcome_card-heading"><span class="outcome_card-number">05</span></div>
-            <h3>Give owners peace of mind</h3>
-            <p>Owners can see where their aircraft is, get notified when it moves, and replay every move, giving them one more reason to stay or sign with you.</p>
-          </article>
-          <article class="outcome_card">
-            <div class="outcome_card-heading"><span class="outcome_card-number">06</span></div>
-            <h3>Know exactly what happened</h3>
-            <p>Every move is stored as a playback, so if an incident happens you can see exactly where each aircraft moved and how.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="roi_wrap" data-bg-type="light">
-      <div class="home_container roi_grid"><div class="roi_copy"><h2 class="section_heading">Calculate your potential savings.</h2><p>Estimate how Starlight Hangars could save your operation money by increasing usable space, making stacking more efficient, and saving labor time. Results depend on your inputs and represent estimated benefit before costs.</p><a href="savings-calculator" class="text_link">Open the savings calculator →</a></div><a href="savings-calculator" class="roi_example" aria-label="View or change savings calculator assumptions"><span>Potential annual benefit before costs</span><strong data-roi-profit="planning">$91,665</strong><div class="roi_breakdown"><p><b data-roi-revenue>$84,000</b>Annual revenue potential</p><p><b data-roi-planning-labor>$7,665</b>Potential planning labor savings</p></div><small data-roi-assumptions>Estimated savings using a 40,000 sq. ft. hangar, 5% utilization boost, $3.50/sq. ft. monthly tenant rate, 4 hours spent stacking per day, $35 per labor hour, and 3 crew members.</small><span class="roi_action">View/change assumptions →</span></a></div>
-    </section>
-
-    <section class="buyer_wrap" data-bg-type="dark">
-      <div class="home_container buyer_grid"><div><h2 class="section_heading">See what a plan could look like for your operation.</h2></div><div class="buyer_questions"><p>How much time does your crew spend stacking aircraft?</p><p>Could a schedule-aware layout make more floor space usable?</p><p>Which movements create the most friction during the day?</p><p>Would owners feel more confident if they could see their aircraft anytime?</p></div></div>
-      <div class="home_container closing_cta"><p>Bring your hangar footprint and operating schedule. We’ll walk through the planning workflow with you.</p><a href="#" data-open-contact class="hero_button hero_button-primary">Schedule a Demo</a></div>
     </section>
     <!-- starlight-shared-footer:start -->
 <footer data-bg-type="dark" class="starlight-footer">
@@ -476,16 +279,14 @@
         <div class="starlight-footer_right">
           <nav class="starlight-footer_nav">
             <a href="/#how-it-works" class="starlight-footer_link">How it works</a>
-            <a href="calendar" class="starlight-footer_link">Verify Schedule</a>
-            <a href="auto-stack" class="starlight-footer_link">Auto-Stack &amp; Tow Playback</a>
             <a href="collision-prevention" class="starlight-footer_link">Hangar Rash Prevention</a>
-            <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="audit-log" class="starlight-footer_link">Audit Log</a>
+            <a href="auto-stack" class="starlight-footer_link">Planning</a>
             <a href="aircraft-owners" class="starlight-footer_link">Owner View</a>
+            <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="hardware-and-infrastructure" class="starlight-footer_link">System &amp; Installation</a>
             <a href="savings-calculator" class="starlight-footer_link">Savings Calculator</a>
             <a href="about" class="starlight-footer_link">About</a>
-            <a href="updates" class="starlight-footer_link">Updates</a>
             <a href="#" data-open-contact class="starlight-footer_link">Contact</a>
             <a href="mailto:info@starlighthangars.com" class="starlight-footer_link">info@starlighthangars.com</a>
             <a href="privacy" class="starlight-footer_link">Privacy</a>
@@ -495,8 +296,7 @@
 <!-- starlight-shared-footer:end -->
   </main>
 </div>
-<script defer src="./assets/site.js?v=20261218-1"></script>
-<script defer src="./assets/moves.js?v=20261116-1"></script>
-<script defer src="./assets/showcase.js?v=20261106-4"></script>
+<script defer src="./assets/site.js?v=20261228-1"></script>
+<script type="module" src="./assets/tug/tug-story.js?v=20261228-58"></script>
 </body>
 </html>

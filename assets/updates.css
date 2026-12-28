@@ -13,9 +13,9 @@
 .updates-art img { display: block; width: min(100%, 420px); height: auto; aspect-ratio: 473 / 200; object-fit: contain; }
 .updates-copy { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; padding: 35px 30px; }
 .updates-date { align-self: flex-end; margin-bottom: 18px; color: #536b7a; font-size: 12px; line-height: 1.5; }
-.updates-copy h2 { max-width: 560px; margin: 0 0 18px; font-size: clamp(28px, 4vw, 43px); line-height: 1.12; letter-spacing: -.04em; }
-.updates-copy h2 a { color: inherit; text-decoration: none; }
-.updates-copy h2 a:hover, .updates-link:hover { color: #4f7186; }
+.updates-copy :is(h2, h3) { max-width: 560px; margin: 0 0 18px; font-size: clamp(28px, 4vw, 43px); line-height: 1.12; letter-spacing: -.04em; }
+.updates-copy :is(h2, h3) a { color: inherit; text-decoration: none; }
+.updates-copy :is(h2, h3) a:hover, .updates-link:hover { color: #4f7186; }
 .updates-copy > p:not(.updates-category) { max-width: 500px; margin: 0; color: #536b7a; font-size: 17px; line-height: 1.7; }
 .updates-link { display: inline-flex; gap: 8px; align-items: center; color: #071424; font-size: 14px; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .updates-cta { padding: 52px 0; background: #071424; color: white; }

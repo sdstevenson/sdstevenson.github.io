@@ -5,7 +5,7 @@
    createTowScene(container, data) -> Promise of { ready, apply(frame), resize(), dispose() }
    frame = { poses: {tail: [x, y, theta]}, active: tail, route: {id, p: [[x, y, theta]...], length, reach}, s, done }
    Plan frame: meters, x along the width, y along the depth; poses are model centres (see HangarGeometry.js). */
-import { loadScene, createSceneHost, modelUrl, aircraftEntry } from '../hangar3d/js/hangar3d.js?v=20261106-7';
+import { loadScene, createSceneHost, modelUrl, aircraftEntry } from '../hangar3d/js/hangar3d.js?v=20261228-8';
 
 const STEP = 0.05;           // meters between samples of a tow's centre path; the scene indexes the path by sample
 const MAX_SAMPLES = 4000;

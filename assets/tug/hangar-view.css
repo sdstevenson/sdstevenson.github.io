@@ -1,0 +1,25 @@
+/* The real hangar in 3D in a frame of its own (Hangar Rash Prevention page). The view itself is styled in tug-story.css. */
+.hangarview { position: relative; aspect-ratio: 16 / 9; max-height: calc(100svh - var(--site-nav-h, 86px) - 2rem); width: 100%; overflow: hidden; border-radius: 16px; background: #071424; box-shadow: 0 0 0 1px rgba(183,202,214,.18); }
+.hangarview .realhangar_view { transition: opacity .4s; }
+.hangarview_launch { position: absolute; inset: 0; z-index: 2; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity .4s, visibility .4s; }
+.hangarview_launch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hangarview_launch span { position: absolute; left: 50%; top: 50%; display: inline-flex; align-items: center; gap: .75rem; padding: .95rem 1.5rem; border-radius: 999px; background: #F2F5F8; color: #071424; font: 700 1.05rem/1 Inter, sans-serif; white-space: nowrap; transform: translate(-50%, -50%); }
+.hangarview_launch:hover span { background: #fff; }
+.hangarview_launch svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+.hangarview_launch.is-loading span { visibility: hidden; }
+.hangarview.is-live .hangarview_launch { opacity: 0; visibility: hidden; }
+.hangarview > .tugstory_play { position: absolute; z-index: 1; left: 1.25rem; bottom: 1.25rem; margin: 0; background: rgba(26,50,72,.9); }
+.hangarview:not(.is-live) > .tugstory_play { visibility: hidden; }
+.hangarview .realhangar_still { inset: 0; width: 100%; height: 100%; object-fit: contain; transform: none; }
+/* Moving the view: drag, pinch, or the buttons. The page still scrolls over it. */
+.hangarview.is-live .realhangar_view { pointer-events: auto; cursor: grab; }
+.hangarview.is-live .realhangar_view:active { cursor: grabbing; }
+.hangarview_moves { position: absolute; z-index: 1; right: 1.25rem; bottom: 1.25rem; display: flex; align-items: center; gap: .5rem; pointer-events: none; }
+.hangarview_moves button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgba(26,50,72,.9); color: #fff; cursor: pointer; pointer-events: auto; }
+.hangarview_moves button:hover { background: rgba(60,88,112,.95); }
+.hangarview_moves button:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
+.hangarview_moves svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hangarview_moves p { margin: 0 .5rem 0 0; font-size: .95rem; font-weight: 600; color: #fff; text-shadow: 0 0 6px #071424, 0 0 12px #071424; }
+.hangarview.is-moved .hangarview_moves p, .hangarview:not(.is-moved) [data-move="reset"], .hangarview:not(.is-live) .hangarview_moves, .hangarview.is-still .hangarview_moves { display: none; }
+@media (max-width: 639px) { .hangarview { aspect-ratio: 4 / 5; } }
+@media (prefers-reduced-motion: reduce) { .hangarview .realhangar_view, .hangarview_launch { transition: none; } }

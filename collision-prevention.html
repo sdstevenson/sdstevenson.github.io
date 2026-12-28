@@ -11,11 +11,11 @@
   <link rel="manifest" href="./favicon/site.webmanifest?v=20261027"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
+  <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <link rel="stylesheet" href="assets/stages.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/hero-c.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/hangar3d/hangar3d.css?v=20261106-7"/>
-  <link rel="stylesheet" href="assets/tracking/tracking-viewer.css?v=20261106-7"/>
+  <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
+  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261228-58"/>
+  <link rel="stylesheet" href="assets/tug/hangar-view.css?v=20261228-58"/>
   <link rel="stylesheet" href="assets/facts.css?v=20261215-1"/>
 
   <!-- Search and sharing metadata -->
@@ -47,7 +47,7 @@
       "name": "Hangar Rash Prevention: Tracking & Alerts | Starlight Hangars",
       "description": "Overhead sensors track every tow and alert your crew before a wing, tail or door strike. Available now, installed at Mike Goulian Aviation.",
       "inLanguage": "en-US",
-      "dateModified": "2026-12-18",
+      "dateModified": "2026-12-26",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
@@ -82,18 +82,10 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Is hangar rash prevention available now?",
+      "name": "How are users alerted of potential collisions?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. It is installed and running at Mike Goulian Aviation. Automatic braking with a connected tug is coming at the end of February 2027."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What mistakes does it catch?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Anything that brings an aircraft closer than the clearance you set during a tow: a wingtip closing on another aircraft, a tail approaching a beam or wall, or an aircraft heading for a hangar door that hasn’t been opened far enough."
+        "text": "When an aircraft gets closer than the clearance you set, a speaker and/or warning lights in the hangar alert the crew, along with the tablet. With a connected tug, automatic braking (coming end of February 2027) will also be able to stop the tug before contact, during both autonomous and manual towing."
       }
     },
     {
@@ -106,42 +98,10 @@
     },
     {
       "@type": "Question",
-      "name": "How are users alerted of potential collisions?",
+      "name": "What does this mean for wing walkers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "When an aircraft gets closer than the clearance you set, a speaker and/or warning lights in the hangar alert the crew, along with the tablet. With a connected tug, automatic braking (coming end of February 2027) can also stop the tug before contact, during both autonomous and manual towing."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does collision detection work in real-time?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. Every tow is tracked continuously, and the crew is alerted as soon as an aircraft gets closer than the clearance you set."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does the system detect the full aircraft surface or just wingtips?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Clearances are checked around the aircraft’s shape, including wings, tail, nose, and fuselage. Coverage depends on sensor placement, which we plan for your hangar."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do you ensure accuracy?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Every installation is calibrated during setup, and sensor placement is planned for your hangar’s layout and aircraft. You set the clearances that trigger an alert."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Are wing-walkers required with this system?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. Starlight supports your crew; it does not replace wing walkers or your towing procedures. It is an extra set of eyes that catches the mistakes procedures can miss."
+        "text": "Starlight acts as a second set of eyes. Once it has been proven to work well at your site and you’re comfortable with it, it could let you use fewer people per tow."
       }
     },
     {
@@ -165,39 +125,7 @@
       "name": "How long does installation take?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A site visit takes about a day and installation one to two days. See System & Installation for the full timeline."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does the system require special infrastructure?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Installation planning will assess lighting, camera mounting locations, power, and network access for your hangar."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What sensors do you use?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Overhead sensors installed in the ceiling of your hangar monitor aircraft positions across the floor. Placement and coverage are tailored to your hangar. Nothing is mounted on the aircraft."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do you support installations across the US and internationally?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. We support installations across the United States and internationally."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What is hangar rash?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Hangar rash is damage to an aircraft while it is towed, parked, or moved in and around a hangar: a wingtip into another aircraft, a tail into a door or beam, a tug into a fairing. It usually comes from a small mistake during a routine move."
+        "text": "The site visit, with 3D scanning of your hangar and aircraft, takes 1 to 2 days. The install follows a few weeks later and takes 2 days per hangar. See System & Installation for the full timeline."
       }
     }
   ]
@@ -205,8 +133,9 @@
   </script>
 <!-- starlight-faq-schema:end -->
 <!-- starlight-shared-css:start -->
-<link rel="stylesheet" href="assets/shared.css?v=20261218-3" />
+<link rel="stylesheet" href="assets/shared.css?v=20261228-1" />
 <!-- starlight-shared-css:end -->
+<link rel="stylesheet" href="assets/theme.css?v=20261228-3" />
 </head>
 <body>
 
@@ -231,24 +160,21 @@
             </button>
             <div class="snav-dropdown">
               <a href="/#how-it-works" class="snav-dropdown-item">Overview</a>
+              <a href="auto-stack" class="snav-dropdown-item">Planning</a>
 
-              <div class="snav-dropdown-section-label">Your day</div>
-              <a href="calendar" class="snav-dropdown-item">Verify Schedule</a>
-              <a href="auto-stack" class="snav-dropdown-item">Auto-Stack &amp; Tow Playback</a>
+              <div class="snav-dropdown-section-label">Safety</div>
               <a href="collision-prevention" class="snav-dropdown-item">Hangar Rash Prevention</a>
-              <a href="tug-integration" class="snav-dropdown-item">Autonomous Tugs</a>
-
-              <div class="snav-dropdown-section-label">Record</div>
               <a href="audit-log" class="snav-dropdown-item">Audit Log</a>
 
-              <div class="snav-dropdown-section-label">From your point of view</div>
+              <div class="snav-dropdown-section-label">For aircraft owners</div>
               <a href="aircraft-owners" class="snav-dropdown-item">Owner View</a>
-              <a href="audit-log" class="snav-dropdown-item">Insurer View</a>
+
+              <div class="snav-dropdown-section-label">In development</div>
+              <a href="tug-integration" class="snav-dropdown-item">Autonomous Tugs</a>
             </div>
           </li>
           <li class="snav-item"><a href="hardware-and-infrastructure" class="snav-link snav-system-link">System &amp; Installation</a></li>
           <li class="snav-item"><a href="about" class="snav-link snav-about-link">About</a></li>
-          <li class="snav-item"><a href="updates" class="snav-link snav-updates-link">Updates</a></li>
           <li class="snav-item"><a href="savings-calculator" class="snav-link snav-roi-link">Savings Calculator</a></li>
           <li class="snav-item"><a href="#" data-open-contact class="snav-link snav-cta">Schedule a Demo</a></li>
         </ul>
@@ -270,24 +196,21 @@
           <div class="snav-mobile-platform-label">How it works</div>
           <div class="snav-mobile-sub open">
             <a href="/#how-it-works">Overview</a>
+            <a href="auto-stack">Planning</a>
 
-            <div class="snav-mobile-section-label">Your day</div>
-            <a href="calendar">Verify Schedule</a>
-            <a href="auto-stack">Auto-Stack &amp; Tow Playback</a>
+            <div class="snav-mobile-section-label">Safety</div>
             <a href="collision-prevention">Hangar Rash Prevention</a>
-            <a href="tug-integration">Autonomous Tugs</a>
-
-            <div class="snav-mobile-section-label">Record</div>
             <a href="audit-log">Audit Log</a>
 
-            <div class="snav-mobile-section-label">From your point of view</div>
+            <div class="snav-mobile-section-label">For aircraft owners</div>
             <a href="aircraft-owners">Owner View</a>
-            <a href="audit-log">Insurer View</a>
+
+            <div class="snav-mobile-section-label">In development</div>
+            <a href="tug-integration">Autonomous Tugs</a>
           </div>
         </li>
         <li><a href="hardware-and-infrastructure" class="snav-mobile-link snav-system-link">System &amp; Installation</a></li>
         <li><a href="about" class="snav-mobile-link snav-about-link">About</a></li>
-        <li><a href="updates" class="snav-mobile-link snav-updates-link">Updates</a></li>
         <li><a href="savings-calculator" class="snav-mobile-link snav-roi-link">Savings Calculator</a></li>
       </ul>
       <a href="#" data-open-contact class="snav-mobile-cta">Schedule a Demo</a>
@@ -296,22 +219,56 @@
 
   <!-- HERO -->
   <section class="hero-c" id="overview">
-    <p class="hero-c-eyebrow">Hangar Rash Prevention <span class="hero-c-status">Available now</span></p>
+    <p class="hero-c-eyebrow">Hangar Rash Prevention <span class="hero-c-status">Works today</span></p>
     <h1>Track every aircraft in real time</h1>
     <p class="hero-c-lead">Aircraft tracking and proximity alerts give crews an extra set of eyes while aircraft are towed. Alerts go off only when an aircraft gets too close, and nothing is ever mounted on the aircraft. Installed and running at <a href="mike-goulian-aviation-pilot-installation">Mike Goulian Aviation</a>.</p>
     <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="savings-calculator" class="hero-c-btn hero-c-btn--ghost">Savings Calculator</a></div>
     <div class="hero-c-peek" id="demo">
-      <div class="tv" data-tracking-viewer>
-        <button type="button" class="tv-launch" data-tracking-launch>
-          <img src="assets/screens/4-hangar-rash-poster.jpg" alt="" loading="lazy"/>
-          <span class="tv-launch_label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Play the recording</span>
+      <div class="hangarview" data-tracking-viewer>
+        <div class="realhangar_view" data-view aria-hidden="true"></div>
+        <button type="button" class="tugstory_play" data-play></button>
+        <div class="hangarview_moves">
+          <p>Drag to look around</p>
+          <button type="button" data-move="reset" aria-label="Reset the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button type="button" data-move="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+          <button type="button" data-move="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+        </div>
+        <button type="button" class="hangarview_launch" data-tracking-launch>
+          <picture><source media="(max-width: 639px)" srcset="assets/tug/real/view-phone.jpg?v=20261228-58"/><img src="assets/tug/real/view.jpg?v=20261228-58" alt="" fetchpriority="high"/></picture>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Watch a real tow</span>
         </button>
       </div>
     </div>
+<script>
+  // The 3D hangar (about 5 MB, less on a phone) loads on a tap; on a wider screen also by itself, once the page has loaded.
+  (function () {
+    var launch = document.querySelector('[data-tracking-launch]');
+    var root = launch.closest('[data-tracking-viewer]');
+    var started = false;
+    var start = function (event) {
+      if (started) return;
+      started = true;
+      launch.classList.add('is-loading');
+      import('./assets/tug/hangar-view.js?v=20261228-58')
+        .then(function (m) { return m.mountHangarView(root, !!event); })
+        .catch(function (error) { console.error(error); started = false; launch.classList.remove('is-loading'); });
+    };
+    launch.addEventListener('click', start);
+    if (!('IntersectionObserver' in window) || matchMedia('(max-width: 639px)').matches || (navigator.connection && navigator.connection.saveData)) return;
+    addEventListener('load', function () {
+      (window.requestIdleCallback || setTimeout)(function () {
+        var near = new IntersectionObserver(function (entries) {
+          if (entries.some(function (entry) { return entry.isIntersecting; })) { near.disconnect(); start(); }
+        }, { rootMargin: '400px 0px' });
+        near.observe(root);
+      });
+    });
+  })();
+</script>
   </section>
 
   <section class="section-light hero-c-after">
-    <div class="section-inner"><p class="hero-c-caption">Six cameras installed in the hangar show what is happening on the left. On the right, the 3D viewer replicates it and highlights potential collision points.</p></div>
+    <div class="section-inner"><p class="hero-c-caption">A real tow, shown in 3D from the recordings of six ceiling cameras and played a little faster, without the tug. Parts of the aircraft that come close to another one turn yellow, then red.</p></div>
   </section>
 
   <!-- WHY PROCEDURES AREN'T ENOUGH -->
@@ -338,7 +295,7 @@
       </div>
       <div class="fact-story">
         <h3>A simple mistake</h3>
-        <p>We recently heard of a Gulfstream G280 towed into a hangar door that wasn&rsquo;t open far enough. Starlight alerts the crew before a wing or tail reaches a door, a wall, or another aircraft.</p>
+        <p>We recently heard of a business jet towed into a hangar door that wasn&rsquo;t open far enough. Starlight alerts the crew before a wing or tail reaches a door, a wall, or another aircraft.</p>
       </div>
     </div>
   </section>
@@ -347,31 +304,35 @@
   <section class="section-white" id="savings">
     <div class="section-inner">
       <h2 class="section-heading light">Potential Annual Labor Savings: <span class="span_accent" data-roi-profit="collision">$45,990</span></h2>
-      <p class="section-subheading light" data-roi-assumptions>Estimated savings using a 40,000 sq. ft. hangar, 5% utilization boost, $3.50/sq. ft. monthly tenant rate, 4 hours spent stacking per day, $35 per labor hour, and 3 crew members.</p>
+      <p class="section-subheading light"><strong>Possible once the system is proven at your site and you&rsquo;re comfortable with it.</strong></p>
+      <p class="section-subheading light" data-roi-assumptions="labor">Estimated savings using 4 hours spent stacking per day, $35 per labor hour, and 3 crew members.</p>
       <div class="benefit-grid">
         <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p>The illustrative scenario estimates <span class="span_accent">~<span data-roi-labor-hours="collision">1,314</span> labor hours per year</span> in potential savings. Actual savings will depend on your hangar and your staffing procedures.</p>
+          <p>Starlight acts as a second set of eyes. Over time, it could let you use fewer people per tow.</p>
         </div>
         <div class="benefit-card">
           <div class="benefit-check">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
           </div>
-          <p>Reducing hangar rash risk could also help lower your insurance premiums. A contact suggested a possible <span class="span_accent">10% reduction</span> in annual premiums, subject to underwriting and policy terms.</p>
+          <p>The illustrative scenario estimates <span class="span_accent">~<span data-roi-labor-hours="collision">1,314</span> labor hours per year</span> in potential savings. This is an assumption, not a measured result.</p>
         </div>
         <div class="benefit-card">
           <div class="benefit-check">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
           </div>
-          <p><strong>Give owners confidence</strong> — Owners know every tow is watched, and with <a href="aircraft-owners">Owner View</a> they can see every move their aircraft makes.</p>
+          <p>Contacts have suggested that this system could result in a <span class="span_accent">10% reduction</span> in insurance premiums. The result depends on your insurer and your policy.</p>
         </div>
         <div class="benefit-card">
           <div class="benefit-check">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
           </div>
-          <p><strong>One more reason to stay or sign with you</strong> — Fewer hangar rash incidents and a full record of every move give owners one more reason to keep their aircraft in your hangar.</p>
+          <p class="lead-row"><strong>Give owners confidence</strong><span class="sep"> — </span><span>Owners know every tow is watched, and with <a href="aircraft-owners">Owner View</a> they can see every move their aircraft makes.</span></p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-check">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+          </div>
+          <p class="lead-row"><strong>One more reason to stay or sign with you</strong><span class="sep"> — </span><span>Fewer hangar rash incidents and a full record of every move give owners one more reason to keep their aircraft in your hangar.</span></p>
         </div>
       </div>
     </div>
@@ -439,7 +400,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
           </div>
           <h3>Automatic Braking</h3>
-          <p><span class="status-tag">Coming end of February 2027</span><br/>With a connected tug, an automatic brake stops the tug before the aircraft makes contact, even during manual towing. See <a href="tug-integration">autonomous tugs</a>.</p>
+          <p><span class="status-tag">Coming end of February 2027</span><br/>With a connected tug, an automatic brake will stop the tug before the aircraft makes contact, even during manual towing. See <a href="tug-integration">autonomous tugs</a>.</p>
         </div>
       </div>
     </div>
@@ -448,40 +409,20 @@
   <!-- FAQ -->
   <section class="faq-section" id="faq">
     <div class="section-inner">
-      <h2 class="section-heading" style="text-align:center; margin-bottom:0.5rem;">Frequently Asked Questions</h2>
-      <p class="section-subheading" style="max-width:560px; margin:0 auto 3rem; text-align:center;">Everything you need to know about our hangar rash prevention system.</p>
+      <h2 class="section-heading">Frequently Asked Questions</h2>
+      <p class="section-subheading">Alerts, wing walkers, cost and installation.</p>
       <div class="faq-list" id="faq-list">
         <div class="faq-item">
-          <button class="faq-question">Is hangar rash prevention available now? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. It is installed and running at <a href="mike-goulian-aviation-pilot-installation">Mike Goulian Aviation</a>. Automatic braking with a connected tug is coming at the end of February 2027.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">What mistakes does it catch? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Anything that brings an aircraft closer than the clearance you set during a tow: a wingtip closing on another aircraft, a tail approaching a beam or wall, or an aircraft heading for a hangar door that hasn&rsquo;t been opened far enough.</div></div>
+          <button class="faq-question">How are users alerted of potential collisions? <span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">When an aircraft gets closer than the clearance you set, a speaker and/or warning lights in the hangar alert the crew, along with the tablet. With a connected tug, automatic braking (coming end of February 2027) will also be able to stop the tug before contact, during both autonomous and manual towing.</div></div>
         </div>
         <div class="faq-item">
           <button class="faq-question">Will the alarm be going off all the time? <span class="faq-icon">+</span></button>
           <div class="faq-answer"><div class="faq-answer-inner">No. Alerts only go off when they&rsquo;re needed. You configure how close is too close, so the crew isn&rsquo;t tuning out constant false alarms.</div></div>
         </div>
         <div class="faq-item">
-          <button class="faq-question">How are users alerted of potential collisions? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">When an aircraft gets closer than the clearance you set, a speaker and/or warning lights in the hangar alert the crew, along with the tablet. With a connected tug, automatic braking (coming end of February 2027) can also stop the tug before contact, during both autonomous and manual towing.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">Does collision detection work in real-time? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. Every tow is tracked continuously, and the crew is alerted as soon as an aircraft gets closer than the clearance you set.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">Does the system detect the full aircraft surface or just wingtips? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Clearances are checked around the aircraft&rsquo;s shape, including wings, tail, nose, and fuselage. Coverage depends on sensor placement, which we plan for your hangar.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">How do you ensure accuracy? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Every installation is calibrated during setup, and sensor placement is planned for your hangar&rsquo;s layout and aircraft. You set the clearances that trigger an alert.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">Are wing-walkers required with this system? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. Starlight supports your crew; it does not replace wing walkers or your towing procedures. It is an extra set of eyes that catches the mistakes procedures can miss.</div></div>
+          <button class="faq-question">What does this mean for wing walkers? <span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Starlight acts as a second set of eyes. Once it has been proven to work well at your site and you&rsquo;re comfortable with it, it could let you use fewer people per tow.</div></div>
         </div>
         <div class="faq-item">
           <button class="faq-question">Does anything get mounted on the aircraft? <span class="faq-icon">+</span></button>
@@ -493,35 +434,19 @@
         </div>
         <div class="faq-item">
           <button class="faq-question">How long does installation take? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">A site visit takes about a day and installation one to two days. See <a href="hardware-and-infrastructure">System &amp; Installation</a> for the full timeline.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">Does the system require special infrastructure? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Installation planning will assess lighting, camera mounting locations, power, and network access for your hangar.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">What sensors do you use? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Overhead sensors installed in the ceiling of your hangar monitor aircraft positions across the floor. Placement and coverage are tailored to your hangar. Nothing is mounted on the aircraft.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">Do you support installations across the US and internationally? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. We support installations across the United States and internationally.</div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question">What is hangar rash? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Hangar rash is damage to an aircraft while it is towed, parked, or moved in and around a hangar: a wingtip into another aircraft, a tail into a door or beam, a tug into a fairing. It usually comes from a small mistake during a routine move.</div></div>
+          <div class="faq-answer"><div class="faq-answer-inner">The site visit, with 3D scanning of your hangar and aircraft, takes 1 to 2 days. The install follows a few weeks later and takes 2 days per hangar. See <a href="hardware-and-infrastructure">System &amp; Installation</a> for the full timeline.</div></div>
         </div>
       </div>
       <!-- starlight-updated:start -->
-<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-18">December 18, 2026</time></p>
+<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-26">December 26, 2026</time></p>
 <!-- starlight-updated:end -->
     </div>
   </section>
 
   <!-- CTA STRIP -->
   <div class="cta-strip">
-    <h2>Protect your assets. Get in touch with us today.</h2>
-    <p>See the development demo and discuss how aircraft tracking and proximity alerts could support your hangar operations.</p>
+    <h2>See it in your hangar</h2>
+    <p>See a demo and talk about how aircraft tracking and proximity alerts would work in your hangar.</p>
     <a href="#" data-open-contact class="btn-primary">Schedule a Demo</a>
   </div>
 
@@ -540,16 +465,14 @@
         <div class="starlight-footer_right">
           <nav class="starlight-footer_nav">
             <a href="/#how-it-works" class="starlight-footer_link">How it works</a>
-            <a href="calendar" class="starlight-footer_link">Verify Schedule</a>
-            <a href="auto-stack" class="starlight-footer_link">Auto-Stack &amp; Tow Playback</a>
             <a href="collision-prevention" class="starlight-footer_link">Hangar Rash Prevention</a>
-            <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="audit-log" class="starlight-footer_link">Audit Log</a>
+            <a href="auto-stack" class="starlight-footer_link">Planning</a>
             <a href="aircraft-owners" class="starlight-footer_link">Owner View</a>
+            <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="hardware-and-infrastructure" class="starlight-footer_link">System &amp; Installation</a>
             <a href="savings-calculator" class="starlight-footer_link">Savings Calculator</a>
             <a href="about" class="starlight-footer_link">About</a>
-            <a href="updates" class="starlight-footer_link">Updates</a>
             <a href="#" data-open-contact class="starlight-footer_link">Contact</a>
             <a href="mailto:info@starlighthangars.com" class="starlight-footer_link">info@starlighthangars.com</a>
             <a href="privacy" class="starlight-footer_link">Privacy</a>
@@ -563,7 +486,7 @@
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/ScrollTrigger.min.js"></script>
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/DrawSVGPlugin.min.js"></script>
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/ScrollSmoother.min.js"></script>
-  <script src="./assets/site.js?v=20261218-1"></script>
+  <script src="./assets/site.js?v=20261228-1"></script>
   <script>
     // FAQ accordion
     document.querySelectorAll('.faq-question').forEach(btn => {
@@ -594,31 +517,5 @@
       });
     }
   </script>
-<script type="module">
-  // The demo (about 4 MB of video, model and scripts) loads when the section nears the screen, or on a click.
-  var launch = document.querySelector('[data-tracking-launch]');
-  if (launch) {
-    var root = launch.closest('[data-tracking-viewer]');
-    var started = false;
-    var start = function () {
-      if (started) return;
-      started = true;
-      import('./assets/tracking/js/tracking-viewer.js?v=20261106-8')
-        .then(function (m) { return m.mountTrackingViewer(root); })
-        .catch(function (error) {
-          console.error(error);
-          root.className = 'tv is-loading';
-          root.innerHTML = '<p class="tv-status">The recording could not be loaded in this browser.</p>';
-        });
-    };
-    launch.addEventListener('click', start);
-    if ('IntersectionObserver' in window) {
-      var near = new IntersectionObserver(function (entries) {
-        if (entries.some(function (entry) { return entry.isIntersecting; })) { near.disconnect(); start(); }
-      }, { rootMargin: '400px 0px' });
-      near.observe(root);
-    }
-  }
-</script>
 </body>
 </html>

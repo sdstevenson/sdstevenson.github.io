@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Autonomous Aircraft Tugs | Starlight Hangars</title>
+  <title>Autonomous Aircraft Tugs for Hangars | Starlight Hangars</title>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <link rel="icon" href="./favicon/favicon.ico?v=20261027" sizes="48x48"/>
   <link rel="icon" href="./favicon/favicon.svg?v=20261027" type="image/svg+xml"/>
@@ -11,17 +11,30 @@
   <link rel="manifest" href="./favicon/site.webmanifest?v=20261027"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
+  <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <link rel="stylesheet" href="assets/stages.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/hero-c.css?v=20261218-3"/>
+  <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
+  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261228-58"/>
+  <link rel="modulepreload" href="assets/tug/tug-story.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-sim.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-scene.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-parts.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/story-stops.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/close-area.js?v=20261228-58" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/build/three.module.min.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/build/three.core.min.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/examples/jsm/utils/BufferGeometryUtils.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/js/HangarGeometry.js" fetchpriority="low"/>
+  <link rel="preload" as="fetch" crossorigin href="assets/tug/moves.json?v=20261228-58" fetchpriority="low"/>
 
   <!-- Search and sharing metadata -->
-  <meta name="description" content="Explore aircraft tug automation in development: planned towing, operator controls, and integration options for your hangar."/>
+  <meta name="description" content="An add-on that lets the tug you already own tow aircraft on its own. In development for June 2027. Your crew approves each move, and the tug is designed to brake for people."/>
   <link rel="canonical" href="https://starlighthangars.com/tug-integration"/>
   <meta property="og:site_name" content="Starlight Hangars"/>
   <meta property="og:locale" content="en_US"/>
-  <meta property="og:title" content="Autonomous Aircraft Tugs | Starlight Hangars"/>
-  <meta property="og:description" content="Explore aircraft tug automation in development: planned towing, operator controls, and integration options for your hangar."/>
+  <meta property="og:title" content="Autonomous Aircraft Tugs for Hangars | Starlight Hangars"/>
+  <meta property="og:description" content="An add-on that lets the tug you already own tow aircraft on its own. In development for June 2027. Your crew approves each move, and the tug is designed to brake for people."/>
   <meta property="og:url" content="https://starlighthangars.com/tug-integration"/>
   <meta property="og:type" content="website"/>
   <meta property="og:image" content="https://starlighthangars.com/assets/social/starlight-home.jpg"/>
@@ -29,8 +42,8 @@
   <meta property="og:image:height" content="630"/>
   <meta property="og:image:alt" content="Aircraft parked beside hangars at sunset"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="Autonomous Aircraft Tugs | Starlight Hangars"/>
-  <meta name="twitter:description" content="Explore aircraft tug automation in development: planned towing, operator controls, and integration options for your hangar."/>
+  <meta name="twitter:title" content="Autonomous Aircraft Tugs for Hangars | Starlight Hangars"/>
+  <meta name="twitter:description" content="An add-on that lets the tug you already own tow aircraft on its own. In development for June 2027. Your crew approves each move, and the tug is designed to brake for people."/>
   <meta name="twitter:image" content="https://starlighthangars.com/assets/social/starlight-home.jpg"/>
   <meta name="twitter:image:alt" content="Aircraft parked beside hangars at sunset"/>
   <script type="application/ld+json">
@@ -41,10 +54,10 @@
       "@type": "WebPage",
       "@id": "https://starlighthangars.com/tug-integration#webpage",
       "url": "https://starlighthangars.com/tug-integration",
-      "name": "Autonomous Aircraft Tugs | Starlight Hangars",
-      "description": "Explore aircraft tug automation in development: planned towing, operator controls, and integration options for your hangar.",
+      "name": "Autonomous Aircraft Tugs for Hangars | Starlight Hangars",
+      "description": "An add-on that lets the tug you already own tow aircraft on its own. In development for June 2027. Your crew approves each move, and the tug is designed to brake for people.",
       "inLanguage": "en-US",
-      "dateModified": "2026-12-17",
+      "dateModified": "2026-12-26",
       "isPartOf": {
         "@id": "https://starlighthangars.com/#website"
       },
@@ -68,15 +81,31 @@
       "name": "Is tug automation available now?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Tug automation is in development. You can use Auto-Stack and tow playback now without waiting for automated towing."
+        "text": "Tug automation is in development. You can use planning and tow playback now without waiting for automated towing."
       }
     },
     {
       "@type": "Question",
-      "name": "What tugs can be retrofitted?",
+      "name": "Does someone still need to be there?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Retrofit options are in development. Contact us with your tug make and model to discuss compatibility and integration requirements."
+        "text": "Yes. A crew member approves each move, stays nearby, and can stop the tug at any time."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if someone walks in front of it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is designed to brake on its own and hold its position. Once the way is clear, it waits for a person to resume the move."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to buy a new tug?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It is designed as an add-on to the tug you already have. We are still working on which tugs it will fit, so send us your make and model."
       }
     },
     {
@@ -92,7 +121,7 @@
       "name": "What safety controls are planned?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Automatic braking stops the tug before the aircraft makes contact, during both autonomous and manual towing. It works with hangar rash prevention, so it only steps in at the clearances you set rather than braking constantly. Operators also have stop controls. The final setup will depend on the tug and validation of the integrated system."
+        "text": "Automatic braking, coming at the end of February 2027, will stop the tug before the aircraft makes contact, during both autonomous and manual towing. It works with hangar rash prevention, which already warns your crew with speakers, lights and an alert on screen, so it will only step in at the clearances you set rather than braking constantly. Operators will also have stop controls. The final setup will depend on the tug and validation of the integrated system."
       }
     },
     {
@@ -100,7 +129,7 @@
       "name": "Can operators switch between manual and autonomous modes?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. The tug can run fully autonomously, and operators can take over and tow manually at any time. Automatic braking stays on in manual mode. The controls will depend on the tug and its integration."
+        "text": "That is the plan. The tug will drive approved moves itself, with a crew member nearby, and your crew will be able to take over and tow manually at any time. Automatic braking will stay on in manual mode. The controls will depend on the tug and its integration."
       }
     },
     {
@@ -108,7 +137,7 @@
       "name": "Does anything get mounted on the aircraft?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The retrofit goes on the tug, and the sensors are installed once in the hangar. Nothing gets mounted to the aircraft."
+        "text": "No. The add-on goes on your tug, and the sensors are installed once in the hangar. Nothing gets mounted to the aircraft."
       }
     }
   ]
@@ -116,8 +145,9 @@
   </script>
 <!-- starlight-faq-schema:end -->
 <!-- starlight-shared-css:start -->
-<link rel="stylesheet" href="assets/shared.css?v=20261218-3" />
+<link rel="stylesheet" href="assets/shared.css?v=20261228-1" />
 <!-- starlight-shared-css:end -->
+<link rel="stylesheet" href="assets/theme.css?v=20261228-3" />
 </head>
 <body>
 
@@ -142,24 +172,21 @@
             </button>
             <div class="snav-dropdown">
               <a href="/#how-it-works" class="snav-dropdown-item">Overview</a>
+              <a href="auto-stack" class="snav-dropdown-item">Planning</a>
 
-              <div class="snav-dropdown-section-label">Your day</div>
-              <a href="calendar" class="snav-dropdown-item">Verify Schedule</a>
-              <a href="auto-stack" class="snav-dropdown-item">Auto-Stack &amp; Tow Playback</a>
+              <div class="snav-dropdown-section-label">Safety</div>
               <a href="collision-prevention" class="snav-dropdown-item">Hangar Rash Prevention</a>
-              <a href="tug-integration" class="snav-dropdown-item">Autonomous Tugs</a>
-
-              <div class="snav-dropdown-section-label">Record</div>
               <a href="audit-log" class="snav-dropdown-item">Audit Log</a>
 
-              <div class="snav-dropdown-section-label">From your point of view</div>
+              <div class="snav-dropdown-section-label">For aircraft owners</div>
               <a href="aircraft-owners" class="snav-dropdown-item">Owner View</a>
-              <a href="audit-log" class="snav-dropdown-item">Insurer View</a>
+
+              <div class="snav-dropdown-section-label">In development</div>
+              <a href="tug-integration" class="snav-dropdown-item">Autonomous Tugs</a>
             </div>
           </li>
           <li class="snav-item"><a href="hardware-and-infrastructure" class="snav-link snav-system-link">System &amp; Installation</a></li>
           <li class="snav-item"><a href="about" class="snav-link snav-about-link">About</a></li>
-          <li class="snav-item"><a href="updates" class="snav-link snav-updates-link">Updates</a></li>
           <li class="snav-item"><a href="savings-calculator" class="snav-link snav-roi-link">Savings Calculator</a></li>
           <li class="snav-item"><a href="#" data-open-contact class="snav-link snav-cta">Schedule a Demo</a></li>
         </ul>
@@ -181,24 +208,21 @@
           <div class="snav-mobile-platform-label">How it works</div>
           <div class="snav-mobile-sub open">
             <a href="/#how-it-works">Overview</a>
+            <a href="auto-stack">Planning</a>
 
-            <div class="snav-mobile-section-label">Your day</div>
-            <a href="calendar">Verify Schedule</a>
-            <a href="auto-stack">Auto-Stack &amp; Tow Playback</a>
+            <div class="snav-mobile-section-label">Safety</div>
             <a href="collision-prevention">Hangar Rash Prevention</a>
-            <a href="tug-integration">Autonomous Tugs</a>
-
-            <div class="snav-mobile-section-label">Record</div>
             <a href="audit-log">Audit Log</a>
 
-            <div class="snav-mobile-section-label">From your point of view</div>
+            <div class="snav-mobile-section-label">For aircraft owners</div>
             <a href="aircraft-owners">Owner View</a>
-            <a href="audit-log">Insurer View</a>
+
+            <div class="snav-mobile-section-label">In development</div>
+            <a href="tug-integration">Autonomous Tugs</a>
           </div>
         </li>
         <li><a href="hardware-and-infrastructure" class="snav-mobile-link snav-system-link">System &amp; Installation</a></li>
         <li><a href="about" class="snav-mobile-link snav-about-link">About</a></li>
-        <li><a href="updates" class="snav-mobile-link snav-updates-link">Updates</a></li>
         <li><a href="savings-calculator" class="snav-mobile-link snav-roi-link">Savings Calculator</a></li>
       </ul>
       <a href="#" data-open-contact class="snav-mobile-cta">Schedule a Demo</a>
@@ -206,110 +230,93 @@
 <!-- starlight-shared-nav:end -->
 
   <!-- HERO -->
-  <section class="hero-c" id="overview">
-    <p class="hero-c-eyebrow">Autonomous Tugs <span class="hero-c-status">In development &middot; June 2027</span></p>
-    <h1>From approved plan to automated movement</h1>
-    <p class="hero-c-lead">We are developing tug automation that carries out approved moves on its own and parks each aircraft with precision, making the most of your hangar space. Tugs can also be operated manually, and are equipped with an auto-brake system that stops them if aircraft get too close.</p>
-    <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="savings-calculator" class="hero-c-btn hero-c-btn--ghost">Savings Calculator</a></div>
-    <div class="hero-c-peek" id="demo">
-      <figure class="stage-media" data-stage="5-tug-integration">
-        <div class="stage-media-slot">
-          <img src="assets/screens/5-autonomous-tugs.png" alt="Autonomous tugs" />
-        </div>
-      </figure>
+  <section class="tugstory" id="overview" data-tug-story>
+    <div class="tugstory_stage"><picture class="tugstory_poster"><source media="(max-width: 639px), (max-width: 1099px) and (max-aspect-ratio: 1/1)" srcset="assets/tug/tug-page-poster-phone.jpg"/><img src="assets/tug/tug-page-poster.jpg" alt="Drawing of a small tug holding the nose wheel of a business jet" /></picture></div>
+    <div class="tugstory_steps">
+      <div class="tugstory_step" data-view-step="tug"><div>
+        <p class="hero-c-eyebrow">Autonomous Tugs <span class="hero-c-status hero-c-status--coming">Coming June 2027</span></p>
+        <h1>A tug that can <br/>tow and park <br/>on its own</h1>
+        <p>An add-on for the tug you already have.</p>
+        <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="#rollout" class="hero-c-btn hero-c-btn--ghost">See the timeline</a></div>
+      </div></div>
+      <div class="tugstory_step" data-view-step="link"><div>
+        <p class="tugstory_tag">Coming June 2027</p>
+        <h2>It works with the whole Starlight system</h2>
+        <ul class="tugstory_points">
+          <li><strong>Ceiling cameras</strong> show the Starlight computer where every aircraft is.</li>
+          <li><strong>The computer</strong> works out a path around them and sends it to the tug.</li>
+          <li><strong>Sensors on the tug</strong> watch for people, wheels and walls along the way.</li>
+          <li><strong>Your crew</strong> approves each move and can stop the tug.</li>
+        </ul>
+      </div></div>
     </div>
   </section>
 
-  <section class="section-light hero-c-after">
-    <div class="section-inner"><p class="hero-c-caption">Tug automation concept — in development.</p></div>
+  <!-- ROLLOUT -->
+  <section class="section-light" id="rollout">
+    <div class="section-inner">
+      <h2 class="section-heading light">Each step works on its own</h2>
+      <p class="section-subheading light">Autonomous towing builds on the planning and tracking you can use today.</p>
+      <ol class="tug-steps">
+        <li><span class="when">Works today</span><h3>Plan and track</h3><p>Starlight <a href="auto-stack">plans the layout and every tow path</a>, then <a href="collision-prevention">tracks aircraft in 3D</a> while your crew tows. If a gap gets too tight, speakers, lights and the screen warn them.</p></li>
+        <li><span class="when">Coming end of February 2027</span><h3>Brake</h3><p>A module on your tug will stop it before contact, while your crew still does the driving.</p></li>
+        <li><span class="when">Coming June 2027</span><h3>Drive</h3><p>Your tug drives the approved path itself, with a crew member nearby who can stop it.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="section-white" id="compare">
+    <div class="section-inner">
+      <h2 class="section-heading light">What makes it different</h2>
+      <p class="section-subheading light">The tug knows the whole hangar, not only what is in front of it.</p>
+      <table class="tug-compare">
+        <thead><tr><th scope="col"><span class="visually-hidden" style="position:absolute;clip-path:inset(50%)">Question</span></th><th scope="col">Remote-controlled tug</th><th scope="col">Line-following tug</th><th scope="col">Your tug with Starlight</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Who works out the path?</th><td data-l="Remote-controlled">The operator, by eye</td><td data-l="Line-following">Fixed by a line on the floor</td><td data-l="Starlight">Starlight, around every parked aircraft</td></tr>
+          <tr><th scope="row">Who drives?</th><td data-l="Remote-controlled">The operator</td><td data-l="Line-following">The tug, along the line</td><td data-l="Starlight">The tug, after your crew approves</td></tr>
+          <tr><th scope="row">What if the layout changes?</th><td data-l="Remote-controlled">The operator works it out again</td><td data-l="Line-following">The line has to change</td><td data-l="Starlight">It gets a new plan, with nothing painted on the floor</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <!-- BENEFITS -->
-  <section class="section-white" id="savings">
+  <section class="section-light" id="savings">
     <div class="section-inner">
       <h2 class="section-heading light">Potential Annual Labor Savings: <span class="span_accent" data-roi-profit="retrofit">$68,985</span></h2>
-      <p class="section-subheading light" data-roi-assumptions>Estimated savings using a 40,000 sq. ft. hangar, 5% utilization boost, $3.50/sq. ft. monthly tenant rate, 4 hours spent stacking per day, $35 per labor hour, and 3 crew members.</p>
-      <div class="benefit-grid">
-        <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p>The illustrative scenario estimates <span class="span_accent">~<span data-roi-labor-hours="retrofit">1,971</span> labor hours per year</span> in potential savings from automated aircraft movement.</p>
-        </div>
-        <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p>Reduce time spent towing so your crew can focus on servicing aircraft and supporting customers.</p>
-        </div>
-        <div class="benefit-card">
-          <div class="benefit-check">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          </div>
-          <p><strong>Park with precision</strong> — Autonomous tugs place each aircraft exactly where the plan puts it, so tight layouts hold and more of your hangar space stays usable.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CAPABILITIES -->
-  <section class="section-light" id="capabilities">
-    <div class="section-inner">
-      <h2 class="section-heading light">Capabilities in Development</h2>
-      <p class="section-subheading light">Planned controls and integration options for automated towing.</p>
-      <div class="feature-grid">
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
-          </div>
-          <h3>Smart tug control</h3>
-          <p>Connect compatible tugs to approved aircraft movement plans.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          </div>
-          <h3>Retrofit options</h3>
-          <p>Explore automation for existing tugs, subject to equipment compatibility.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-          </div>
-          <h3>Real-time tracking</h3>
-          <p>Track tug and aircraft positions on the hangar map during a move.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><polyline points="10 12 11.5 13.5 14.5 10.5"/></svg>
-          </div>
-          <h3>Automatic braking</h3>
-          <p><span class="status-tag">Coming end of February 2027</span><br/>Stop the tug before contact, in both autonomous and manual towing, using the clearances you configure.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
-          </div>
-          <h3>Operator control</h3>
-          <p>Keep operators in control with planned manual operation and automated-movement stop controls.</p>
-        </div>
-      </div>
+      <p class="section-subheading light">This comes after the collision prevention is proven, not on day one. It is an assumption, not a measured result.</p>
+      <ol class="tug-steps">
+        <li><span class="when">First</span><h3>Prove the safety</h3><p><a href="collision-prevention">Collision prevention</a> comes first. Today it warns your crew. Automatic braking is coming at the end of February 2027.</p></li>
+        <li><span class="when">Then, once it is proven</span><h3>Fewer people per tow</h3><p>A crew member still approves each move and can stop the tug. The others are free for other work.</p></li>
+        <li><span class="when">Also once it is proven</span><h3>Insurance may cost less</h3><p>Contacts have suggested that this system could result in a 10% reduction in insurance premiums. The result depends on your insurer and your policy.</p></li>
+      </ol>
+      <p class="section-subheading light" style="max-width:46rem;margin-top:1.5rem"><strong>How we get the number:</strong> 3 people moving aircraft 4 hours a day, every day, is 4,380 labor hours a year. At $35 an hour, that is $153,300. We assume needing fewer people per tow saves 45% of it: <span data-roi-labor-hours="retrofit">1,971</span> hours, or <span data-roi-profit="retrofit">$68,985</span> a year. <a href="savings-calculator">Try your own numbers</a>.</p>
+      <p class="section-subheading light" style="max-width:46rem;margin-top:1.5rem"><strong>Park with precision:</strong> autonomous tugs are designed to park each aircraft where the plan puts it, so tight layouts hold and more of your hangar space stays usable.</p>
     </div>
   </section>
 
   <!-- FAQ -->
   <section class="faq-section" id="faq">
     <div class="section-inner">
-      <h2 class="section-heading" style="text-align:center; margin-bottom:0.5rem;">Frequently Asked Questions</h2>
-      <p class="section-subheading" style="max-width:560px; margin:0 auto 3rem; text-align:center;">Answers about availability, compatibility, and planned operator controls.</p>
+      <h2 class="section-heading">Frequently Asked Questions</h2>
+      <p class="section-subheading">Availability, safety and which tugs it will work with.</p>
       <div class="faq-list" id="faq-list">
         <div class="faq-item">
           <button class="faq-question">Is tug automation available now? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Tug automation is in development. You can use <a href="auto-stack">Auto-Stack</a> and <a href="auto-stack#tow-playback">tow playback</a> now without waiting for automated towing.</div></div>
+          <div class="faq-answer"><div class="faq-answer-inner">Tug automation is in development. You can use <a href="auto-stack">planning</a> and <a href="auto-stack#tow-playback">tow playback</a> now without waiting for automated towing.</div></div>
         </div>
         <div class="faq-item">
-          <button class="faq-question">What tugs can be retrofitted? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Retrofit options are in development. Contact us with your tug make and model to discuss compatibility and integration requirements.</div></div>
+          <button class="faq-question">Does someone still need to be there? <span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Yes. A crew member approves each move, stays nearby, and can stop the tug at any time.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">What happens if someone walks in front of it? <span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">It is designed to brake on its own and hold its position. Once the way is clear, it waits for a person to resume the move.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Do I need to buy a new tug? <span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">No. It is designed as an add-on to the tug you already have. We are still working on which tugs it will fit, so send us your make and model.</div></div>
         </div>
         <div class="faq-item">
           <button class="faq-question">Will it work with my aircraft? <span class="faq-icon">+</span></button>
@@ -317,27 +324,27 @@
         </div>
         <div class="faq-item">
           <button class="faq-question">What safety controls are planned? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Automatic braking stops the tug before the aircraft makes contact, during both autonomous and manual towing. It works with <a href="collision-prevention">hangar rash prevention</a>, so it only steps in at the clearances you set rather than braking constantly. Operators also have stop controls. The final setup will depend on the tug and validation of the integrated system.</div></div>
+          <div class="faq-answer"><div class="faq-answer-inner">Automatic braking, coming at the end of February 2027, will stop the tug before the aircraft makes contact, during both autonomous and manual towing. It works with <a href="collision-prevention">hangar rash prevention</a>, which already warns your crew with speakers, lights and an alert on screen, so it will only step in at the clearances you set rather than braking constantly. Operators will also have stop controls. The final setup will depend on the tug and validation of the integrated system.</div></div>
         </div>
         <div class="faq-item">
           <button class="faq-question">Can operators switch between manual and autonomous modes? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">Yes. The tug can run fully autonomously, and operators can take over and tow manually at any time. Automatic braking stays on in manual mode. The controls will depend on the tug and its integration.</div></div>
+          <div class="faq-answer"><div class="faq-answer-inner">That is the plan. The tug will drive approved moves itself, with a crew member nearby, and your crew will be able to take over and tow manually at any time. Automatic braking will stay on in manual mode. The controls will depend on the tug and its integration.</div></div>
         </div>
         <div class="faq-item">
           <button class="faq-question">Does anything get mounted on the aircraft? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">No. The retrofit goes on the tug, and the <a href="hardware-and-infrastructure">sensors are installed once</a> in the hangar. Nothing gets mounted to the aircraft.</div></div>
+          <div class="faq-answer"><div class="faq-answer-inner">No. The add-on goes on your tug, and the <a href="hardware-and-infrastructure">sensors are installed once</a> in the hangar. Nothing gets mounted to the aircraft.</div></div>
         </div>
       </div>
       <!-- starlight-updated:start -->
-<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-17">December 17, 2026</time></p>
+<p class="page-updated" style="margin:1.5rem 0 0; text-align:center; font-size:0.85rem; color:rgba(255, 255, 255, 0.55);">Updated <time datetime="2026-12-26">December 26, 2026</time></p>
 <!-- starlight-updated:end -->
     </div>
   </section>
 
   <!-- CTA -->
   <div class="cta-strip">
-    <h2>Discuss tug automation for your hangar</h2>
-    <p>Tell us about your aircraft and tug fleet to explore future integration options.</p>
+    <h2>Want your tug to drive itself?</h2>
+    <p>Tell us which tug and aircraft you have, and we will show you what we are building.</p>
     <a href="#" data-open-contact class="btn-primary">Schedule a Demo</a>
   </div>
 
@@ -356,16 +363,14 @@
         <div class="starlight-footer_right">
           <nav class="starlight-footer_nav">
             <a href="/#how-it-works" class="starlight-footer_link">How it works</a>
-            <a href="calendar" class="starlight-footer_link">Verify Schedule</a>
-            <a href="auto-stack" class="starlight-footer_link">Auto-Stack &amp; Tow Playback</a>
             <a href="collision-prevention" class="starlight-footer_link">Hangar Rash Prevention</a>
-            <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="audit-log" class="starlight-footer_link">Audit Log</a>
+            <a href="auto-stack" class="starlight-footer_link">Planning</a>
             <a href="aircraft-owners" class="starlight-footer_link">Owner View</a>
+            <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="hardware-and-infrastructure" class="starlight-footer_link">System &amp; Installation</a>
             <a href="savings-calculator" class="starlight-footer_link">Savings Calculator</a>
             <a href="about" class="starlight-footer_link">About</a>
-            <a href="updates" class="starlight-footer_link">Updates</a>
             <a href="#" data-open-contact class="starlight-footer_link">Contact</a>
             <a href="mailto:info@starlighthangars.com" class="starlight-footer_link">info@starlighthangars.com</a>
             <a href="privacy" class="starlight-footer_link">Privacy</a>
@@ -376,7 +381,8 @@
 
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/gsap.min.js"></script>
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/ScrollTrigger.min.js"></script>
-  <script src="./assets/site.js?v=20261218-1"></script>
+  <script src="./assets/site.js?v=20261228-1"></script>
+  <script type="module" src="./assets/tug/tug-story.js?v=20261228-58"></script>
   <script>
     // FAQ accordion
     document.querySelectorAll('.faq-question').forEach(btn => {
@@ -391,7 +397,7 @@
   </script>
   <script>
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-      gsap.utils.toArray('.feature-card, .benefit-card, .stage-media').forEach((el, i) => {
+      gsap.utils.toArray('.tug-steps li, .benefit-card').forEach((el, i) => {
         gsap.from(el, { scrollTrigger: { trigger: el, start: 'top 88%' }, opacity: 0, y: 24, duration: 0.55, ease: 'power2.out', delay: (i % 4) * 0.08 });
       });
     }

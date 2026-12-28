@@ -166,7 +166,7 @@
       .starlight-form-status a { color: inherit; font-weight: 600; }
       .starlight-submit {
         padding: 0.8rem 1.5rem;
-        background: #4F7186;
+        background: #071424;
         color: #FFFFFF;
         border: none;
         border-radius: 8px;
@@ -177,7 +177,7 @@
         transition: background 0.2s;
         align-self: flex-start;
       }
-      .starlight-submit:hover { background: #3B5A6D; }
+      .starlight-submit:hover { background: #0E2336; }
       .starlight-submit:disabled { background: #8A9AA8; cursor: progress; }
       .starlight-submit:focus-visible, .starlight-modal-close:focus-visible {
         outline: 3px solid rgba(79,113,134,0.45);
@@ -287,10 +287,11 @@
       .snav-link:hover { color: #fff; }
       .snav-link.snav-active, .snav-dropdown-trigger.snav-active--parent { color: #fff; }
       .snav-cta {
-        background: #B8C2CB !important; color: #071424 !important;
+        background: #F2F5F8 !important; color: #071424 !important;
         padding: 0.45rem 1.1rem !important; border-radius: 7px; font-weight: 700;
       }
-      .snav-cta:hover { background: #7D93A2 !important; color: #fff !important; }
+      .snav-cta:hover { background: #FFFFFF !important; color: #071424 !important; }
+      .snav-cta:focus-visible, .snav-mobile-cta:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
       .snav-roi-link {
         border: 1.5px solid rgba(79,113,134,0.5) !important;
         padding: 0.4rem 1rem !important; border-radius: 7px;
@@ -365,9 +366,10 @@
         box-shadow: -8px 0 40px rgba(0,0,0,0.4);
         overflow-y: auto;
         transform: translateX(100%);
-        transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+        visibility: hidden; /* keeps the closed menu out of Tab order */
+        transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), visibility 0s 0.35s;
       }
-      .snav-mobile.open { transform: translateX(0); }
+      .snav-mobile.open { transform: translateX(0); visibility: visible; transition-delay: 0s; }
       .snav-mobile-links {
         list-style: none; margin: 0; padding: 0;
         display: flex; flex-direction: column; gap: 0.125rem;
@@ -413,11 +415,11 @@
       .snav-mobile-cta {
         display: block; margin-top: 1.5rem;
         padding: 0.85rem 1rem; text-align: center;
-        background: #4F7186; color: #fff;
+        background: #F2F5F8; color: #071424;
         border-radius: 8px; font-weight: 700;
         text-decoration: none; transition: background 0.2s;
       }
-      .snav-mobile-cta:hover { background: #3B5A6D; }
+      .snav-mobile-cta:hover { background: #FFFFFF; }
       .snav-mobile-close {
         position: absolute; top: 1rem; right: 1rem;
         width: 36px; height: 36px; border-radius: 8px;

@@ -44,6 +44,7 @@ class CleanUrlHandler(SimpleHTTPRequestHandler):
 def main() -> None:
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 55015
     handler = partial(CleanUrlHandler, directory=str(ROOT))
+    ThreadingHTTPServer.request_queue_size = 128      # a page asks for many files at once
     with ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
         print(f"Serving {ROOT} at http://127.0.0.1:{port}/ (clean URLs on)")
         server.serve_forever()

@@ -11,7 +11,7 @@
     <link rel="manifest" href="./favicon/site.webmanifest?v=20261027"/>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-    <link rel="stylesheet" href="assets/styles.css?v=20261218-3"/>
+    <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
     <style>
         /* Installation flow */
         .flow { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
@@ -146,42 +146,10 @@
     },
     {
       "@type": "Question",
-      "name": "Can it cover more than one hangar?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. Starlight Hangars works in any number of hangars. It covers aircraft inside your hangars today."
-      }
-    },
-    {
-      "@type": "Question",
       "name": "How much downtime should we expect during installation?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The site visit takes about a day, and installation takes around one to two days. Your hangar needs to be empty for one of those days. We agree the dates with you after the site visit to minimize disruption."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does anything get mounted on the aircraft?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Nothing touches or gets mounted to the aircraft. The entire system is installed once, in the hangar, so any supported aircraft is covered as soon as it’s towed in. Our database of supported aircraft is constantly growing."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What happens if a sensor breaks?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Our software supports graceful degradation so the system continues operating while a failed sensor is replaced."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do you offer remote monitoring and support?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, we will have a support team that will be available to remotely diagnose issues and often remediate configuration problems without an on-site visit."
+        "text": "The site visit and 3D scanning take 1 to 2 days. The install comes a few weeks later and takes 2 days per hangar. We plan it around your aircraft schedule, so the hangar only has to be completely empty for one hour."
       }
     },
     {
@@ -190,6 +158,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "You choose how long recorded video events and move playbacks are retained. Your team can review them from anywhere and export events for sharing. Aircraft owners with Owner View only see their own aircraft."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if a sensor breaks?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Our software supports graceful degradation so the system continues operating while a failed sensor is replaced."
       }
     },
     {
@@ -205,9 +181,10 @@
   </script>
 <!-- starlight-faq-schema:end -->
 <!-- starlight-shared-css:start -->
-<link rel="stylesheet" href="assets/shared.css?v=20261218-3" />
+<link rel="stylesheet" href="assets/shared.css?v=20261228-1" />
 <!-- starlight-shared-css:end -->
-  <link rel="stylesheet" href="assets/hero-c.css?v=20261218-3"/>
+  <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
+<link rel="stylesheet" href="assets/theme.css?v=20261228-3" />
 </head>
 <body>
 
@@ -232,24 +209,21 @@
             </button>
             <div class="snav-dropdown">
               <a href="/#how-it-works" class="snav-dropdown-item">Overview</a>
+              <a href="auto-stack" class="snav-dropdown-item">Planning</a>
 
-              <div class="snav-dropdown-section-label">Your day</div>
-              <a href="calendar" class="snav-dropdown-item">Verify Schedule</a>
-              <a href="auto-stack" class="snav-dropdown-item">Auto-Stack &amp; Tow Playback</a>
+              <div class="snav-dropdown-section-label">Safety</div>
               <a href="collision-prevention" class="snav-dropdown-item">Hangar Rash Prevention</a>
-              <a href="tug-integration" class="snav-dropdown-item">Autonomous Tugs</a>
-
-              <div class="snav-dropdown-section-label">Record</div>
               <a href="audit-log" class="snav-dropdown-item">Audit Log</a>
 
-              <div class="snav-dropdown-section-label">From your point of view</div>
+              <div class="snav-dropdown-section-label">For aircraft owners</div>
               <a href="aircraft-owners" class="snav-dropdown-item">Owner View</a>
-              <a href="audit-log" class="snav-dropdown-item">Insurer View</a>
+
+              <div class="snav-dropdown-section-label">In development</div>
+              <a href="tug-integration" class="snav-dropdown-item">Autonomous Tugs</a>
             </div>
           </li>
           <li class="snav-item"><a href="hardware-and-infrastructure" class="snav-link snav-system-link">System &amp; Installation</a></li>
           <li class="snav-item"><a href="about" class="snav-link snav-about-link">About</a></li>
-          <li class="snav-item"><a href="updates" class="snav-link snav-updates-link">Updates</a></li>
           <li class="snav-item"><a href="savings-calculator" class="snav-link snav-roi-link">Savings Calculator</a></li>
           <li class="snav-item"><a href="#" data-open-contact class="snav-link snav-cta">Schedule a Demo</a></li>
         </ul>
@@ -271,24 +245,21 @@
           <div class="snav-mobile-platform-label">How it works</div>
           <div class="snav-mobile-sub open">
             <a href="/#how-it-works">Overview</a>
+            <a href="auto-stack">Planning</a>
 
-            <div class="snav-mobile-section-label">Your day</div>
-            <a href="calendar">Verify Schedule</a>
-            <a href="auto-stack">Auto-Stack &amp; Tow Playback</a>
+            <div class="snav-mobile-section-label">Safety</div>
             <a href="collision-prevention">Hangar Rash Prevention</a>
-            <a href="tug-integration">Autonomous Tugs</a>
-
-            <div class="snav-mobile-section-label">Record</div>
             <a href="audit-log">Audit Log</a>
 
-            <div class="snav-mobile-section-label">From your point of view</div>
+            <div class="snav-mobile-section-label">For aircraft owners</div>
             <a href="aircraft-owners">Owner View</a>
-            <a href="audit-log">Insurer View</a>
+
+            <div class="snav-mobile-section-label">In development</div>
+            <a href="tug-integration">Autonomous Tugs</a>
           </div>
         </li>
         <li><a href="hardware-and-infrastructure" class="snav-mobile-link snav-system-link">System &amp; Installation</a></li>
         <li><a href="about" class="snav-mobile-link snav-about-link">About</a></li>
-        <li><a href="updates" class="snav-mobile-link snav-updates-link">Updates</a></li>
         <li><a href="savings-calculator" class="snav-mobile-link snav-roi-link">Savings Calculator</a></li>
       </ul>
       <a href="#" data-open-contact class="snav-mobile-cta">Schedule a Demo</a>
@@ -297,9 +268,9 @@
 
 <!-- HERO -->
   <section class="hero-c hero-c--plain" id="overview">
-    <p class="hero-c-eyebrow">System &amp; Installation <span class="hero-c-status">Available now</span></p>
-    <h1>A working system in just a few days</h1>
-    <p class="hero-c-lead">One-time install in your hangar. Control the system from any device, anywhere. Nothing is ever mounted to your aircraft.</p>
+    <p class="hero-c-eyebrow">System &amp; Installation <span class="hero-c-status">Works today</span></p>
+    <h1>A quick, non-invasive install</h1>
+    <p class="hero-c-lead">It requires no permanent modifications to your hangar. Control the system from any device, anywhere. Nothing is ever mounted to your aircraft.</p>
     <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="savings-calculator" class="hero-c-btn hero-c-btn--ghost">Savings Calculator</a></div>
   </section>
 
@@ -307,29 +278,29 @@
 <!-- INSTALLATION TIMELINE -->
 <section class="section-light" id="timeline">
     <div class="section-inner">
-        <h2 class="section-heading light">Timeline of Sensor Install</h2>
-        <p class="section-subheading light">From visit to a working system in a few days. Your hangar only needs to be emptied for the sensor install.</p>
+        <h2 class="section-heading light">How the install works</h2>
+        <p class="section-subheading light">We visit and scan first, then come back a few weeks later to install.</p>
         <div class="flow">
             <div class="flow-step">
-                <div class="flow-track"><span></span></div>
+                <div class="flow-track"><span></span><span class="is-optional"></span></div>
                 <div class="flow-eyebrow">Step 1</div>
-                <h3>Site visit</h3>
-                <div class="flow-time">About 1 day</div>
-                <p>We visit your hangar to review the layout and measure your hangar floor.</p>
+                <h3>Site visit and 3D scanning</h3>
+                <div class="flow-time">1 to 2 days</div>
+                <p>We look at how your hangar is laid out and scan the hangar and your aircraft in 3D.</p>
             </div>
             <div class="flow-step">
-                <div class="flow-track"><span></span><span class="is-optional"></span></div>
+                <div class="flow-track"><span></span><span></span></div>
                 <div class="flow-eyebrow">Step 2</div>
-                <h3>System installation</h3>
-                <div class="flow-time">1 to 2 days</div>
-                <p>We install the sensors in the ceiling of your hangar and the computer in a server or processing room, then configure the system. Nothing is ever installed on an aircraft.</p>
+                <h3>Installation</h3>
+                <div class="flow-time">A few weeks later, 2 days per hangar</div>
+                <p>We install the sensors in the ceiling of your hangar and the computer in a server or processing room, then set up the system. We plan the work around your aircraft schedule, so the hangar only has to be completely empty for one hour.</p>
             </div>
             <div class="flow-step flow-step--live">
                 <div class="flow-track"><span></span></div>
                 <div class="flow-eyebrow">Step 3</div>
                 <h3>System is live</h3>
                 <div class="flow-time">Ready for daily use</div>
-                <p>In just a few days, your system is ready for use.</p>
+                <p>Your crew can start using it once the install is done.</p>
             </div>
         </div>
     </div>
@@ -345,7 +316,7 @@
                 <img src="assets/screens/hangar-install.webp" width="1600" height="1200" loading="lazy" alt="Inside a Starlight hangar with overhead sensors mounted on the roof structure and reference markers on the floor"/>
                 <span class="pin pin--cam" style="left:18.51%;top:47.36%"><span class="pin-tag"><b>Sensor</b></span></span>
                 <span class="pin pin--cam" style="left:59.26%;top:52.12%"><span class="pin-tag"><b>Sensor</b></span></span>
-                <span class="pin pin--cam" style="left:50.34%;top:48.55%"><span class="pin-tag"><b>Sensor</b></span></span>
+                <span class="pin pin--cam" style="left:50.34%;top:48.55%"><span class="pin-tag pin-tag--up"><b>Sensor</b></span></span>
                 <span class="pin pin--cam pin--edge" style="left:96.44%;top:50.53%"><span class="pin-tag"><b>Sensor</b></span></span>
             </div>
             <ul class="legend">
@@ -364,67 +335,20 @@
 <!-- TABLET CONTROL -->
 <section class="section-light" id="central-control">
     <div class="section-inner">
-        <h2 class="section-heading">Central Control Interface</h2>
+        <h2 class="section-heading">What your crew sees</h2>
 
         <div class="feature-grid" style="margin-top:2rem;">
             <div class="feature-card">
-                <div class="feature-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="3 7 9 4 15 7 21 4 21 17 15 20 9 17 3 20 3 7"/>
-                        <line x1="9" y1="4" x2="9" y2="17"/>
-                        <line x1="15" y1="7" x2="15" y2="20"/>
-                    </svg>
-                </div>
-                <h3>Live hangar map</h3>
-                <p>View your hangar plans, live camera imagery, and hangar rash prevention alerts in one interface.</p>
+              <h3>Live hangar map</h3>
+              <p>Your hangar plans, live camera pictures and hangar rash alerts on one screen.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-joystick" viewBox="0 0 16 16">
-                        <path d="M10 2a2 2 0 0 1-1.5 1.937v5.087c.863.083 1.5.377 1.5.726 0 .414-.895.75-2 .75s-2-.336-2-.75c0-.35.637-.643 1.5-.726V3.937A2 2 0 1 1 10 2"/>
-                        <path d="M0 9.665v1.717a1 1 0 0 0 .553.894l6.553 3.277a2 2 0 0 0 1.788 0l6.553-3.277a1 1 0 0 0 .553-.894V9.665c0-.1-.06-.19-.152-.23L9.5 6.715v.993l5.227 2.178a.125.125 0 0 1 .001.23l-5.94 2.546a2 2 0 0 1-1.576 0l-5.94-2.546a.125.125 0 0 1 .001-.23L6.5 7.708l-.013-.988L.152 9.435a.25.25 0 0 0-.152.23"/>
-                    </svg>
-                </div>
-                <h3>Central Control</h3>
-                <p>Command and confirm moves from the tablet in the hangar, and monitor your hangar from anywhere.</p>
+              <h3>In the hangar or anywhere</h3>
+              <p>Use the tablet in the hangar, or check on your hangar from anywhere.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                    </svg>
-                </div>
-                <h3>Crew Collaboration</h3>
-                <p>Crew can collaborate on plans in real-time, and view a shared hangar view during tow operations.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>
-                    </svg>
-                </div>
-                <h3>Planning and camera views</h3>
-                <p>Use live camera views alongside <a href="auto-stack">Auto-Stack and Tow Paths</a>, with <a href="collision-prevention">hangar rash prevention</a> alerts during every tow.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-                    <polyline points="2 12 12 17 22 12"/>
-                    <polyline points="2 17 12 22 22 17"/>
-                    </svg>
-                </div>
-                <h3>Digital Log</h3>
-                <p>Record video events when motion is detected, when an aircraft is moved, or when a user starts recording manually. Every move is also saved as a <a href="audit-log">playback</a>. Export events for review.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-                </div>
-                <h3>Nothing on the Aircraft</h3>
-                <p>Everything the interface shows comes from sensors installed once in your hangar. Nothing touches or gets mounted to an aircraft, and any supported aircraft is covered as soon as it&rsquo;s towed in.</p>
+              <h3>Everyone sees the same view</h3>
+              <p>Your crew can work on a plan together and watch the same view during a tow.</p>
             </div>
         </div>
     </div>
@@ -433,40 +357,28 @@
 <!-- FAQ -->
 <section class="faq-section" id="faq">
     <div class="section-inner">
-        <h2 class="section-heading" style="text-align:center; margin-bottom:0.5rem;">Frequently Asked Questions</h2>
-        <p class="section-subheading" style="max-width:560px; margin:0 auto 3rem; text-align:center;">Everything you need to know about our overhead sensor and tablet system, installation, and support.</p>
+        <h2 class="section-heading">Frequently Asked Questions</h2>
+        <p class="section-subheading">Cost, downtime, data and sensors.</p>
         <div class="faq-list" id="faq-list">
             <div class="faq-item">
-                <button class="faq-question">How much does an installation typically cost? <span class="faq-icon">+</span></button>
-                <div class="faq-answer"><div class="faq-answer-inner">Costs vary with hangar size and the features you want. We keep upfront hardware costs low and give a tailored quote after a site survey. <a href="#" data-open-contact>Contact us</a> to get a quote.</div></div>
+              <button class="faq-question">How much does an installation typically cost? <span class="faq-icon">+</span></button>
+              <div class="faq-answer"><div class="faq-answer-inner">Costs vary with hangar size and the features you want. We keep upfront hardware costs low and give a tailored quote after a site survey. <a href="#" data-open-contact>Contact us</a> to get a quote.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Can it cover more than one hangar? <span class="faq-icon">+</span></button>
-                <div class="faq-answer"><div class="faq-answer-inner">Yes. Starlight Hangars works in any number of hangars. It covers aircraft inside your hangars today.</div></div>
+              <button class="faq-question">How much downtime should we expect during installation? <span class="faq-icon">+</span></button>
+              <div class="faq-answer"><div class="faq-answer-inner">The site visit and 3D scanning take 1 to 2 days. The install comes a few weeks later and takes 2 days per hangar. We plan it around your aircraft schedule, so the hangar only has to be completely empty for one hour.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">How much downtime should we expect during installation? <span class="faq-icon">+</span></button>
-                <div class="faq-answer"><div class="faq-answer-inner">The site visit takes about a day, and installation takes around one to two days. Your hangar needs to be empty for one of those days. We agree the dates with you after the site visit to minimize disruption.</div></div>
+              <button class="faq-question">How is data stored and who can access it? <span class="faq-icon">+</span></button>
+              <div class="faq-answer"><div class="faq-answer-inner">You choose how long recorded video events and move playbacks are retained. Your team can review them from anywhere and export events for sharing. Aircraft owners with <a href="aircraft-owners">Owner View</a> only see their own aircraft.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">Does anything get mounted on the aircraft? <span class="faq-icon">+</span></button>
-                <div class="faq-answer"><div class="faq-answer-inner">No. Nothing touches or gets mounted to the aircraft. The entire system is installed once, in the hangar, so any supported aircraft is covered as soon as it&rsquo;s towed in. Our database of supported aircraft is constantly growing.</div></div>
+              <button class="faq-question">What happens if a sensor breaks? <span class="faq-icon">+</span></button>
+              <div class="faq-answer"><div class="faq-answer-inner">Our software supports graceful degradation so the system continues operating while a failed sensor is replaced.</div></div>
             </div>
             <div class="faq-item">
-                <button class="faq-question">What happens if a sensor breaks? <span class="faq-icon">+</span></button>
-                <div class="faq-answer"><div class="faq-answer-inner">Our software supports graceful degradation so the system continues operating while a failed sensor is replaced.</div></div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-question">Do you offer remote monitoring and support? <span class="faq-icon">+</span></button>
-                <div class="faq-answer"><div class="faq-answer-inner">Yes, we will have a support team that will be available to remotely diagnose issues and often remediate configuration problems without an on-site visit.</div></div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-question">How is data stored and who can access it? <span class="faq-icon">+</span></button>
-                <div class="faq-answer"><div class="faq-answer-inner">You choose how long recorded video events and move playbacks are retained. Your team can review them from anywhere and export events for sharing. Aircraft owners with <a href="aircraft-owners">Owner View</a> only see their own aircraft.</div></div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-question">Can this integrate with existing CCTV or security systems? <span class="faq-icon">+</span></button>
-                <div class="faq-answer"><div class="faq-answer-inner">No, the system uses its own sensors, so existing cameras cannot be used.</div></div>
+              <button class="faq-question">Can this integrate with existing CCTV or security systems? <span class="faq-icon">+</span></button>
+              <div class="faq-answer"><div class="faq-answer-inner">No, the system uses its own sensors, so existing cameras cannot be used.</div></div>
             </div>
         </div>
         <!-- starlight-updated:start -->
@@ -497,16 +409,14 @@
         <div class="starlight-footer_right">
           <nav class="starlight-footer_nav">
             <a href="/#how-it-works" class="starlight-footer_link">How it works</a>
-            <a href="calendar" class="starlight-footer_link">Verify Schedule</a>
-            <a href="auto-stack" class="starlight-footer_link">Auto-Stack &amp; Tow Playback</a>
             <a href="collision-prevention" class="starlight-footer_link">Hangar Rash Prevention</a>
-            <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="audit-log" class="starlight-footer_link">Audit Log</a>
+            <a href="auto-stack" class="starlight-footer_link">Planning</a>
             <a href="aircraft-owners" class="starlight-footer_link">Owner View</a>
+            <a href="tug-integration" class="starlight-footer_link">Autonomous Tugs</a>
             <a href="hardware-and-infrastructure" class="starlight-footer_link">System &amp; Installation</a>
             <a href="savings-calculator" class="starlight-footer_link">Savings Calculator</a>
             <a href="about" class="starlight-footer_link">About</a>
-            <a href="updates" class="starlight-footer_link">Updates</a>
             <a href="#" data-open-contact class="starlight-footer_link">Contact</a>
             <a href="mailto:info@starlighthangars.com" class="starlight-footer_link">info@starlighthangars.com</a>
             <a href="privacy" class="starlight-footer_link">Privacy</a>
@@ -519,7 +429,7 @@
 <script src="https://cdn.prod.website-files.com/gsap/3.14.2/ScrollTrigger.min.js"></script>
 <script src="https://cdn.prod.website-files.com/gsap/3.14.2/DrawSVGPlugin.min.js"></script>
 <script src="https://cdn.prod.website-files.com/gsap/3.14.2/ScrollSmoother.min.js"></script>
-<script src="./assets/site.js?v=20261218-1"></script>
+<script src="./assets/site.js?v=20261228-1"></script>
 <script>
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
         gsap.utils.toArray('.feature-card, .benefit-card').forEach((el, i) => {
