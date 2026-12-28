@@ -1,29 +1,33 @@
 /* A real hangar in 3D: the recorded pictures of its six ceiling cameras wrapped over the floor and the aircraft, with the
    crew's tug, the cameras' views and the collision areas drawn on top. The view starts with the whole hangar, then
    slowly moves in on the tow and around the front of its aircraft while it plays.
-   createRealHangar(host, panel, onLost, { aside }) -> { load(), show(amount, atRest, view), now() }
+   createRealHangar(host, panel, onLost, { aside, movable }) -> { load(), show(amount, atRest, view), now(), zoom(step), reset() }
    host is the element it draws in. panel holds the [data-play] button.
    aside: whether the picture moves over for text beside or below it.
+   movable: whether visitors can turn, slide and zoom the view themselves. The panel gets the class is-moved while they do.
    onLost(true) says that the browser took the graphics memory away, onLost(false) that it is back. */
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
+import { OrbitControls } from '../hangar3d/lib/three/examples/jsm/controls/OrbitControls.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-53';
-import { createCloseArea } from './close-area.js?v=20261228-53';
-import { ahead } from './tug-sim.js?v=20261228-53';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-53';
+import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-54';
+import { createCloseArea } from './close-area.js?v=20261228-54';
+import { ahead } from './tug-sim.js?v=20261228-54';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-54';
 
 const file = path => new URL(path, import.meta.url).href;
-const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
+const PAINT = ['#e4e4e1', '#4d6570', '#47596a', '#c4611d', '#b3121d'];     // four parked aircraft, then the moving one
 const WING = '#ece7dc', WING_FROM = 0.75;       // beyond this distance from the center line an aircraft is wing-colored
 const NOSE_GEAR = 3.18;                         // meters from the SR22's center to its nose wheel
 const EAVES = 7.6, RIDGE = 9.25, WALL_HEIGHT = 3.4, DOOR = { from: 0.3, to: 20, height: 7 };
 const APRON = 0.5, LIFT = 0.02;
 const CLOSE = 2, VERY_CLOSE = 1.25;             // meters; aircraft closer than this are marked yellow, and red
-const ARRIVE = 0.58;                             // share of the recording after which the view has moved in
-const END = { distance: 18, phone: 14, up: 0.58, around: 0.9, back: 2.4, side: 2 };      // the last view: past the nose, on a point this far behind the aircraft's center and beside it, toward the closest one
+const ARRIVE = 0.72;                             // share of the recording after which the view has moved in
+const END = { distance: 21, phone: 16, up: 0.62, around: 0.9, back: 0.9, side: 1.8 };      // the last view: past the nose, on a point this far behind the aircraft's center and beside it, toward the closest one
 const HAZE = { whole: 3.4, near: 0 }, CAMERA_SIZE = { whole: 2, near: 0.7 };      // how strongly the cameras' views are drawn, and how large the cameras are, far away and moved in
 const FOLLOW = 4, RETURN = 3;                    // how quickly the view catches up with the recording, per second; seconds it takes back to the start
+const REACH = { from: 5, to: 80, low: 1.42 };      // how close and far visitors can move the view in meters, and how low, in radians from straight above
+const ZOOM = 1.35, GLIDE = 0.7;                  // how much one press on + or - moves in; seconds the view takes back to the slow move
 const LABELED_CAMERA = 3, LABELED_UNTIL = 0.4;   // which camera has its name on it, and the share of the way in after which it goes
 
 const CRADLE = [0.005, -1.16];                   // where the tug's model holds the nose wheel: right and front, in meters
@@ -31,8 +35,8 @@ const TUG_SHADE = 0.72;                          // as bright as the hangar's la
 
 const OVERLAY = `<span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>`;
 
-export async function createRealHangar(host, panel, onLost, { aside = true } = {}) {
-    const response = await fetch(file('real/hangar.json?v=20261228-53'));
+export async function createRealHangar(host, panel, onLost, { aside = true, movable = false } = {}) {
+    const response = await fetch(file('real/hangar.json?v=20261228-54'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,7 +50,7 @@ export async function createRealHangar(host, panel, onLost, { aside = true } = {
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(-8, 20, 14);
     scene.add(sun);
-    const wrap = createCameraWrap(renderer, scene, data.cameras, file('real/mask.png'));
+    const wrap = createCameraWrap(renderer, scene, data.cameras, file('real/mask.png'), { url: file('real/floor.jpg?v=20261228-54'), room: [x0, z0, x1, z1 + APRON] });
 
     host.innerHTML = OVERLAY;
     host.prepend(renderer.domElement);
@@ -170,14 +174,52 @@ export async function createRealHangar(host, panel, onLost, { aside = true } = {
     const [endX, endY, endTheta] = data.moving[data.moving.length - 1], length = data.moving.length / data.fps;
     const lookAt = ahead(ahead({ x: endX, y: endY }, endTheta, -END.back), endTheta + Math.PI / 2, END.side), { lerp } = THREE.MathUtils;
     let clock = 0, near = 0;
+
+    // ---- a visitor can take over the view ----
+    let controls = null, moved = false, glide = 0, stride = 1;     // glide: 1 to 0 on the way back to the slow move. stride: zoom still to be done
+    const leftAt = { from: v3(0, 0, 0), target: v3(0, 0, 0) };
+    if (movable) {
+        const canvas = renderer.domElement;
+        // The page keeps its scrolling: only a pinch, or the wheel with Ctrl held, zooms.
+        canvas.addEventListener('wheel', event => { if (!event.ctrlKey && !event.metaKey) event.stopImmediatePropagation(); });
+        controls = new OrbitControls(camera, canvas);
+        canvas.style.touchAction = 'pan-y';
+        Object.assign(controls, { enabled: false, enableDamping: true, dampingFactor: 0.09, rotateSpeed: 0.7, screenSpacePanning: false, minDistance: REACH.from, maxDistance: REACH.to, minPolarAngle: 0.02, maxPolarAngle: REACH.low });
+        controls.addEventListener('start', takeOver);
+        controls.enabled = true;
+    }
+    function takeOver() {
+        if (moved) return;
+        moved = true;
+        glide = 0;
+        controls.target.copy(viewNow.target);
+        panel.classList.add('is-moved');
+    }
+    function moveByHand(dt) {
+        const step = stride ** Math.min(1, dt * 9), offset = camera.position.clone().sub(controls.target);
+        stride /= step;
+        controls.target.set(THREE.MathUtils.clamp(controls.target.x, x0, x1), 1, THREE.MathUtils.clamp(controls.target.z, z0, z1));
+        camera.position.copy(controls.target).add(offset.multiplyScalar(step));
+        controls.update(dt);
+        const fit = camera.aspect < 1.25 ? 1.25 / camera.aspect : 1, end = textBelow() ? END.phone : END.distance;
+        near = THREE.MathUtils.clamp(Math.log(camera.position.distanceTo(controls.target) / fit / WATCH.whole) / Math.log(end / WATCH.whole), 0, 1);
+    }
     function placeCamera(dt) {
         clock += Math.max((video.currentTime - clock) * (1 - Math.exp(-dt * FOLLOW)), -dt * length / RETURN);
         near = THREE.MathUtils.smootherstep(clock / (length * ARRIVE), 0, 1);
         viewNow = towView(lerp(mid, lookAt.x, near), lerp(center, lookAt.y, near), camera.aspect,
             WATCH.whole * ((textBelow() ? END.phone : END.distance) / WATCH.whole) ** near, lerp(WATCH.up, END.up, near), lerp(WATCH.around, END.around, near));
-        const { from, target } = passing ?? viewNow;
-        camera.position.copy(from);
-        camera.lookAt(target);
+        if (moved) moveByHand(dt);
+        else {
+            const { from, target } = passing ?? viewNow;
+            camera.position.copy(from);
+            if (glide > 0) {
+                glide = Math.max(0, glide - dt / GLIDE);
+                const left = THREE.MathUtils.smootherstep(glide, 0, 1);
+                camera.position.lerp(leftAt.from, left);
+                camera.lookAt(target.clone().lerp(leftAt.target, left));
+            } else camera.lookAt(target);
+        }
         camera.updateMatrixWorld();
         haze.value = lerp(HAZE.whole, HAZE.near, near);
         edgeLook.opacity = 0.16 * haze.value;
@@ -242,6 +284,18 @@ export async function createRealHangar(host, panel, onLost, { aside = true } = {
     return {
         /** What is in the picture now: the view on it and the moving aircraft. */
         now: () => ({ ...viewNow, x: data.moving[shown][0], y: data.moving[shown][1], theta: data.moving[shown][2], tug: data.tug[shown] }),
+        /** Moves the view in (1) or out (-1). */
+        zoom(step) { takeOver(); stride *= ZOOM ** -step; },
+        /** Gives the view back to the slow move. */
+        reset() {
+            if (!moved) return;
+            moved = false;
+            glide = still ? 0 : 1;
+            stride = 1;
+            leftAt.from.copy(camera.position);
+            leftAt.target.copy(controls.target);
+            panel.classList.remove('is-moved');
+        },
         /** Starts to fetch the recording. */
         load() { if (!video.src) video.src = file(`${recording}.mp4`); },
         /** amount: 0 hidden, 1 fully shown. The recording waits until the page is atRest. view: where to look from instead, while the page is on its way. */
