@@ -7,10 +7,10 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-51';
-import { createCloseArea } from './close-area.js?v=20261228-51';
-import { ahead } from './tug-sim.js?v=20261228-51';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-51';
+import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-52';
+import { createCloseArea } from './close-area.js?v=20261228-52';
+import { ahead } from './tug-sim.js?v=20261228-52';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-52';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#c4511d', '#3d5f80', '#e9e9e6', '#4d6570', '#b3121d'];     // four parked aircraft, then the moving one
@@ -31,7 +31,7 @@ const TUG_SHADE = 0.72;                          // as bright as the hangar's la
 const OVERLAY = `<span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>`;
 
 export async function createRealHangar(host, panel, onLost) {
-    const response = await fetch(file('real/hangar.json?v=20261228-51'));
+    const response = await fetch(file('real/hangar.json?v=20261228-52'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,7 +52,8 @@ export async function createRealHangar(host, panel, onLost) {
 
     // ---- the recording ----
     // Its first picture is a file of its own: phones load no video ahead, and in low power mode they do not play one by themselves.
-    const first = await new THREE.TextureLoader().loadAsync(file('real/cameras.jpg'));
+    const recording = `real/cameras-${Math.min(screen.width, screen.height) < 640 ? 1280 : 1920}`;     // a phone gets a smaller file
+    const first = await new THREE.TextureLoader().loadAsync(file(`${recording}.jpg`));
     first.generateMipmaps = false;
     first.minFilter = THREE.LinearFilter;
     wrap.uniforms.wrapPicture.value = first;
@@ -241,7 +242,7 @@ export async function createRealHangar(host, panel, onLost) {
         /** What is in the picture now: the view on it and the moving aircraft. */
         now: () => ({ ...viewNow, x: data.moving[shown][0], y: data.moving[shown][1], theta: data.moving[shown][2], tug: data.tug[shown] }),
         /** Starts to fetch the recording. */
-        load() { if (!video.src) video.src = file('real/cameras.mp4'); },
+        load() { if (!video.src) video.src = file(`${recording}.mp4`); },
         /** amount: 0 hidden, 1 fully shown. The recording waits until the page is atRest. view: where to look from instead, while the page is on its way. */
         show(amount, atRest, view = null) {
             passing = view;
