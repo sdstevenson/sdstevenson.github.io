@@ -8,10 +8,10 @@
    mountTowViewer(root, { interactive: false }) mounts a compact, read-only preview (homepage showcase): same scene and styling, no
    controls, no pointer events. It loops the stack-in sequence while resumed; the controller's resume() / pause() start and stop it. */
 
-import { loadStyles, webglAvailable } from '../hangar3d/js/hangar3d.js?v=20261106-7';
-import { createTowScene } from './tow-scene.js?v=20261106-7';
+import { loadStyles, webglAvailable } from '../hangar3d/js/hangar3d.js?v=20261228-8';
+import { createTowScene } from './tow-scene.js?v=20261228-8';
 
-const DEFAULT_DATA = new URL('./data/day.json', import.meta.url);
+const DEFAULT_DATA = new URL('./data/day.json?v=20261228-8', import.meta.url);
 const CSS_URL = new URL('./tow-viewer.css', import.meta.url).href;
 
 const ICONS = {
