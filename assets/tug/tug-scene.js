@@ -8,9 +8,9 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, contourMaterial, createContour, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-57';
-import { createCloseArea } from './close-area.js?v=20261228-57';
-import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-57';
+import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, contourMaterial, createContour, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-58';
+import { createCloseArea } from './close-area.js?v=20261228-58';
+import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-58';
 
 const EAVES = 7.6, RIDGE = 9.25, FRAMES = 5, DOOR_HEIGHT = 7;
 const SENSOR_REACH = [6.5, 5.5];      // meters of floor a camera's drawn view covers to each side
@@ -25,7 +25,7 @@ const RECORDED = 3, SWAP = 3.25;      // up to SWAP the hangar is shown as it wa
 const VIEWS = [
     { near: true, eye: [4.6, 2.9, 7.2], at: [0.2, 1.8, -2.4], close: { eye: [2.7, 1.5, 3.5], at: [0.1, 0.85, -0.7] } },
     { near: true, eye: [3.9, 3.1, 5.9], at: [0.15, 1.5, -1.6], close: { eye: [2.6, 2.3, 4.1], at: [0.1, 0.8, -0.8] } },
-    { eye: [-13, 13, 76], at: [13, 2, 30], phone: { eye: [-14, 15, 84], at: [9, 2, 30] } },
+    { eye: [3, 17, 76], at: [9.5, 1, 31], phone: { eye: [4, 20, 88], at: [10.5, -5.5, 30] } },
     { follow: true },
     { eye: [9.7, 66, 27], at: [10.6, 0, 8.5] },
     { follow: true }
