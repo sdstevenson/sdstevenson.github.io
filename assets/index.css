@@ -5,8 +5,9 @@ section, header, footer { position: relative; }
 .home_container { width: min(1180px, calc(100% - 4rem)); margin: 0 auto; }
 .section_heading { margin: 0; color: var(--navy); font-size: clamp(2rem, 3.6vw, 3.1rem); font-weight: 800; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
 .hero_button { display: inline-flex; align-items: center; justify-content: center; padding: .9rem 1.6rem; border-radius: 999px; font-size: .95rem; font-weight: 700; }
-.hero_button-primary { background: var(--blue); color: #fff; }
-.hero_button-primary:hover { background: var(--blue-dark); }
+.hero_button-primary { background: #F2F5F8; color: #071424; }
+.hero_button-primary:hover { background: #FFFFFF; }
+.hero_button:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
 
 /* ── Opening ── */
 .page_main { padding-top: var(--site-nav-h); background: var(--navy); }   /* the menu is fixed over the page */
@@ -33,6 +34,16 @@ section, header, footer { position: relative; }
 .home_view:hover i { transform: translateX(.25em); }
 .home_shot { display: block; aspect-ratio: 1428 / 651; overflow: hidden; border-radius: 18px; background: var(--navy-mid); box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 30px 90px rgba(47,111,160,.28); }
 .home_shot img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ── Three facts in a row, right under the story. ── */
+.home_facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 3rem; width: min(1480px, calc(100% - 6rem)); margin: 0 auto; padding: 3.5rem 0; list-style: none; color: #fff; }
+.home_facts li { padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,.28); }
+.home_facts h3 { margin: 0 0 .5rem; font-size: 1.6rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.home_facts p { margin: 0; color: #b3c4d2; line-height: 1.5; }
+@media (max-width: 900px) {
+  .home_facts { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; width: min(100% - 2.5rem, 720px); padding: 2.5rem 0; }
+  .home_facts h3 { font-size: 1.3rem; }
+}
 
 .home_features { padding: 6rem 0; border-top: 1px solid rgba(255,255,255,.12); color: #fff; }
 .home_features .home_container { width: min(1480px, calc(100% - 6rem)); }

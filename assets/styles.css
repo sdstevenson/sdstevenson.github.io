@@ -59,10 +59,11 @@ video { display: block; width: 100%; }
 }
 .nav_link:hover { color: #fff; }
 .nav_link.cta {
-  background: var(--blue); color: #fff; padding: 0.45rem 1.1rem;
+  background: #F2F5F8; color: #071424; padding: 0.45rem 1.1rem;
   border-radius: 7px; font-weight: 600;
 }
-.nav_link.cta:hover { background: var(--blue-dark); }
+.nav_link.cta:hover { background: #FFFFFF; color: #071424; }
+.nav_link.cta:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
 @media (max-width: 640px) {
   .nav_contain { padding: 1rem 1.25rem; }
   .nav_links .nav_link:not(.cta) { display: none; }
@@ -366,14 +367,15 @@ video { display: block; width: 100%; }
 .cta-strip p { font-size: 1rem; color: rgba(255,255,255,0.6); margin-bottom: 2rem; }
 .btn-primary {
   display: inline-flex; align-items: center; gap: 0.5rem;
-  background: var(--blue); color: #fff;
+  background: #F2F5F8; color: #071424;
   padding: 0.75rem 1.75rem; border-radius: 8px;
   font-size: 0.9375rem; font-weight: 600;
   border: none; cursor: pointer;
   transition: background 0.2s, transform 0.15s;
   text-decoration: none;
 }
-.btn-primary:hover { background: var(--blue-dark); transform: translateY(-2px); }
+.btn-primary:hover { background: #FFFFFF; transform: translateY(-2px); }
+.btn-primary:focus-visible { outline: 3px solid #6ee7c8; outline-offset: 3px; }
 
 /* ============================================================
    CTA STRIP — Light Variant
@@ -399,6 +401,8 @@ video { display: block; width: 100%; }
 }
 .cta-strip.light .btn-primary,
 .cta-strip-light .btn-primary {
-  background: var(--blue);
+  background: #071424;
   color: #fff;
 }
+.cta-strip.light .btn-primary:focus-visible,
+.cta-strip-light .btn-primary:focus-visible { outline-color: #071424; }
