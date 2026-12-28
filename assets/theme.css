@@ -18,7 +18,7 @@ html, body, .page_wrap, .page_main, .updates-page, .updates-index, .updates-inde
 .detail-hero-icon { display: none; }
 .hero-c-actions { justify-content: flex-start; }
 .hero-c-peek { max-width: none; }
-.hero-c-peek .stage-media-slot, .hero-c-peek .moves, .hero-c-peek .tow, .hero-c-peek .tv, .hero-c-peek .towv, .hero-c-peek .tv-launch { max-width: none; border-radius: 16px; }
+.hero-c-peek .stage-media-slot, .hero-c-peek .tow, .hero-c-peek .towv { max-width: none; border-radius: 16px; }
 .section-light.hero-c-after { padding: 1.25rem var(--pad) var(--gap); border: 0; }
 .hero-c-caption, .hero-c-after .section-inner .hero-c-caption { max-width: 70ch; margin: 0; color: var(--soft); text-align: left; }
 .hero-c-after .sources { max-width: 900px; margin: 2rem 0 0; }
@@ -26,10 +26,6 @@ html, body, .page_wrap, .page_main, .updates-page, .updates-index, .updates-inde
 
 .hero-c > .tugstory_credit { margin: 12px 0 0; text-align: center; font-size: 12px; line-height: 1.5; color: #9fbdd0; }
 .hero-c > .tugstory_credit a { color: inherit; text-decoration: underline; }
-.day-section .section-heading { margin-bottom: 2rem; }
-.day-section .moves { max-width: none; border-radius: 16px; }
-.day-section .sources { max-width: 900px; margin-top: 2rem; }
-.day-section .sources_label { color: var(--soft); }
 .section-subheading.day-more { margin: 1.5rem 0 0; }
 #updates { border-top: 1px solid var(--line); }
 
@@ -217,6 +213,3 @@ html, body, .page_wrap, .page_main, .updates-page, .updates-index, .updates-inde
 }
 
 /* Small text in the calendar demo's light list, darkened to stay readable */
-.moves_item.is-out i { color: var(--blue-dark); }
-.moves_adsb s { color: #5c6a7a; }
-.moves_adsb small { color: #8a5208; }

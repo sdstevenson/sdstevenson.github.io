@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <link rel="stylesheet" href="assets/stages.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
-  <link rel="stylesheet" href="assets/hangar3d/hangar3d.css?v=20261228-8"/>
-  <link rel="stylesheet" href="assets/tracking/tracking-viewer.css?v=20261228-9"/>
+  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261228-53"/>
+  <link rel="stylesheet" href="assets/tug/hangar-view.css?v=20261228-53"/>
   <link rel="stylesheet" href="assets/facts.css?v=20261215-1"/>
 
   <!-- Search and sharing metadata -->
@@ -125,7 +125,7 @@
       "name": "How long does installation take?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A site visit takes about a day and installation one to two days. See System & Installation for the full timeline."
+        "text": "The site visit, with 3D scanning of your hangar and aircraft, takes 1 to 2 days. The install follows a few weeks later and takes 2 days per hangar. See System & Installation for the full timeline."
       }
     }
   ]
@@ -224,29 +224,28 @@
     <p class="hero-c-lead">Aircraft tracking and proximity alerts give crews an extra set of eyes while aircraft are towed. Alerts go off only when an aircraft gets too close, and nothing is ever mounted on the aircraft. Installed and running at <a href="mike-goulian-aviation-pilot-installation">Mike Goulian Aviation</a>.</p>
     <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="savings-calculator" class="hero-c-btn hero-c-btn--ghost">Savings Calculator</a></div>
     <div class="hero-c-peek" id="demo">
-      <div class="tv" data-tracking-viewer>
-        <button type="button" class="tv-launch" data-tracking-launch>
-          <img src="assets/screens/4-hangar-rash-poster.jpg" alt="" fetchpriority="high"/>
-          <span class="tv-launch_label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Play the recording</span>
+      <div class="hangarview" data-tracking-viewer>
+        <div class="realhangar_view" data-view aria-hidden="true"></div>
+        <button type="button" class="tugstory_play" data-play></button>
+        <button type="button" class="hangarview_launch" data-tracking-launch>
+          <picture><source media="(max-width: 639px)" srcset="assets/tug/real/view-phone.jpg?v=20261228-53"/><img src="assets/tug/real/view.jpg?v=20261228-53" alt="" fetchpriority="high"/></picture>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Watch a real tow</span>
         </button>
       </div>
     </div>
 <script>
-  // The demo (about 4 MB of video, model and scripts) loads on a tap; on a wider screen also by itself, once the page has loaded.
+  // The 3D hangar (about 5 MB, less on a phone) loads on a tap; on a wider screen also by itself, once the page has loaded.
   (function () {
     var launch = document.querySelector('[data-tracking-launch]');
     var root = launch.closest('[data-tracking-viewer]');
     var started = false;
-    var start = function () {
+    var start = function (event) {
       if (started) return;
       started = true;
-      import('./assets/tracking/js/tracking-viewer.js?v=20261106-8')
-        .then(function (m) { return m.mountTrackingViewer(root); })
-        .catch(function (error) {
-          console.error(error);
-          root.className = 'tv is-loading';
-          root.innerHTML = '<p class="tv-status">The recording could not be loaded in this browser.</p>';
-        });
+      launch.classList.add('is-loading');
+      import('./assets/tug/hangar-view.js?v=20261228-53')
+        .then(function (m) { return m.mountHangarView(root, !!event); })
+        .catch(function (error) { console.error(error); started = false; launch.classList.remove('is-loading'); });
     };
     launch.addEventListener('click', start);
     if (!('IntersectionObserver' in window) || matchMedia('(max-width: 639px)').matches || (navigator.connection && navigator.connection.saveData)) return;
@@ -263,7 +262,7 @@
   </section>
 
   <section class="section-light hero-c-after">
-    <div class="section-inner"><p class="hero-c-caption">Six cameras installed in the hangar show what is happening on the left. On the right, the 3D viewer replicates it and highlights potential collision points.</p></div>
+    <div class="section-inner"><p class="hero-c-caption">A real tow, shown in 3D from the recordings of six ceiling cameras. Parts of the aircraft that come close to another one turn yellow, then red.</p></div>
   </section>
 
   <!-- WHY PROCEDURES AREN'T ENOUGH -->
@@ -428,7 +427,7 @@
         </div>
         <div class="faq-item">
           <button class="faq-question">How long does installation take? <span class="faq-icon">+</span></button>
-          <div class="faq-answer"><div class="faq-answer-inner">A site visit takes about a day and installation one to two days. See <a href="hardware-and-infrastructure">System &amp; Installation</a> for the full timeline.</div></div>
+          <div class="faq-answer"><div class="faq-answer-inner">The site visit, with 3D scanning of your hangar and aircraft, takes 1 to 2 days. The install follows a few weeks later and takes 2 days per hangar. See <a href="hardware-and-infrastructure">System &amp; Installation</a> for the full timeline.</div></div>
         </div>
       </div>
       <!-- starlight-updated:start -->

@@ -14,8 +14,7 @@
   <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <link rel="stylesheet" href="assets/stages.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
-  <link rel="stylesheet" href="assets/moves.css?v=20261218-3"/>
-  <link rel="stylesheet" href="assets/sources.css?v=20261218-1"/>
+  <link rel="stylesheet" href="assets/sources.css?v=20261228-1"/>
   <style>
     /* The box has the height of the finished tow viewer from the start, so nothing below it moves while it loads. */
     .tow { position: relative; }
@@ -38,12 +37,12 @@
   <style>.demo-placeholder{display:flex;align-items:center;justify-content:center;max-width:1100px;margin:0 auto;aspect-ratio:16/9;border-radius:14px;background:#EDF2F6;box-shadow:inset 0 0 0 1px rgba(7,20,36,.08);color:#5c6a7a;font-size:.9rem;font-weight:700;}.tow-loading{display:flex;align-items:center;justify-content:center;min-height:min(34rem,70vh);border-radius:14px;background:#171c24;color:#8fa0b0;font-size:.9rem;font-weight:700;}</style>
 
   <!-- Search and sharing metadata -->
-  <meta name="description" content="Plan your hangar stack around your flight schedule, play back every tow before it happens, and see how the hangar changes through the day."/>
+  <meta name="description" content="Plan your hangar stack around your flight schedule and play back every tow before it happens."/>
   <link rel="canonical" href="https://starlighthangars.com/auto-stack"/>
   <meta property="og:site_name" content="Starlight Hangars"/>
   <meta property="og:locale" content="en_US"/>
   <meta property="og:title" content="Hangar Stacking &amp; Tow Planning Software | Starlight Hangars"/>
-  <meta property="og:description" content="Plan your hangar stack around your flight schedule, play back every tow before it happens, and see how the hangar changes through the day."/>
+  <meta property="og:description" content="Plan your hangar stack around your flight schedule and play back every tow before it happens."/>
   <meta property="og:url" content="https://starlighthangars.com/auto-stack"/>
   <meta property="og:type" content="website"/>
   <meta property="og:image" content="https://starlighthangars.com/assets/social/starlight-home.jpg"/>
@@ -52,7 +51,7 @@
   <meta property="og:image:alt" content="Aircraft parked beside hangars at sunset"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Hangar Stacking &amp; Tow Planning Software | Starlight Hangars"/>
-  <meta name="twitter:description" content="Plan your hangar stack around your flight schedule, play back every tow before it happens, and see how the hangar changes through the day."/>
+  <meta name="twitter:description" content="Plan your hangar stack around your flight schedule and play back every tow before it happens."/>
   <meta name="twitter:image" content="https://starlighthangars.com/assets/social/starlight-home.jpg"/>
   <meta name="twitter:image:alt" content="Aircraft parked beside hangars at sunset"/>
   <script type="application/ld+json">
@@ -64,7 +63,7 @@
       "@id": "https://starlighthangars.com/auto-stack#webpage",
       "url": "https://starlighthangars.com/auto-stack",
       "name": "Hangar Stacking & Tow Planning Software | Starlight Hangars",
-      "description": "Plan your hangar stack around your flight schedule, play back every tow before it happens, and see how the hangar changes through the day.",
+      "description": "Plan your hangar stack around your flight schedule and play back every tow before it happens.",
       "inLanguage": "en-US",
       "dateModified": "2026-12-28",
       "isPartOf": {
@@ -83,7 +82,7 @@
       "url": "https://starlighthangars.com/auto-stack",
       "name": "Planning",
       "serviceType": "Hangar stacking software",
-      "description": "Plan your hangar stack around your flight schedule, play back every tow before it happens, and see how the hangar changes through the day.",
+      "description": "Plan your hangar stack around your flight schedule and play back every tow before it happens.",
       "provider": {
         "@id": "https://starlighthangars.com/#organization"
       }
@@ -282,59 +281,10 @@
   </section>
 
   <section class="section-light hero-c-after">
-    <div class="section-inner"><p class="hero-c-caption">An example stack. Your crew sees the order and path to tow each aircraft to its spot.</p></div>
-  </section>
-
-  <!-- DAY -->
-  <section class="section-light day-section" id="day">
-    <div class="section-inner">
-      <h2 class="section-heading light">See your hangar change through the day</h2>
-      <div class="moves" data-moves data-moves-start="end">
-        <div class="moves_map">
-          <img src="assets/screens/moves/0700.jpg" alt="Hangar layout at 07:00" loading="lazy" class="is-active" data-time="07:00"/>
-          <img data-src="assets/screens/moves/0715.jpg" alt="Hangar layout at 07:15" data-time="07:15"/>
-          <img data-src="assets/screens/moves/0730.jpg" alt="Hangar layout at 07:30" data-time="07:30"/>
-          <img data-src="assets/screens/moves/0745.jpg" alt="Hangar layout at 07:45" data-time="07:45"/>
-          <img data-src="assets/screens/moves/0800.jpg" alt="Hangar layout at 08:00" data-time="08:00"/>
-          <img data-src="assets/screens/moves/0815.jpg" alt="Hangar layout at 08:15" data-time="08:15"/>
-          <img data-src="assets/screens/moves/0830.jpg" alt="Hangar layout at 08:30" data-time="08:30"/>
-          <img data-src="assets/screens/moves/0900.jpg" alt="Hangar layout at 09:00" data-time="09:00"/>
-          <img data-src="assets/screens/moves/1000.jpg" alt="Hangar layout at 10:00" data-time="10:00"/>
-          <img data-src="assets/screens/moves/1100.jpg" alt="Hangar layout at 11:00" data-time="11:00"/>
-          <img data-src="assets/screens/moves/1130.jpg" alt="Hangar layout at 11:30" data-time="11:30"/>
-          <img data-src="assets/screens/moves/1200.jpg" alt="Hangar layout at 12:00" data-time="12:00"/>
-          <img data-src="assets/screens/moves/1230.jpg" alt="Hangar layout at 12:30" data-time="12:30"/>
-          <img data-src="assets/screens/moves/1300.jpg" alt="Hangar layout at 13:00" data-time="13:00"/>
-          <img data-src="assets/screens/moves/1330.jpg" alt="Hangar layout at 13:30" data-time="13:30"/>
-          <img data-src="assets/screens/moves/1400.jpg" alt="Hangar layout at 14:00" data-time="14:00"/>
-        </div>
-        <div class="moves_side">
-          <p class="moves_head">Friday&rsquo;s moves</p>
-          <ul class="moves_list">
-            <li><button type="button" class="moves_item is-out is-active" data-index="0" aria-pressed="true"><i aria-hidden="true">&#8599;</i><span>N59JS, N70RC departs</span><em>07:00</em></button></li>
-            <li><button type="button" class="moves_item is-out" data-index="1" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N777XV departs</span><em>07:15</em></button></li>
-            <li><button type="button" class="moves_item is-out" data-index="2" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N4602S departs</span><em>07:30</em></button></li>
-            <li><button type="button" class="moves_item is-out" data-index="3" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N45LJ, N89TW departs</span><em>07:45</em></button></li>
-            <li><button type="button" class="moves_item is-out" data-index="4" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N1137J, N73619 departs</span><em>08:00</em></button></li>
-            <li><button type="button" class="moves_item is-out" data-index="5" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N853DY departs</span><em>08:15</em></button></li>
-            <li><button type="button" class="moves_item is-out" data-index="6" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N12PE, N368BL, N6502 departs</span><em>08:30</em></button></li>
-            <li><button type="button" class="moves_item is-out" data-index="7" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N208KT departs</span><em>09:00</em></button></li>
-            <li><button type="button" class="moves_item is-out" data-index="8" aria-pressed="false"><i aria-hidden="true">&#8599;</i><span>N700HJ departs</span><em>10:00</em></button></li>
-            <li><button type="button" class="moves_item is-in" data-index="9" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N70RC arrives</span><em>11:00</em></button></li>
-            <li><button type="button" class="moves_item is-in" data-index="10" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N4602S arrives</span><em>11:30</em></button></li>
-            <li><button type="button" class="moves_item is-in" data-index="11" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N1137J, N73619 arrives</span><em>12:00</em></button></li>
-            <li><button type="button" class="moves_item is-in" data-index="12" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N6502 arrives</span><em>12:30</em></button></li>
-            <li><button type="button" class="moves_item is-in" data-index="13" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N45LJ arrives</span><em class="moves_adsb"><s>13:00</s> 12:40<small>20 min early &middot; ADS-B</small></em></button></li>
-            <li><button type="button" class="moves_item is-in" data-index="14" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N59JS arrives</span><em>13:30</em></button></li>
-            <li><button type="button" class="moves_item is-in" data-index="15" aria-pressed="false"><i aria-hidden="true">&#8601;</i><span>N12PE arrives</span><em class="moves_adsb"><s>14:00</s> 14:20<small>20 min late &middot; ADS-B</small></em></button></li>
-          </ul>
-        </div>
-      </div>
-      <div class="sources" role="group" aria-label="Scheduling software Starlight Hangars syncs with: Flight Schedule Pro, AerScheduler, FlightBridge, Leon, FL3XX">
+    <div class="section-inner"><p class="hero-c-caption">An example stack. Your crew sees the order and path to tow each aircraft to its spot.</p>
+      <div class="sources">
         <p class="sources_label">Syncs automatically with your scheduling software</p>
-        <div class="sources_viewport" aria-hidden="true">
-          <ul class="sources_track"><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li></ul>
-        </div>
+        <ul class="sources_list"><li class="sources_logo">Flight Schedule Pro</li><li class="sources_logo">AerScheduler</li><li class="sources_logo">FlightBridge</li><li class="sources_logo">Leon</li><li class="sources_logo">FL3XX</li></ul>
       </div>
     </div>
   </section>
@@ -446,7 +396,6 @@
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/gsap.min.js"></script>
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/ScrollTrigger.min.js"></script>
   <script src="./assets/site.js?v=20261227-1"></script>
-  <script src="./assets/moves.js?v=20261228-1"></script>
   <script>
     // FAQ accordion
     document.querySelectorAll('.faq-question').forEach(btn => {
