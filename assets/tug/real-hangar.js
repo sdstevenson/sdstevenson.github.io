@@ -10,10 +10,10 @@ import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from '../hangar3d/lib/three/examples/jsm/controls/OrbitControls.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-58';
-import { createCloseArea } from './close-area.js?v=20261228-58';
-import { ahead } from './tug-sim.js?v=20261228-58';
-import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-58';
+import { ASIDE, INK, createPace, drawn, lighten, lineMaterial, showAction, textBelow, towView, WATCH, v3 } from './tug-parts.js?v=20261228-59';
+import { createCloseArea } from './close-area.js?v=20261228-59';
+import { ahead } from './tug-sim.js?v=20261228-59';
+import { OCCLUDER_LAYER, createCameraWrap } from './camera-wrap.js?v=20261228-59';
 
 const file = path => new URL(path, import.meta.url).href;
 const PAINT = ['#e4e4e1', '#4d6570', '#47596a', '#c4611d', '#b3121d'];     // four parked aircraft, then the moving one
@@ -33,7 +33,7 @@ const LABELED_CAMERA = 3, LABELED_UNTIL = 0.4;   // which camera has its name on
 const OVERLAY = `<span class="tugstory_label" data-label="camera" aria-hidden="true"><b>Ceiling camera</b></span>`;
 
 export async function createRealHangar(host, panel, onLost, { aside = true, movable = false } = {}) {
-    const response = await fetch(file('real/hangar.json?v=20261228-58'));
+    const response = await fetch(file('real/hangar.json?v=20261228-59'));
     if (!response.ok) throw new Error('Hangar data could not be loaded.');
     const data = await response.json(), [x0, z0, x1, z1] = data.room, mid = (x0 + x1) / 2;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,7 +47,7 @@ export async function createRealHangar(host, panel, onLost, { aside = true, mova
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(-8, 20, 14);
     scene.add(sun);
-    const wrap = createCameraWrap(renderer, scene, data.cameras, file('real/mask.png'), { url: file('real/floor.jpg?v=20261228-58'), room: [x0, z0, x1, z1 + APRON] });
+    const wrap = createCameraWrap(renderer, scene, data.cameras, file('real/mask.png'), { url: file('real/floor.jpg?v=20261228-59'), room: [x0, z0, x1, z1 + APRON] });
 
     host.innerHTML = OVERLAY;
     host.prepend(renderer.domElement);
@@ -149,12 +149,10 @@ export async function createRealHangar(host, panel, onLost, { aside = true, mova
         const at = Math.min(data.moving.length - 1, Math.max(0, Math.round((track ? mediaTime : video.currentTime) * data.fps)));
         if (at === shown) return;
         shown = at;
-        const [x, y, theta] = data.moving[at], nose = ahead({ x, y }, theta, NOSE_GEAR);
+        const [x, y, theta] = data.moving[at];
         applyAircraftPose(mover, { x, y, theta });
         closeArea.place({ x, y, theta }, parkedAt);
         scene.updateMatrixWorld();
-        const front = v3(0, 0, 1).applyAxisAngle(THREE.Object3D.DEFAULT_UP, Math.PI + data.tug[at]);     // the way the tug points in the pictures
-        wrap.uniforms.wrapTug.value.set(nose.x, nose.y, front.x, front.z);
         wrap.updateDepth();
     }
 

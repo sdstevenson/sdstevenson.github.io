@@ -7,7 +7,6 @@ const COLUMNS = 2, CELL = { width: 640, height: 360 };
 const NEAR = 0.5, FAR = 60;
 const WALL_FADE = '1.2, 2.9';       // meters up; the cameras' round lenses leave a ragged edge higher on the walls
 const SHADE = '0.8';                 // how bright the floor is under an aircraft
-const TUG_AREA = { side: '1.2', from: '-1.0', to: '3.6' };     // meters around the nose wheel in which the recorded tug and its driver are painted over
 export const OCCLUDER_LAYER = 1;      // what can stand between a camera and the floor
 
 const DECLARATIONS = count => `
@@ -15,7 +14,6 @@ varying vec3 vWrapPoint; varying vec3 vWrapNormal;
 uniform mat4 wrapView[${count}]; uniform vec4 wrapEye[${count}];
 uniform sampler2D wrapPicture, wrapMask, wrapDepth, wrapFloor;     // wrapFloor: the empty floor from above, taken before the tow
 uniform vec4 wrapRoom;     // the part of the ground that wrapFloor shows: x and z of its corners
-uniform vec4 wrapTug;     // the nose wheel's place on the floor and the way the tug points
 float wrapShade = 0.0;     // how much of a point would be in view if nothing stood in the way
 vec2 wrapCell(int i, vec2 at) {
     vec2 grid = vec2(${COLUMNS}.0, ${count / COLUMNS}.0), cell = vec2(mod(float(i), grid.x), floor(float(i) / grid.x));
@@ -75,11 +73,7 @@ const BODIES = {
         vec2 place = (vWrapPoint.xz - wrapRoom.xy) / (wrapRoom.zw - wrapRoom.xy);
         vec3 empty = texture2D(wrapFloor, vec2(place.x, 1.0 - place.y)).rgb;
         vec3 ground = mix(empty * ${SHADE}, seen.rgb, clamp(seen.a / shade, 0.0, 1.0));
-        // The recorded tug and its driver give way to the empty floor: flat on the floor they look like a smear.
-        vec2 off = vWrapPoint.xz - wrapTug.xy, side = vec2(-wrapTug.w, wrapTug.z);
-        float along = dot(off, wrapTug.zw), across = abs(dot(off, side));
-        float over = smoothstep(${TUG_AREA.from}, ${TUG_AREA.from} + 0.4, along) * (1.0 - smoothstep(${TUG_AREA.to} - 0.4, ${TUG_AREA.to}, along)) * (1.0 - smoothstep(${TUG_AREA.side} - 0.3, ${TUG_AREA.side}, across));
-        gl_FragColor = vec4(mix(ground, empty, over), shade);`
+        gl_FragColor = vec4(ground, shade);`
 };
 
 export function createCameraWrap(renderer, scene, cameras, maskUrl, floor) {
@@ -93,8 +87,7 @@ export function createCameraWrap(renderer, scene, cameras, maskUrl, floor) {
     const uniforms = {
         wrapView: { value: views }, wrapEye: { value: eyes },
         wrapPicture: { value: null }, wrapMask: { value: mask }, wrapDepth: { value: depth.texture },
-        wrapFloor: { value: empty }, wrapRoom: { value: new THREE.Vector4(...floor.room) },
-        wrapTug: { value: new THREE.Vector4(0, 0, 0, 1) }
+        wrapFloor: { value: empty }, wrapRoom: { value: new THREE.Vector4(...floor.room) }
     };
     const depthCamera = new THREE.Camera();
     depthCamera.layers.set(OCCLUDER_LAYER);

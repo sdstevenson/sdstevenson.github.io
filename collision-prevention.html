@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <link rel="stylesheet" href="assets/stages.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
-  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261228-58"/>
-  <link rel="stylesheet" href="assets/tug/hangar-view.css?v=20261228-58"/>
+  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261228-59"/>
+  <link rel="stylesheet" href="assets/tug/hangar-view.css?v=20261228-59"/>
   <link rel="stylesheet" href="assets/facts.css?v=20261215-1"/>
 
   <!-- Search and sharing metadata -->
@@ -234,7 +234,7 @@
           <button type="button" data-move="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
         </div>
         <button type="button" class="hangarview_launch" data-tracking-launch>
-          <picture><source media="(max-width: 639px)" srcset="assets/tug/real/view-phone.jpg?v=20261228-58"/><img src="assets/tug/real/view.jpg?v=20261228-58" alt="" fetchpriority="high"/></picture>
+          <picture><source media="(max-width: 639px)" srcset="assets/tug/real/view-phone.jpg?v=20261228-59"/><img src="assets/tug/real/view.jpg?v=20261228-59" alt="" fetchpriority="high"/></picture>
           <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Watch a real tow</span>
         </button>
       </div>
@@ -249,7 +249,7 @@
       if (started) return;
       started = true;
       launch.classList.add('is-loading');
-      import('./assets/tug/hangar-view.js?v=20261228-58')
+      import('./assets/tug/hangar-view.js?v=20261228-59')
         .then(function (m) { return m.mountHangarView(root, !!event); })
         .catch(function (error) { console.error(error); started = false; launch.classList.remove('is-loading'); });
     };
@@ -268,7 +268,7 @@
   </section>
 
   <section class="section-light hero-c-after">
-    <div class="section-inner"><p class="hero-c-caption">A real tow, shown in 3D from the recordings of six ceiling cameras and played a little faster, without the tug. Parts of the aircraft that come close to another one turn yellow, then red.</p></div>
+    <div class="section-inner"><p class="hero-c-caption">A real tow, shown in 3D from the recordings of six ceiling cameras and played a little faster. Parts of the aircraft that come close to another one turn yellow, then red.</p></div>
   </section>
 
   <!-- WHY PROCEDURES AREN'T ENOUGH -->
