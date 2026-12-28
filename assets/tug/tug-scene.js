@@ -8,9 +8,9 @@
 import * as THREE from '../hangar3d/lib/three/build/three.module.min.js';
 import { GLTFLoader } from '../hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js';
 import { applyAircraftPose } from '../hangar3d/js/HangarGeometry.js';
-import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-49';
-import { createCloseArea } from './close-area.js?v=20261228-49';
-import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-49';
+import { ASIDE, INK, LASER_HEIGHT, MODULE, lighten, bodyMaterial, createLadder, createPerson, createTug, createOutline, drawn, glow, lineMaterial, textBelow, towView, tugPaint, WATCH, v3 } from './tug-parts.js?v=20261228-51';
+import { createCloseArea } from './close-area.js?v=20261228-51';
+import { HAZARDS, ahead, onPlan } from './tug-sim.js?v=20261228-51';
 
 const EAVES = 7.6, RIDGE = 9.25, FRAMES = 5, DOOR_HEIGHT = 7;
 const SENSOR_REACH = [6.5, 5.5];      // meters of floor a camera's drawn view covers to each side
@@ -20,10 +20,11 @@ const TOW_SHARE = 0.65, TOW_DISTANCE = 42;  // the last view looks this far from
 const CLOSE = 1;                      // meters; aircraft closer than this in the last tow are marked yellow
 const LINK_POINTS = 48;
 // Camera at each story position. The first two are relative to the tug, the rest are scene meters (x, up, y).
+// The tug page, the one with all the steps, opens closer to the tug.
 const RECORDED = 3, SWAP = 3.25;      // up to SWAP the hangar is shown as it was when the recorded tow began
 const VIEWS = [
-    { near: true, eye: [4.6, 2.9, 7.2], at: [0.2, 1.8, -2.4] },
-    { near: true, eye: [3.9, 3.1, 5.9], at: [0.15, 1.5, -1.6] },
+    { near: true, eye: [4.6, 2.9, 7.2], at: [0.2, 1.8, -2.4], close: { eye: [2.7, 1.5, 3.5], at: [0.1, 0.85, -0.7] } },
+    { near: true, eye: [3.9, 3.1, 5.9], at: [0.15, 1.5, -1.6], close: { eye: [2.6, 2.3, 4.1], at: [0.1, 0.8, -0.8] } },
     { eye: [-13, 13, 76], at: [13, 2, 30], phone: { eye: [-6, 12, 74], at: [12, 2, 36] } },
     { follow: true },
     { eye: [9.7, 66, 27], at: [10.6, 0, 8.5] },
@@ -34,7 +35,9 @@ const PHONE_AWAY = [1.6, 1.6, 1.6, 1, 1.5];      // how much farther away a phon
 
 const ease = (value, from, to) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
 
-export function createTugScene(container, data, sim, places) {
+const breathe = () => new Promise(resolve => setTimeout(resolve));     // lets the page respond between large pieces of work
+
+export async function createTugScene(container, data, sim, places) {
     const { site, hangar, opening } = data;
     const x0 = hangar.x, x1 = hangar.x + hangar.w, z0 = hangar.y, z1 = hangar.y + hangar.h;
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -121,7 +124,11 @@ export function createTugScene(container, data, sim, places) {
     const tugLink = createLink(v3(0, 0, 0), 5), sensorLinks = cameras.map(at => createLink(at, 0.6));
 
     // ---- tug ----
-    const { tug, lamp, lampBody } = createTug(), { tug: openingTug } = createTug(tugPaint(renderer));
+    await breathe();
+    const { tug, lamp, lampBody } = createTug();
+    await breathe();
+    const { tug: openingTug } = createTug(tugPaint(renderer));
+    await breathe();
     const sun = new THREE.DirectionalLight(0xffffff, 1.4);      // only the solid tug is lit; everything else is drawn
     sun.position.set(-6, 12, 9);
     scene.add(tug, openingTug, sun);
@@ -230,6 +237,7 @@ export function createTugScene(container, data, sim, places) {
     }
     async function loadModel(id) {
         const gltf = await loader.loadAsync(new URL(data.types[id].model ?? `../hangar3d/models/${id}.glb`, import.meta.url).href), parts = [];
+        await breathe();
         gltf.scene.updateMatrixWorld(true);
         gltf.scene.traverse(node => {
             if (!node.isMesh) return;
@@ -298,9 +306,10 @@ export function createTugScene(container, data, sim, places) {
         : slice.map(([a, b]) => [onPlan(pose, a), onPlan(pose, b)]);
 
     // ---- camera ----
+    const tugPage = places.length === VIEWS.length;
     let narrow = false, position = 0;
     const viewAt = i => {
-        const view = VIEWS[i], { near, eye, at } = narrow && view.phone ? { ...view, ...view.phone } : view;
+        const view = VIEWS[i], { near, eye, at } = { ...view, ...(tugPage && view.close), ...(narrow && view.phone) };
         if (i === RECORDED) return recorded.from ? { from: recorded.from.clone(), target: recorded.target.clone() } : towView(mid, (z0 + z1) / 2, camera.aspect, WATCH.whole);
         if (view.follow) {
             const { center } = sim.move(), p = center[sim.sample()], spot = center[center.length - 1];
@@ -308,7 +317,7 @@ export function createTugScene(container, data, sim, places) {
         }
         const toScene = p => near ? openingTug.localToWorld(v3(...p)) : v3(...p);
         const target = toScene(at), from = toScene(eye);
-        if (narrow) from.sub(target).multiplyScalar(PHONE_AWAY[i]).add(target);
+        if (narrow) from.sub(target).multiplyScalar(PHONE_AWAY[i] * (tugPage && view.close ? 1.25 : 1)).add(target);
         return { from, target };
     };
     function placeCamera(q) {

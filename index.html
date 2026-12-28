@@ -12,9 +12,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
   <link rel="dns-prefetch" href="https://www.googletagmanager.com"/>
-  <link rel="stylesheet" href="assets/styles.css?v=20261228-1"/>
+  <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
-  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261228-49"/>
+  <link rel="stylesheet" href="assets/tug/tug-story.css?v=20261228-51"/>
+  <link rel="modulepreload" href="assets/tug/tug-story.js?v=20261228-51" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-sim.js?v=20261228-51" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-scene.js?v=20261228-51" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/tug-parts.js?v=20261228-51" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/story-stops.js?v=20261228-51" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/tug/close-area.js?v=20261228-51" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/build/three.module.min.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/build/three.core.min.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/examples/jsm/loaders/GLTFLoader.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/lib/three/examples/jsm/utils/BufferGeometryUtils.js" fetchpriority="low"/>
+  <link rel="modulepreload" href="assets/hangar3d/js/HangarGeometry.js" fetchpriority="low"/>
+  <link rel="preload" as="fetch" crossorigin href="assets/tug/moves.json?v=20261228-51" fetchpriority="low"/>
   <link rel="stylesheet" href="assets/index.css?v=20261228-1"/>
   <link rel="stylesheet" href="assets/sources.css?v=20261218-1"/>
 
@@ -183,7 +195,7 @@
           <h1>Prevent hangar collisions before they happen.</h1>
           <p class="home_under">And we&rsquo;re building the fully autonomous hangar.</p>
           <div class="hero-c-actions"><a href="#" data-open-contact class="hero-c-btn hero-c-btn--primary">Schedule a Demo</a><a href="#how-it-works" class="hero-c-btn hero-c-btn--ghost">See how it works</a></div>
-          <a class="home_installed" href="mike-goulian-aviation-pilot-installation"><img src="assets/partners/mike-goulian-aviation.png" alt="" width="473" height="200"/><span><strong>Installed and in use every day</strong> Mike Goulian Aviation, Plymouth, MA</span></a>
+          <a class="home_installed" href="mike-goulian-aviation-pilot-installation"><img src="assets/partners/mike-goulian-aviation-256.webp" alt="" width="473" height="200"/><span><strong>Installed and in use every day</strong> Mike Goulian Aviation, Plymouth, MA</span></a>
         </div></div>
         <div class="tugstory_step" data-view-step="sense"><div>
           <p class="tugstory_tag">Coming June 2027</p>
@@ -194,7 +206,7 @@
           <p class="tugstory_tag is-now home_real">Works today</p>
           <h2>Cameras see your entire hangar</h2>
           <p>Stop hangar rash: speakers and lights warn the crew when a wing gets too close.</p>
-          <div class="tugstory_site" data-real-panel><button type="button" class="tugstory_play" data-play></button><img src="assets/partners/mike-goulian-aviation.png" alt="Mike Goulian Aviation" width="473" height="200"/></div>
+          <div class="tugstory_site" data-real-panel><button type="button" class="tugstory_play" data-play></button><img src="assets/partners/mike-goulian-aviation-256.webp" alt="Mike Goulian Aviation" width="473" height="200"/></div>
         </div></div>
         <div class="tugstory_step" data-view-step="plan" id="plan"><div>
           <p class="tugstory_tag is-now">Works today</p>
@@ -285,6 +297,6 @@
   </main>
 </div>
 <script defer src="./assets/site.js?v=20261227-1"></script>
-<script type="module" src="./assets/tug/tug-story.js?v=20261228-49"></script>
+<script type="module" src="./assets/tug/tug-story.js?v=20261228-51"></script>
 </body>
 </html>

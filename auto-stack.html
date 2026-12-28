@@ -11,11 +11,30 @@
   <link rel="manifest" href="./favicon/site.webmanifest?v=20261027"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/styles.css?v=20261228-1"/>
+  <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <link rel="stylesheet" href="assets/stages.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
   <link rel="stylesheet" href="assets/moves.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/sources.css?v=20261218-1"/>
+  <style>
+    /* The box has the height of the finished tow viewer from the start, so nothing below it moves while it loads. */
+    .tow { position: relative; }
+    .hero-c-peek:has(> .tow) { container-type: inline-size; }
+    @supports (container-type: inline-size) {
+      .tow { min-height: calc(44.39cqw + 111px); }
+      @media (max-width: 760px) {
+        .tow { min-height: calc(100cqw + 425px); }
+        @container (min-width: 364px) { .tow { min-height: calc(100cqw + 381px); } }
+      }
+    }
+    .tow-launch { display: none; position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; overflow: hidden; background: #fff; font: inherit; cursor: pointer; }
+    .tow.is-tap .tow-launch { display: block; }
+    .tow.is-tap .tow-loading { display: none; }
+    .tow-launch img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .tow-launch > span { position: absolute; left: 50%; top: 50cqw; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: .6rem; padding: .85rem 1.35rem; border-radius: 999px; background: #fff; color: #071424; font-weight: 800; white-space: nowrap; box-shadow: 0 10px 30px rgba(7,20,36,.3); }
+    .tow-launch svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+    .tow-launch:focus-visible { outline: 3px solid #4F7186; outline-offset: 3px; }
+  </style>
   <style>.demo-placeholder{display:flex;align-items:center;justify-content:center;max-width:1100px;margin:0 auto;aspect-ratio:16/9;border-radius:14px;background:#EDF2F6;box-shadow:inset 0 0 0 1px rgba(7,20,36,.08);color:#5c6a7a;font-size:.9rem;font-weight:700;}.tow-loading{display:flex;align-items:center;justify-content:center;min-height:min(34rem,70vh);border-radius:14px;background:#171c24;color:#8fa0b0;font-size:.9rem;font-weight:700;}</style>
 
   <!-- Search and sharing metadata -->
@@ -226,8 +245,40 @@
     <div class="hero-c-peek" id="demo">
       <div id="tow-playback" class="tow" data-tow-viewer>
         <div class="tow-loading" role="status"><span>Loading tow playback…</span></div>
+        <button type="button" class="tow-launch" data-tow-launch>
+          <img src="assets/tow/poster-phone.webp" alt="The 3D hangar with the first aircraft being towed in, above the checklist of tows" width="700" height="1546" loading="lazy"/>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Play the stack-in</span></span>
+        </button>
       </div>
     </div>
+<script>
+  // The 3D tow playback loads by itself once a wider screen has finished loading; on a phone, or when data is being saved, on a tap.
+  (function () {
+    var mount = document.querySelector('[data-tow-viewer]');
+    var load = function () {
+      return import('./assets/tow/tow-viewer.js?v=20261228-8').then(function (m) { return m.mountTowViewer(mount); });
+    };
+    if (matchMedia('(max-width: 639px)').matches || (navigator.connection && navigator.connection.saveData)) {
+      mount.classList.add('is-tap');
+      var launch = mount.querySelector('[data-tow-launch]'), label = launch.querySelector('span span');
+      var retry = function () { label.textContent = 'Play the stack-in'; };
+      launch.addEventListener('click', function () {
+        label.textContent = 'Loading tow playback…';
+        load().then(function (viewer) { if (viewer) viewer.play(); else retry(); }, retry);
+      });
+      return;
+    }
+    if (!('IntersectionObserver' in window)) return;
+    addEventListener('load', function () {
+      (window.requestIdleCallback || setTimeout)(function () {
+        new IntersectionObserver(function (entries, observer) {
+          if (entries.some(function (entry) { return entry.isIntersecting; })) { observer.disconnect(); load(); }
+        }, { rootMargin: '400px' }).observe(mount);
+      });
+    });
+  })();
+</script>
+    <p class="tugstory_credit">3D model, adapted: <a href="https://sketchfab.com/3d-models/none-279e35dcd5ae4b769bfcd482f48c84a3" target="_blank" rel="noopener">Learjet 75</a> by vikramadityavoleti, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
   </section>
 
   <section class="section-light hero-c-after">
@@ -240,22 +291,22 @@
       <h2 class="section-heading light">See your hangar change through the day</h2>
       <div class="moves" data-moves data-moves-start="end">
         <div class="moves_map">
-          <img src="assets/screens/moves/0700.jpg" alt="Hangar layout at 07:00" class="is-active" data-time="07:00"/>
-          <img src="assets/screens/moves/0715.jpg" alt="Hangar layout at 07:15" loading="lazy" data-time="07:15"/>
-          <img src="assets/screens/moves/0730.jpg" alt="Hangar layout at 07:30" loading="lazy" data-time="07:30"/>
-          <img src="assets/screens/moves/0745.jpg" alt="Hangar layout at 07:45" loading="lazy" data-time="07:45"/>
-          <img src="assets/screens/moves/0800.jpg" alt="Hangar layout at 08:00" loading="lazy" data-time="08:00"/>
-          <img src="assets/screens/moves/0815.jpg" alt="Hangar layout at 08:15" loading="lazy" data-time="08:15"/>
-          <img src="assets/screens/moves/0830.jpg" alt="Hangar layout at 08:30" loading="lazy" data-time="08:30"/>
-          <img src="assets/screens/moves/0900.jpg" alt="Hangar layout at 09:00" loading="lazy" data-time="09:00"/>
-          <img src="assets/screens/moves/1000.jpg" alt="Hangar layout at 10:00" loading="lazy" data-time="10:00"/>
-          <img src="assets/screens/moves/1100.jpg" alt="Hangar layout at 11:00" loading="lazy" data-time="11:00"/>
-          <img src="assets/screens/moves/1130.jpg" alt="Hangar layout at 11:30" loading="lazy" data-time="11:30"/>
-          <img src="assets/screens/moves/1200.jpg" alt="Hangar layout at 12:00" loading="lazy" data-time="12:00"/>
-          <img src="assets/screens/moves/1230.jpg" alt="Hangar layout at 12:30" loading="lazy" data-time="12:30"/>
-          <img src="assets/screens/moves/1300.jpg" alt="Hangar layout at 13:00" loading="lazy" data-time="13:00"/>
-          <img src="assets/screens/moves/1330.jpg" alt="Hangar layout at 13:30" loading="lazy" data-time="13:30"/>
-          <img src="assets/screens/moves/1400.jpg" alt="Hangar layout at 14:00" loading="lazy" data-time="14:00"/>
+          <img src="assets/screens/moves/0700.jpg" alt="Hangar layout at 07:00" loading="lazy" class="is-active" data-time="07:00"/>
+          <img data-src="assets/screens/moves/0715.jpg" alt="Hangar layout at 07:15" data-time="07:15"/>
+          <img data-src="assets/screens/moves/0730.jpg" alt="Hangar layout at 07:30" data-time="07:30"/>
+          <img data-src="assets/screens/moves/0745.jpg" alt="Hangar layout at 07:45" data-time="07:45"/>
+          <img data-src="assets/screens/moves/0800.jpg" alt="Hangar layout at 08:00" data-time="08:00"/>
+          <img data-src="assets/screens/moves/0815.jpg" alt="Hangar layout at 08:15" data-time="08:15"/>
+          <img data-src="assets/screens/moves/0830.jpg" alt="Hangar layout at 08:30" data-time="08:30"/>
+          <img data-src="assets/screens/moves/0900.jpg" alt="Hangar layout at 09:00" data-time="09:00"/>
+          <img data-src="assets/screens/moves/1000.jpg" alt="Hangar layout at 10:00" data-time="10:00"/>
+          <img data-src="assets/screens/moves/1100.jpg" alt="Hangar layout at 11:00" data-time="11:00"/>
+          <img data-src="assets/screens/moves/1130.jpg" alt="Hangar layout at 11:30" data-time="11:30"/>
+          <img data-src="assets/screens/moves/1200.jpg" alt="Hangar layout at 12:00" data-time="12:00"/>
+          <img data-src="assets/screens/moves/1230.jpg" alt="Hangar layout at 12:30" data-time="12:30"/>
+          <img data-src="assets/screens/moves/1300.jpg" alt="Hangar layout at 13:00" data-time="13:00"/>
+          <img data-src="assets/screens/moves/1330.jpg" alt="Hangar layout at 13:30" data-time="13:30"/>
+          <img data-src="assets/screens/moves/1400.jpg" alt="Hangar layout at 14:00" data-time="14:00"/>
         </div>
         <div class="moves_side">
           <p class="moves_head">Friday&rsquo;s moves</p>
@@ -395,7 +446,7 @@
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/gsap.min.js"></script>
   <script src="https://cdn.prod.website-files.com/gsap/3.14.2/ScrollTrigger.min.js"></script>
   <script src="./assets/site.js?v=20261227-1"></script>
-  <script src="./assets/moves.js?v=20261116-1"></script>
+  <script src="./assets/moves.js?v=20261228-1"></script>
   <script>
     // FAQ accordion
     document.querySelectorAll('.faq-question').forEach(btn => {
@@ -407,30 +458,6 @@
         if (!isOpen) { item.classList.add('open'); answer.style.height = answer.querySelector('.faq-answer-inner').offsetHeight + 'px'; }
       });
     });
-  </script>
-  <script type="module">
-    // Upgrades the tow-playback fallback video to the interactive viewer once it is available.
-    (function () {
-      const mount = document.querySelector('[data-tow-viewer]');
-      if (!mount || !('IntersectionObserver' in window)) return;
-      let started = false;
-      const load = async () => {
-        if (started) return;
-        started = true;
-        try {
-          await import('./assets/tow/tow-viewer.js?v=20261228-8');
-          const css = document.createElement('link');
-          css.rel = 'stylesheet';
-          css.href = './assets/tow/tow-viewer.css?v=20261218-3';
-          document.head.appendChild(css);
-        } catch (err) {
-          // Keep the fallback video if the viewer is missing or fails.
-        }
-      };
-      new IntersectionObserver((entries, io) => {
-        if (entries.some(e => e.isIntersecting)) { io.disconnect(); load(); }
-      }, { rootMargin: '400px' }).observe(mount);
-    })();
   </script>
   <script>
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {

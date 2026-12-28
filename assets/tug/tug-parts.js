@@ -46,9 +46,9 @@ export function bodyMaterial(color, rim) {
 }
 function glsl(hex) { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; }
 /** A solid drawn as its hard edges. */
-export function drawn(geometry, body, line, angle = 25) {
+export function drawn(geometry, body, line, angle = 25, edges = new THREE.EdgesGeometry(geometry, angle)) {
     const group = new THREE.Group();
-    group.add(new THREE.Mesh(geometry, body), new THREE.LineSegments(new THREE.EdgesGeometry(geometry, angle), line));
+    group.add(new THREE.Mesh(geometry, body), new THREE.LineSegments(edges, line));
     return group;
 }
 
@@ -91,13 +91,15 @@ export function tugPaint(renderer) {
 const DRAWN = () => ({ body: bodyMaterial(INK.line, 0.3), trim: bodyMaterial(INK.line, 0.3), rubber: bodyMaterial(INK.line, 0.12), metal: bodyMaterial(INK.line, 0.3), module: bodyMaterial(INK.line, 0.3),
     stop: bodyMaterial(INK.stop, 1), lamp: bodyMaterial(INK.link, 1), head: bodyMaterial(INK.line, 0.3), edge: 1 });
 
+const tugEdges = [];      // every tug is built of the same parts in the same order, so their edges are found once
 /** A made-up low tug of a realistic size, on purpose unlike any make: nose wheel at the origin, front pointing away from the aircraft (+z). */
 export function createTug(paint = DRAWN()) {
     const { body, trim, rubber, metal, edge } = paint;
     const tugLine = lineMaterial(INK.bright, edge), detail = lineMaterial(INK.line, 0.7 * edge), lamp = lineMaterial(INK.link), lampBody = paint.lamp, green = lineMaterial(INK.link, edge < 1 ? 0.5 : 1);
     const tug = new THREE.Group();
+    let part = 0;
     const add = (geometry, x, y, z, material = body, line = detail) => {
-        const item = drawn(geometry, material, line);
+        const item = drawn(geometry, material, line, 25, tugEdges[part++] ??= new THREE.EdgesGeometry(geometry, 25));
         item.position.set(x, y, z);
         tug.add(item);
         return item;
@@ -137,7 +139,11 @@ export function createTug(paint = DRAWN()) {
     for (const { x, z, radius, width } of [DRIVE, STEER]) for (const s of [-1, 1]) {
         add(tire(radius, width), s * x, radius, z, rubber);
         // Tread grooves.
-        for (const o of [-0.17, 0, 0.17]) add(new THREE.TorusGeometry(radius - 0.001, 0.004, 6, 48).rotateY(Math.PI / 2), s * x + o * width, radius, z, trim, lineMaterial(INK.line, 0));
+        for (const o of [-0.17, 0, 0.17]) {
+            const groove = new THREE.Mesh(new THREE.TorusGeometry(radius - 0.001, 0.004, 6, 48).rotateY(Math.PI / 2), trim);
+            groove.position.set(s * x + o * width, radius, z);
+            tug.add(groove);
+        }
         across(add(new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width * 0.8, 36), s * x, radius, z, metal, tugLine));
         across(add(new THREE.CylinderGeometry(radius * 0.2, radius * 0.24, width * 1.02, 24), s * x, radius, z, trim));
         for (let i = 0; i < 5; i++) {

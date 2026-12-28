@@ -22,6 +22,16 @@
 .tv-key-high { background: #ff2028; }
 .tv-note { max-width: 62ch; margin: 1rem auto 0; color: #5c6a7a; font-size: .9rem; text-align: center; }
 
+/* The box has the height of the finished viewer from the start, so nothing below it moves while it loads. */
+@supports (container-type: inline-size) {
+  .hero-c-peek:has(> .tv) { container-type: inline-size; }
+  .tv { min-height: calc(42.78cqw + 98px); }
+  .tv-launch { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+  .tv-launch img { object-position: top; transform-origin: top; }
+  .tv-launch_label { top: min(50%, 28.125cqw); }
+  @media (max-width: 760px) { .tv { min-height: calc(171.12cqw + 114px); } }
+}
+
 @media (max-width: 760px) {
   .tv.is-loading, .tv.is-ready { padding: .6rem; }
   .tv-panels { grid-template-columns: minmax(0, 1fr); }

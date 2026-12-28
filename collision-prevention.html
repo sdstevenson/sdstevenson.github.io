@@ -11,11 +11,11 @@
   <link rel="manifest" href="./favicon/site.webmanifest?v=20261027"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/styles.css?v=20261228-1"/>
+  <link rel="stylesheet" href="assets/styles.css?v=20261228-2"/>
   <link rel="stylesheet" href="assets/stages.css?v=20261218-3"/>
   <link rel="stylesheet" href="assets/hero-c.css?v=20261228-1"/>
   <link rel="stylesheet" href="assets/hangar3d/hangar3d.css?v=20261228-8"/>
-  <link rel="stylesheet" href="assets/tracking/tracking-viewer.css?v=20261228-8"/>
+  <link rel="stylesheet" href="assets/tracking/tracking-viewer.css?v=20261228-9"/>
   <link rel="stylesheet" href="assets/facts.css?v=20261215-1"/>
 
   <!-- Search and sharing metadata -->
@@ -226,11 +226,40 @@
     <div class="hero-c-peek" id="demo">
       <div class="tv" data-tracking-viewer>
         <button type="button" class="tv-launch" data-tracking-launch>
-          <img src="assets/screens/4-hangar-rash-poster.jpg" alt="" loading="lazy"/>
+          <img src="assets/screens/4-hangar-rash-poster.jpg" alt="" fetchpriority="high"/>
           <span class="tv-launch_label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Play the recording</span>
         </button>
       </div>
     </div>
+<script>
+  // The demo (about 4 MB of video, model and scripts) loads on a tap; on a wider screen also by itself, once the page has loaded.
+  (function () {
+    var launch = document.querySelector('[data-tracking-launch]');
+    var root = launch.closest('[data-tracking-viewer]');
+    var started = false;
+    var start = function () {
+      if (started) return;
+      started = true;
+      import('./assets/tracking/js/tracking-viewer.js?v=20261106-8')
+        .then(function (m) { return m.mountTrackingViewer(root); })
+        .catch(function (error) {
+          console.error(error);
+          root.className = 'tv is-loading';
+          root.innerHTML = '<p class="tv-status">The recording could not be loaded in this browser.</p>';
+        });
+    };
+    launch.addEventListener('click', start);
+    if (!('IntersectionObserver' in window) || matchMedia('(max-width: 639px)').matches || (navigator.connection && navigator.connection.saveData)) return;
+    addEventListener('load', function () {
+      (window.requestIdleCallback || setTimeout)(function () {
+        var near = new IntersectionObserver(function (entries) {
+          if (entries.some(function (entry) { return entry.isIntersecting; })) { near.disconnect(); start(); }
+        }, { rootMargin: '400px 0px' });
+        near.observe(root);
+      });
+    });
+  })();
+</script>
   </section>
 
   <section class="section-light hero-c-after">
@@ -482,31 +511,5 @@
       });
     }
   </script>
-<script type="module">
-  // The demo (about 4 MB of video, model and scripts) loads when the section nears the screen, or on a click.
-  var launch = document.querySelector('[data-tracking-launch]');
-  if (launch) {
-    var root = launch.closest('[data-tracking-viewer]');
-    var started = false;
-    var start = function () {
-      if (started) return;
-      started = true;
-      import('./assets/tracking/js/tracking-viewer.js?v=20261106-8')
-        .then(function (m) { return m.mountTrackingViewer(root); })
-        .catch(function (error) {
-          console.error(error);
-          root.className = 'tv is-loading';
-          root.innerHTML = '<p class="tv-status">The recording could not be loaded in this browser.</p>';
-        });
-    };
-    launch.addEventListener('click', start);
-    if ('IntersectionObserver' in window) {
-      var near = new IntersectionObserver(function (entries) {
-        if (entries.some(function (entry) { return entry.isIntersecting; })) { near.disconnect(); start(); }
-      }, { rootMargin: '400px 0px' });
-      near.observe(root);
-    }
-  }
-</script>
 </body>
 </html>

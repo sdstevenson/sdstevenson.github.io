@@ -5,9 +5,28 @@
     var buttons = Array.prototype.slice.call(root.querySelectorAll('.moves_item'));
     var active = 0;
 
+    // Layouts that are not shown wait in data-src until the section nears the screen.
+    function load(image) {
+      if (!image.dataset.src) return;
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+    }
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) { near.disconnect(); images.forEach(load); }
+      }, { rootMargin: '600px 0px' });
+      near.observe(root);
+    } else images.forEach(load);
+
     function show(index) {
       active = index;
-      images.forEach(function (image, i) { image.classList.toggle('is-active', i === index); });
+      var image = images[index];
+      load(image);
+      // The layout on screen stays until the next one can be drawn.
+      var swap = function () {
+        if (active === index) images.forEach(function (other) { other.classList.toggle('is-active', other === image); });
+      };
+      if (image.complete) swap(); else image.decode().then(swap, swap);
       buttons.forEach(function (button, i) {
         button.classList.toggle('is-active', i === index);
         button.setAttribute('aria-pressed', i === index ? 'true' : 'false');
