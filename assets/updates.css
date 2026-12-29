@@ -92,3 +92,8 @@
 .story-heading-grid--solo { grid-template-columns: minmax(0, 1fr); }
 .story-prose p a { color: inherit; text-underline-offset: 3px; }
 .story-prose p + p:not(.story-capacity-note) { margin-top: 16px; }
+
+/* Portrait video: centered, and no taller than the window on desktop */
+.updates-page .story-media--portrait { max-width: none; padding-top: 16px; }
+.story-video--portrait { width: min(100%, 520px); margin-inline: auto; }
+@media (min-width: 761px) { .story-video--portrait { width: min(100%, 520px, calc((100vh - 140px) * .8)); } }
