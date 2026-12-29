@@ -328,6 +328,8 @@
         text-decoration: none; border-radius: 8px;
         transition: background 0.15s, color 0.15s;
       }
+      .snav-dropdown-item, .snav-mobile-sub a { display: flex; align-items: center; gap: 0.7rem; }
+      .snav-icon { width: 20px; height: 20px; flex-shrink: 0; color: #8FB0C4; }
       .snav-dropdown-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
       .snav-dropdown-item.snav-active { background: rgba(79,113,134,0.2); color: #B7CAD6; font-weight: 600; }
       .snav-dropdown-section-label {
@@ -392,7 +394,7 @@
       }
       .snav-mobile-sub.open { max-height: 500px; }
       .snav-mobile-sub a {
-        display: block; padding: 0.55rem 0.75rem;
+        display: flex; padding: 0.55rem 0.75rem;
         font-size: 0.875rem; font-weight: 500;
         color: rgba(255,255,255,0.6); text-decoration: none;
         border-radius: 6px; transition: background 0.15s, color 0.15s;
