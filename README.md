@@ -2,13 +2,13 @@ Starlight Hangars website
 
 ## Updates
 
-The "Updates" section of `about.html` lists the updates (`updates.html` only forwards there). Each post is a static HTML page. Use `mike-goulian-aviation-pilot-installation.html` as the example; styling is shared in `assets/updates.css`.
+`updates.html` lists the updates. Each post is a static HTML page. Use `mike-goulian-aviation-pilot-installation.html` as the example; styling is shared in `assets/updates.css`.
 
 1. **Create the article.** Copy the example to a descriptive filename such as `new-installation.html`. Keep `data-nav-section="updates"` on the body and the existing stylesheet/script references. Replace the headline, introduction, sections, and author. Add the confirmed publication date to the visible byline and `BlogPosting.datePublished` when publishing; use `dateModified` for later revisions.
 2. **Add the evidence.** Explain what happened, what was tested, and what comes next. Identify software-validated layouts separately from results physically demonstrated in a hangar. Keep scenario assumptions alongside any capacity or performance claim.
 3. **Add photos or recordings.** Store article media in `assets/updates/<article-name>/`. Use a small selection of compressed photos with meaningful alt text and captions. For a 3D example, start with a still and a short MP4 screen recording with playback controls, a poster image, and no autoplay. Preserve original logo proportions/colors. Describe what each layout or tow-path view demonstrates.
 4. **Update the sharing information.** Change the page title, description, canonical URL, Open Graph fields, Twitter fields, and `BlogPosting` JSON-LD together. The canonical URL is `https://starlighthangars.com/<filename>`. Keep the headline, author, dates, and image consistent with the visible article. Add a 1200 × 630 share image in `assets/social/` and reference its public URL.
-5. **List the article.** Add its title, image, link, short description, and publication date to the `id="updates"` section of `about.html`, newest first. Put the date in a `<time class="updates-date" datetime="YYYY-MM-DD">` element at the top of the text side, followed by the title and description. A new post does not require changing the homepage.
+5. **List the article.** Add its title, image, link, short description, and publication date to `updates.html`, newest first. Put the date in a `<time class="updates-date" datetime="YYYY-MM-DD">` element at the top of the text side, followed by the title and description. Add the same URL/title to that page’s `ItemList` JSON-LD and keep list positions in order. A new post does not require changing the homepage.
 6. **Add an update to a published post.** Leave the original text as it was and add a dated note at the top of the article, inside `<div class="updates-shell story-intro">` and before `<article>`:
    ```html
    <aside class="story-update" aria-label="Update">

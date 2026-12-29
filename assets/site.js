@@ -242,9 +242,12 @@ function initSharedNavBehavior(navHeader) {
       document.querySelectorAll('.snav-roi-link').forEach(a => a.classList.add('snav-active'));
     }
 
-    // Update articles belong to About, where the list of updates is.
+    // The Updates index and all article pages share one navigation section.
     if (document.body.dataset.navSection === 'updates') {
-      document.querySelectorAll('.snav-about-link').forEach(a => a.classList.add('snav-active'));
+      document.querySelectorAll('.snav-updates-link').forEach(a => {
+        a.classList.add('snav-active');
+        a.setAttribute('aria-current', filename === 'updates' ? 'page' : 'true');
+      });
     }
 
     // System & Installation page

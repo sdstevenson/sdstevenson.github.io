@@ -75,7 +75,7 @@
   .story-followup { padding-bottom: 48px; }
 }
 
-@media (max-width: 1280px) { .updates-page .page_main { padding-top: 86px; } }
+@media (max-width: 1320px) { .updates-page .page_main { padding-top: 86px; } }
 
 /* Listing-only background and footer: preserve the article layout. */
 .updates-index { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; background: #f5f8fa; }
